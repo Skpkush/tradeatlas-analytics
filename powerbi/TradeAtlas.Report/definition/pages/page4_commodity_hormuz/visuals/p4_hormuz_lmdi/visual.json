@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p4_hormuz_lmdi",
+  "position": {
+    "x": 20,
+    "y": 160,
+    "z": 4,
+    "height": 540,
+    "width": 620,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_hormuz_energy_impact"
+                    }
+                  },
+                  "Property": "fuel_name"
+                }
+              },
+              "queryRef": "mart_hormuz_energy_impact.fuel_name"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_hormuz_energy_impact"
+                        }
+                      },
+                      "Property": "price_effect_usd"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(mart_hormuz_energy_impact.price_effect_usd)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_hormuz_energy_impact"
+                        }
+                      },
+                      "Property": "quantity_effect_usd"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(mart_hormuz_energy_impact.quantity_effect_usd)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_hormuz_energy_impact"
+                        }
+                      },
+                      "Property": "total_value_change_usd"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(mart_hormuz_energy_impact.total_value_change_usd)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hormuz 2026 Fuel LMDI: Price Effect vs Quantity Effect (USD)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

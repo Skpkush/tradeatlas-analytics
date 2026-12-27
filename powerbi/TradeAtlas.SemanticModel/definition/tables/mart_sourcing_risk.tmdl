@@ -1,0 +1,157 @@
+table mart_sourcing_risk
+
+	column sourcing_risk_key
+		dataType: string
+		sourceColumn: sourcing_risk_key
+
+	column reporter_country_key
+		dataType: int64
+		sourceColumn: reporter_country_key
+
+	column ref_year
+		dataType: int64
+		sourceColumn: ref_year
+
+	column months_reported
+		dataType: int64
+		sourceColumn: months_reported
+
+	column is_partial_year
+		dataType: boolean
+		sourceColumn: is_partial_year
+
+	column trade_flow_key
+		dataType: string
+		sourceColumn: trade_flow_key
+
+	column flow_name
+		dataType: string
+		sourceColumn: flow_name
+
+	column valuation_basis
+		dataType: string
+		sourceColumn: valuation_basis
+
+	column hs2_code
+		dataType: string
+		sourceColumn: hs2_code
+
+	column industry_key
+		dataType: string
+		sourceColumn: industry_key
+
+	column concentration_scope_label
+		dataType: string
+		sourceColumn: concentration_scope_label
+
+	column ranked_share_denominator_basis
+		dataType: string
+		sourceColumn: ranked_share_denominator_basis
+
+	column excluded_share_denominator_basis
+		dataType: string
+		sourceColumn: excluded_share_denominator_basis
+
+	column total_bilateral_usd
+		dataType: double
+		sourceColumn: total_bilateral_usd
+
+	column ranked_partners_bilateral_usd
+		dataType: double
+		sourceColumn: ranked_partners_bilateral_usd
+
+	column taiwan_proxy_usd
+		dataType: double
+		sourceColumn: taiwan_proxy_usd
+
+	column special_or_nes_usd
+		dataType: double
+		sourceColumn: special_or_nes_usd
+
+	column self_usd
+		dataType: double
+		sourceColumn: self_usd
+
+	column special_or_nes_share_pct
+		dataType: double
+		sourceColumn: special_or_nes_share_pct
+
+	column self_share_pct
+		dataType: double
+		sourceColumn: self_share_pct
+
+	column active_ranked_partners
+		dataType: int64
+		sourceColumn: active_ranked_partners
+
+	column taiwan_490_included_count
+		dataType: double
+		sourceColumn: taiwan_490_included_count
+
+	column top_1_partner_name
+		dataType: string
+		sourceColumn: top_1_partner_name
+
+	column top_1_partner_share_pct
+		dataType: double
+		sourceColumn: top_1_partner_share_pct
+
+	column top_3_partner_share_pct
+		dataType: double
+		sourceColumn: top_3_partner_share_pct
+
+	column ranked_shares_sum_pct
+		dataType: double
+		sourceColumn: ranked_shares_sum_pct
+
+	column hhi_as_reported
+		dataType: double
+		sourceColumn: hhi_as_reported
+
+	column effective_number_of_partners
+		dataType: double
+		sourceColumn: effective_number_of_partners
+
+	column hhi_china_hk_combined
+		dataType: double
+		sourceColumn: hhi_china_hk_combined
+
+	column effective_partners_china_hk_combined
+		dataType: double
+		sourceColumn: effective_partners_china_hk_combined
+
+	column top_1_share_china_hk_combined_pct
+		dataType: double
+		sourceColumn: top_1_share_china_hk_combined_pct
+
+	column yoy_hhi_change_full_years_only
+		dataType: double
+		sourceColumn: yoy_hhi_change_full_years_only
+
+	column hs_regime
+		dataType: string
+		sourceColumn: hs_regime
+
+	column partner_basis_regime
+		dataType: string
+		sourceColumn: partner_basis_regime
+
+	column classification_break
+		dataType: boolean
+		sourceColumn: classification_break
+
+	column partner_basis_break
+		dataType: boolean
+		sourceColumn: partner_basis_break
+
+	column regime_comparison_warning_vs_2021
+		dataType: string
+		sourceColumn: regime_comparison_warning_vs_2021
+
+	partition mart_sourcing_risk = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\mart_sourcing_risk.parquet"))
+			in
+				Source

@@ -1,0 +1,1 @@
+"""TradeAtlas ingestion configuration package."""

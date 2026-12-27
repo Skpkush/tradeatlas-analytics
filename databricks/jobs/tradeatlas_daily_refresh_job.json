@@ -1,0 +1,39 @@
+{
+  "name": "tradeatlas_daily_refresh",
+  "description": "Automated TradeAtlas daily ingestion, reconciliation, dbt-databricks build, and Gold export pipeline.",
+  "schedule": {
+    "quartz_cron_expression": "0 0 4 * * ?",
+    "timezone_id": "UTC",
+    "pause_status": "PAUSED"
+  },
+  "tasks": [
+    {
+      "task_key": "ingest_incremental_sources",
+      "description": "Poll UN Comtrade getDa, World Bank Pink Sheet (dynamic URL + freshness), and IMF PortWatch incremental daily updates.",
+      "python_wheel_task": {
+        "package_name": "tradeatlas_analytics",
+        "entry_point": "tradeatlas-ingest"
+      }
+    },
+    {
+      "task_key": "reconcile_coverage_gates",
+      "depends_on": [{ "task_key": "ingest_incremental_sources" }],
+      "description": "Verify upstream counts, partner sums, business-key grains, and per-domain Gold gates.",
+      "python_wheel_task": {
+        "package_name": "tradeatlas_analytics",
+        "entry_point": "tradeatlas-reconcile"
+      }
+    },
+    {
+      "task_key": "dbt_build_silver_gold",
+      "depends_on": [{ "task_key": "reconcile_coverage_gates" }],
+      "description": "Run dbt build --target databricks across Staging, Silver, and approved Gold marts.",
+      "dbt_task": {
+        "project_directory": "dbt",
+        "commands": [
+          "dbt build --target databricks --profiles-dir dbt"
+        ]
+      }
+    }
+  ]
+}

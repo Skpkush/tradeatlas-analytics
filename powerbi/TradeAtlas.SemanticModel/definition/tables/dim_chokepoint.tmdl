@@ -1,0 +1,65 @@
+table dim_chokepoint
+
+	column chokepoint_key
+		dataType: string
+		sourceColumn: chokepoint_key
+
+	column chokepoint_id
+		dataType: string
+		sourceColumn: chokepoint_id
+
+	column chokepoint_name
+		dataType: string
+		sourceColumn: chokepoint_name
+
+	column country_name
+		dataType: string
+		sourceColumn: country_name
+
+	column country_iso3
+		dataType: string
+		sourceColumn: country_iso3
+
+	column continent
+		dataType: string
+		sourceColumn: continent
+
+	column full_name
+		dataType: string
+		sourceColumn: full_name
+
+	column latitude
+		dataType: double
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		sourceColumn: longitude
+
+	column vessel_count_total
+		dataType: double
+		sourceColumn: vessel_count_total
+
+	column industry_top1
+		dataType: string
+		sourceColumn: industry_top1
+
+	column industry_top2
+		dataType: string
+		sourceColumn: industry_top2
+
+	column industry_top3
+		dataType: string
+		sourceColumn: industry_top3
+
+	column batch_id
+		dataType: string
+		sourceColumn: batch_id
+
+	partition dim_chokepoint = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\dim_chokepoint.parquet"))
+			in
+				Source

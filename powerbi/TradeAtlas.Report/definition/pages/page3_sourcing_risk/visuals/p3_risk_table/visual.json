@@ -1,0 +1,169 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p3_risk_table",
+  "position": {
+    "x": 560,
+    "y": 160,
+    "z": 6,
+    "height": 540,
+    "width": 700,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_sourcing_risk"
+                    }
+                  },
+                  "Property": "ref_year"
+                }
+              },
+              "queryRef": "mart_sourcing_risk.ref_year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_sourcing_risk"
+                    }
+                  },
+                  "Property": "hs2_code"
+                }
+              },
+              "queryRef": "mart_sourcing_risk.hs2_code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_sourcing_risk"
+                    }
+                  },
+                  "Property": "top_1_partner_name"
+                }
+              },
+              "queryRef": "mart_sourcing_risk.top_1_partner_name"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_sourcing_risk"
+                        }
+                      },
+                      "Property": "top_1_partner_share_pct"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(mart_sourcing_risk.top_1_partner_share_pct)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_sourcing_risk"
+                        }
+                      },
+                      "Property": "hhi_as_reported"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(mart_sourcing_risk.hhi_as_reported)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_sourcing_risk"
+                        }
+                      },
+                      "Property": "hhi_china_hk_combined"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(mart_sourcing_risk.hhi_china_hk_combined)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_sourcing_risk"
+                        }
+                      },
+                      "Property": "special_or_nes_share_pct"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(mart_sourcing_risk.special_or_nes_share_pct)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_sourcing_risk"
+                    }
+                  },
+                  "Property": "regime_comparison_warning_vs_2021"
+                }
+              },
+              "queryRef": "mart_sourcing_risk.regime_comparison_warning_vs_2021"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Chapter-Level Sourcing Concentration & Regime Warnings'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

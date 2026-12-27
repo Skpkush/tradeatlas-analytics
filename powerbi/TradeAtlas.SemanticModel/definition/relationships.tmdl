@@ -1,0 +1,43 @@
+relationship fct_trade_to_dim_date
+	fromColumn: fct_bilateral_trade.date_key
+	toColumn: dim_date.date_key
+
+relationship fct_trade_to_dim_country_partner
+	fromColumn: fct_bilateral_trade.partner_country_key
+	toColumn: dim_country.country_key
+
+relationship fct_trade_to_dim_industry
+	fromColumn: fct_bilateral_trade.industry_key
+	toColumn: dim_industry.industry_key
+
+relationship fct_trade_to_dim_trade_flow
+	fromColumn: fct_bilateral_trade.trade_flow_key
+	toColumn: dim_trade_flow.trade_flow_key
+
+relationship fct_trade_to_dim_hs_classification
+	fromColumn: fct_bilateral_trade.hs_classification_key
+	toColumn: dim_hs_classification.hs_classification_key
+
+relationship fct_energy_hs4_to_dim_date
+	fromColumn: fct_energy_hs4_imports.date_key
+	toColumn: dim_date.date_key
+
+relationship fct_energy_hs4_to_dim_country
+	fromColumn: fct_energy_hs4_imports.partner_country_key
+	toColumn: dim_country.country_key
+
+relationship fct_commodity_to_dim_date
+	fromColumn: fct_commodity_price.date_key
+	toColumn: dim_date.date_key
+
+relationship fct_commodity_to_dim_benchmark
+	fromColumn: fct_commodity_price.price_benchmark_key
+	toColumn: dim_price_benchmark.price_benchmark_key
+
+relationship fct_chokepoint_to_dim_date
+	fromColumn: fct_chokepoint_activity.date_key
+	toColumn: dim_date.date_key
+
+relationship fct_chokepoint_to_dim_chokepoint
+	fromColumn: fct_chokepoint_activity.chokepoint_key
+	toColumn: dim_chokepoint.chokepoint_key

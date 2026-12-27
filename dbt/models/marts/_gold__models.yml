@@ -1,0 +1,234 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+      - name: date_day
+        tests: [not_null, unique]
+
+  - name: dim_country
+    columns:
+      - name: country_key
+        tests: [not_null, unique]
+      - name: partner_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["COUNTRY", "TAIWAN_PROXY", "WORLD", "SPECIAL_OR_NES", "SELF"]
+
+  - name: dim_industry
+    columns:
+      - name: industry_key
+        tests: [not_null, unique]
+
+  - name: dim_hs_classification
+    columns:
+      - name: hs_classification_key
+        tests: [not_null, unique]
+
+  - name: dim_trade_flow
+    columns:
+      - name: trade_flow_key
+        tests: [not_null, unique]
+      - name: valuation_basis
+        tests: [not_null]
+
+  - name: dim_port
+    columns:
+      - name: port_key
+        tests: [not_null, unique]
+
+  - name: dim_chokepoint
+    columns:
+      - name: chokepoint_key
+        tests: [not_null, unique]
+
+  - name: dim_price_benchmark
+    columns:
+      - name: price_benchmark_key
+        tests: [not_null, unique]
+
+  - name: fct_bilateral_trade
+    description: "Gold bilateral HS2 trade fact (approved domain trade_hs2 only)."
+    columns:
+      - name: trade_business_key
+        tests: [not_null, unique]
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: reporter_country_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country_key
+      - name: partner_country_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: country_key
+      - name: trade_flow_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_trade_flow')
+                field: trade_flow_key
+      - name: hs_classification_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_hs_classification')
+                field: hs_classification_key
+      - name: valuation_basis
+        tests: [not_null]
+
+  - name: fct_commodity_price
+    columns:
+      - name: commodity_price_key
+        tests: [not_null, unique]
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: price_benchmark_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_price_benchmark')
+                field: price_benchmark_key
+      - name: price_source_batch_id
+        tests: [not_null]
+
+  - name: fct_port_activity
+    columns:
+      - name: port_activity_key
+        tests: [not_null, unique]
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: port_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_port')
+                field: port_key
+
+  - name: fct_chokepoint_activity
+    columns:
+      - name: chokepoint_activity_key
+        tests: [not_null, unique]
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: chokepoint_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_chokepoint')
+                field: chokepoint_key
+
+  - name: mart_india_trade
+    columns:
+      - name: india_trade_key
+        tests: [not_null, unique]
+      - name: valuation_basis
+        tests: [not_null]
+
+  - name: mart_sourcing_risk
+    columns:
+      - name: sourcing_risk_key
+        tests: [not_null, unique]
+      - name: concentration_scope_label
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["CHAPTER_LEVEL_HS2_NOT_PRODUCT_LEVEL"]
+      - name: ranked_share_denominator_basis
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["COUNTRY_AND_TAIWAN_PROXY_USD"]
+      - name: is_partial_year
+        tests: [not_null]
+
+  - name: mart_commodity_intelligence
+    columns:
+      - name: commodity_price_key
+        tests: [not_null, unique]
+      - name: price_source_batch_id
+        tests: [not_null]
+
+  - name: mart_maritime_disruption
+    columns:
+      - name: disruption_key
+        tests: [not_null, unique]
+
+  - name: mart_maritime_structural_events
+    columns:
+      - name: structural_event_key
+        tests: [not_null, unique]
+      - name: event_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ONGOING", "RECOVERED"]
+
+  - name: mart_hormuz_energy_impact
+    columns:
+      - name: hormuz_impact_key
+        tests: [not_null, unique]
+      - name: valuation_basis
+        tests: [not_null]
+
+  - name: fct_energy_hs4_imports
+    description: "Gold Energy HS4 bilateral imports fact (trade_hs4_energy domain)."
+    columns:
+      - name: trade_business_key
+        tests: [not_null, unique]
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: hs_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["2701", "2709", "2710", "2711"]
+
+  - name: mart_data_reliability
+    columns:
+      - name: gold_table_name
+        tests: [not_null, unique]

@@ -1,0 +1,53 @@
+# TradeAtlas — Power BI 6-Page Report Specification (PBIP / TMDL)
+
+## How to Connect Power BI Desktop Locally
+1. Ensure curated Gold Parquet exports are fresh:
+   ```powershell
+   .\.venv\Scripts\python powerbi\export_for_powerbi.py
+   ```
+2. Open **Power BI Desktop** → **File → Open report → Browse** → select `powerbi/TradeAtlas.pbip` (or connect directly to `powerbi/data/*.parquet` via **Get Data → Parquet**).
+3. Update the `DataFolder` Power Query parameter if your repository path differs from `C:\Antigravity\export\powerbi\data`.
+4. To deploy to **Microsoft Fabric**, push the repository to GitHub/Azure DevOps and connect your Fabric workspace to the `powerbi/` folder via **Workspace Settings → Git Integration**.
+
+---
+
+## Six Report Pages & Visual Blueprint
+
+### Page 1 — Executive Overview
+- **KPI Cards**: `Total Imports` (CIF), `Total Exports` (FOB), `Trade Balance` (explicitly labelled FOB − CIF), `Last Reported Month`, `Active Partner Count`.
+- **Visuals**:
+  - Dual-panel monthly trend (Imports CIF vs. Exports FOB — kept separate, never unlabelled sum).
+  - Industry breakdown bar chart (`dim_industry`: Energy HS 27, Electronics HS 85, Pharmaceuticals HS 30).
+  - Regime callout banner noting `2022-04` (`HS2017 → HS2022`) and `2023-01` (`PRE_2023 → POST_2023`).
+
+### Page 2 — India Trade Intelligence
+- **KPI Cards**: `Import YoY %`, `Export YoY %`, `Import MoM %`, `Product Share %`.
+- **Visuals**:
+  - Monthly sector trend with `classification_break` and `partner_basis_break` highlight markers.
+  - Top 10 trading partners matrix (`dim_country`, with `490` displayed as `"Taiwan (reported as Other Asia, nes)"`).
+  - Trade flow slicer (`Import CIF` / `Export FOB`) and year slicer (flagging `2026` as `is_partial_year = TRUE`).
+
+### Page 3 — Supply Chain Risk (Chapter-Level HS2)
+- **KPI Cards**: `HHI` (As Reported), `HHI (China + HK Combined)`, `Top 3 Partner Share`, `Active Partner Count`.
+- **Visuals**:
+  - Concentration comparison table (`mart_sourcing_risk`) showing **2021 vs. 2025** with `regime_comparison_warning_vs_2021` and explicit `CHAPTER_LEVEL_HS2_NOT_PRODUCT_LEVEL` subtitle.
+  - Separate callout for excluded `SPECIAL_OR_NES` (`899`) and `SELF` (`699`) shares over `TOTAL_BILATERAL_USD`.
+  - What-If Parameter slider for **Hypothetical Supply Reduction %** (0–100%) computing gross exposed trade value.
+
+### Page 4 — Commodity & Hormuz Energy Intelligence
+- **KPI Cards**: `Commodity Price Change`, `Rolling Volatility`, `Trade Unit Value` (HS4 Energy), `Hormuz 2026 Crude Price Effect (+$25.25B)`.
+- **Visuals**:
+  - World Bank `price_analytical` vs. 12-month rolling average line chart (`fct_commodity_price`).
+  - **Hormuz 2026 Fuel-Level LMDI Waterfall** (`mart_hormuz_energy_impact`: `MAR_AUG_MAIN` showing `Price Effect + Quantity Effect = Net Value Change` for HS `2701`, `2709`, `2710`, `2711`, with `OBSERVED_ASSOCIATION_NOT_CAUSATION` footnote).
+
+### Page 5 — Maritime Activity & Chokepoint Disruptions
+- **Visuals**:
+  - Sustained Structural Chokepoint Events table (`mart_maritime_structural_events`: **Strait of Hormuz**, **Bab el-Mandeb**, **Suez Canal**, **Cape of Good Hope** — showing backdated `event_start_date`, `detected_date`, `duration_days`, `max_depth_pct`, and `ONGOING` status).
+  - Daily 30-day rolling transits vs. smooth circular DOY 2021–2022 baseline (`mart_maritime_disruption`, Ever Given excluded).
+  - Explicit AIS dark-ship undercounting footnote.
+
+### Page 6 — Engineering Operations & Data Reliability
+- **KPI Cards**: `Trade Coverage %`, `Revision Count`, `Test Pass Rate` (`100%`, 246/246), `Pipeline Success Rate`, `Dataset Freshness`.
+- **Visuals**:
+  - `mart_data_reliability` table across approved domains (`trade_hs2`, `trade_hs4_energy`, `commodity`, `maritime`).
+  - Per-domain Gold Gate status matrix (showing `trade_hs4` and `trade_hs6` explicitly `BLOCKED` pending `COMTRADE_SUBSCRIPTION_KEY`).

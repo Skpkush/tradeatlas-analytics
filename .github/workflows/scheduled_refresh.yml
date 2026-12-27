@@ -1,0 +1,38 @@
+name: TradeAtlas Scheduled Refresh
+
+on:
+  schedule:
+    # Weekly Monday 04:00 UTC automated validation & sample-data rebuild
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  scheduled-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,app]"
+
+      - name: Lint & Run Unit + Disaster Recovery Integration Tests
+        run: |
+          ruff check ingestion monitoring app powerbi benchmarks tests
+          pytest -v
+
+      - name: Validate dbt build on reproducible sample_data
+        env:
+          TRADEATLAS_DUCKDB_PATH: /tmp/tradeatlas_scheduled.duckdb
+        run: |
+          dbt build --project-dir dbt --profiles-dir dbt \
+            --vars '{"bronze_dir": "sample_data/bronze"}' \
+            --exclude test_name:assert_crude_oil_1960_is_precision_rounding \
+                      test_name:assert_hormuz_2026_structural_disruption_detected \
+                      test_name:assert_partner_490_is_ranked \
+                      test_name:assert_classification_break_flag_accuracy

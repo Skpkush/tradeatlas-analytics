@@ -1,0 +1,82 @@
+"""Validation tests for the Phase 7 Power BI PBIP, TMDL SemanticModel, and 6-page PBIR Report."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+PBI_ROOT = Path("powerbi")
+
+
+def test_pbip_and_pbir_json_files_are_valid() -> None:
+    pbip = json.loads((PBI_ROOT / "TradeAtlas.pbip").read_text(encoding="utf-8"))
+    assert pbip["artifacts"][0]["report"]["path"] == "TradeAtlas.Report"
+
+    pbism = json.loads(
+        (PBI_ROOT / "TradeAtlas.SemanticModel" / "definition.pbism").read_text(encoding="utf-8")
+    )
+    assert pbism["version"] == "4.2"
+
+    pbir = json.loads(
+        (PBI_ROOT / "TradeAtlas.Report" / "definition.pbir").read_text(encoding="utf-8")
+    )
+    assert pbir["datasetReference"]["byPath"]["path"] == "../TradeAtlas.SemanticModel"
+
+    report_def = PBI_ROOT / "TradeAtlas.Report" / "definition"
+    assert json.loads((report_def / "version.json").read_text(encoding="utf-8"))["version"] == "2.0.0"
+    assert "themeCollection" in json.loads((report_def / "report.json").read_text(encoding="utf-8"))
+
+    pages_meta = json.loads((report_def / "pages" / "pages.json").read_text(encoding="utf-8"))
+    assert len(pages_meta["pageOrder"]) == 6
+    total_visuals = 0
+    for pid in pages_meta["pageOrder"]:
+        page_dir = report_def / "pages" / pid
+        page_json = json.loads((page_dir / "page.json").read_text(encoding="utf-8"))
+        assert page_json["name"] == pid
+        visual_files = list((page_dir / "visuals").glob("*/visual.json"))
+        assert len(visual_files) >= 2, f"Page {pid} has too few visuals"
+        for vf in visual_files:
+            vj = json.loads(vf.read_text(encoding="utf-8"))
+            assert "visual" in vj and "visualType" in vj["visual"]
+            total_visuals += 1
+    assert total_visuals >= 30
+
+
+def test_tmdl_model_tables_and_all_20_dax_measures_exist() -> None:
+    sm_def = PBI_ROOT / "TradeAtlas.SemanticModel" / "definition"
+    assert (sm_def / "database.tmdl").exists()
+    assert (sm_def / "relationships.tmdl").exists()
+
+    model_text = (sm_def / "model.tmdl").read_text(encoding="utf-8")
+    referenced_tables = re.findall(r"^ref table (\S+)", model_text, flags=re.MULTILINE)
+    assert len(referenced_tables) == 16
+    for tbl in referenced_tables:
+        assert (sm_def / "tables" / f"{tbl}.tmdl").exists(), f"Missing TMDL file for {tbl}"
+
+    measures_text = (sm_def / "tables" / "_Measures.tmdl").read_text(encoding="utf-8")
+    required_measures = [
+        "Total Imports",
+        "Total Exports",
+        "Trade Balance",
+        "Import YoY %",
+        "Export YoY %",
+        "Import MoM %",
+        "Country Share %",
+        "Product Share %",
+        "Top 3 Partner Share",
+        "HHI",
+        "HHI (China + HK Combined)",
+        "Active Partner Count",
+        "Commodity Price Change",
+        "Rolling Volatility",
+        "Trade Unit Value",
+        "Last Reported Month",
+        "Trade Coverage %",
+        "Revision Count",
+        "Test Pass Rate",
+        "Pipeline Success Rate",
+        "Dataset Freshness",
+    ]
+    for m in required_measures:
+        assert f"measure '{m}'" in measures_text, f"Missing DAX measure: {m}"

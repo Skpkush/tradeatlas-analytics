@@ -1,0 +1,12 @@
+hs2_code,industry_name,is_mvp_sector
+85,Electronics,true
+30,Pharmaceuticals,true
+27,Energy,true
+87,Automotive,false
+72,Metals,false
+73,Metals,false
+74,Metals,false
+75,Metals,false
+76,Metals,false
+10,Agriculture,false
+15,Agriculture,false

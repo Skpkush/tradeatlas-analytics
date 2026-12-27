@@ -1,0 +1,29 @@
+table dim_industry
+
+	column industry_key
+		dataType: string
+		sourceColumn: industry_key
+
+	column industry_name
+		dataType: string
+		sourceColumn: industry_name
+
+	column primary_hs2_code
+		dataType: string
+		sourceColumn: primary_hs2_code
+
+	column mapped_hs2_chapter_count
+		dataType: int64
+		sourceColumn: mapped_hs2_chapter_count
+
+	column is_mvp_sector
+		dataType: boolean
+		sourceColumn: is_mvp_sector
+
+	partition dim_industry = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\dim_industry.parquet"))
+			in
+				Source

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p3_hhi_compare",
+  "position": {
+    "x": 20,
+    "y": 160,
+    "z": 5,
+    "height": 540,
+    "width": 520,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_sourcing_risk"
+                    }
+                  },
+                  "Property": "industry_key"
+                }
+              },
+              "queryRef": "mart_sourcing_risk.industry_key"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "HHI"
+                }
+              },
+              "queryRef": "_Measures.HHI"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "HHI (China + HK Combined)"
+                }
+              },
+              "queryRef": "_Measures.HHI (China + HK Combined)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'HHI Sensitivity by HS2 Chapter (As Reported vs China+HK)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

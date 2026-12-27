@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: stg_comtrade__trade
+    description: "Staged UN Comtrade bilateral merchandise trade records from Bronze Parquet."
+    columns:
+      - name: reporting_period
+        tests:
+          - not_null
+      - name: reporter_code
+        tests:
+          - not_null
+      - name: partner_code
+        tests:
+          - not_null
+      - name: flow_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["M", "X", "RM", "RX"]
+      - name: hs_code
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: stg_worldbank__commodity_prices
+    description: "Staged World Bank Pink Sheet monthly commodity benchmark prices."
+    columns:
+      - name: price_month
+        tests:
+          - not_null
+      - name: commodity_name
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: stg_portwatch__daily_activity
+    description: "Staged IMF PortWatch daily port activity observations."
+    columns:
+      - name: activity_date
+        tests:
+          - not_null
+      - name: port_id
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: stg_portwatch__chokepoints
+    description: "Staged IMF PortWatch daily maritime chokepoint transit counts."
+    columns:
+      - name: activity_date
+        tests:
+          - not_null
+      - name: chokepoint_id
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null

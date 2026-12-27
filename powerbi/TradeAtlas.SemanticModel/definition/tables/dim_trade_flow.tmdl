@@ -1,0 +1,25 @@
+table dim_trade_flow
+
+	column trade_flow_key
+		dataType: string
+		sourceColumn: trade_flow_key
+
+	column flow_code
+		dataType: string
+		sourceColumn: flow_code
+
+	column flow_name
+		dataType: string
+		sourceColumn: flow_name
+
+	column valuation_basis
+		dataType: string
+		sourceColumn: valuation_basis
+
+	partition dim_trade_flow = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\dim_trade_flow.parquet"))
+			in
+				Source

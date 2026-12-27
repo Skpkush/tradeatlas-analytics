@@ -1,0 +1,93 @@
+table fct_chokepoint_activity
+
+	column chokepoint_activity_key
+		dataType: string
+		sourceColumn: chokepoint_activity_key
+
+	column date_key
+		dataType: int64
+		sourceColumn: date_key
+
+	column activity_date
+		dataType: dateTime
+		sourceColumn: activity_date
+
+	column chokepoint_key
+		dataType: string
+		sourceColumn: chokepoint_key
+
+	column chokepoint_name
+		dataType: string
+		sourceColumn: chokepoint_name
+
+	column transits_container
+		dataType: double
+		sourceColumn: transits_container
+
+	column transits_dry_bulk
+		dataType: double
+		sourceColumn: transits_dry_bulk
+
+	column transits_general_cargo
+		dataType: double
+		sourceColumn: transits_general_cargo
+
+	column transits_roro
+		dataType: double
+		sourceColumn: transits_roro
+
+	column transits_tanker
+		dataType: double
+		sourceColumn: transits_tanker
+
+	column transits_cargo
+		dataType: double
+		sourceColumn: transits_cargo
+
+	column transit_count_total
+		dataType: double
+		sourceColumn: transit_count_total
+
+	column capacity_container_tons
+		dataType: double
+		sourceColumn: capacity_container_tons
+
+	column capacity_dry_bulk_tons
+		dataType: double
+		sourceColumn: capacity_dry_bulk_tons
+
+	column capacity_general_cargo_tons
+		dataType: double
+		sourceColumn: capacity_general_cargo_tons
+
+	column capacity_roro_tons
+		dataType: double
+		sourceColumn: capacity_roro_tons
+
+	column capacity_tanker_tons
+		dataType: double
+		sourceColumn: capacity_tanker_tons
+
+	column capacity_cargo_tons
+		dataType: double
+		sourceColumn: capacity_cargo_tons
+
+	column capacity_total_tons
+		dataType: double
+		sourceColumn: capacity_total_tons
+
+	column batch_id
+		dataType: string
+		sourceColumn: batch_id
+
+	column record_hash
+		dataType: string
+		sourceColumn: record_hash
+
+	partition fct_chokepoint_activity = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\fct_chokepoint_activity.parquet"))
+			in
+				Source

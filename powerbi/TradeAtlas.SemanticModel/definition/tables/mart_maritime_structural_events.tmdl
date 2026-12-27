@@ -1,0 +1,77 @@
+table mart_maritime_structural_events
+
+	column structural_event_key
+		dataType: string
+		sourceColumn: structural_event_key
+
+	column facility_type
+		dataType: string
+		sourceColumn: facility_type
+
+	column facility_id
+		dataType: string
+		sourceColumn: facility_id
+
+	column facility_name
+		dataType: string
+		sourceColumn: facility_name
+
+	column structural_disruption_direction
+		dataType: string
+		sourceColumn: structural_disruption_direction
+
+	column event_start_date
+		dataType: dateTime
+		sourceColumn: event_start_date
+
+	column detected_date
+		dataType: dateTime
+		sourceColumn: detected_date
+
+	column last_disrupted_date
+		dataType: dateTime
+		sourceColumn: last_disrupted_date
+
+	column duration_days
+		dataType: int64
+		sourceColumn: duration_days
+
+	column max_depth_pct
+		dataType: double
+		sourceColumn: max_depth_pct
+
+	column avg_deviation_pct
+		dataType: double
+		sourceColumn: avg_deviation_pct
+
+	column avg_daily_vessels_during_event
+		dataType: double
+		sourceColumn: avg_daily_vessels_during_event
+
+	column avg_pre_disruption_baseline
+		dataType: double
+		sourceColumn: avg_pre_disruption_baseline
+
+	column is_ongoing
+		dataType: boolean
+		sourceColumn: is_ongoing
+
+	column recovery_date
+		dataType: dateTime
+		sourceColumn: recovery_date
+
+	column event_status
+		dataType: string
+		sourceColumn: event_status
+
+	column ais_undercounting_note
+		dataType: string
+		sourceColumn: ais_undercounting_note
+
+	partition mart_maritime_structural_events = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\mart_maritime_structural_events.parquet"))
+			in
+				Source

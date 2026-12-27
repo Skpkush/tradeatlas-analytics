@@ -1,0 +1,61 @@
+table dim_country
+
+	column country_key
+		dataType: int64
+		sourceColumn: country_key
+
+	column comtrade_code
+		dataType: int64
+		sourceColumn: comtrade_code
+
+	column country_name
+		dataType: string
+		sourceColumn: country_name
+
+	column iso3_code
+		dataType: string
+		sourceColumn: iso3_code
+
+	column iso2_code
+		dataType: string
+		sourceColumn: iso2_code
+
+	column partner_type
+		dataType: string
+		sourceColumn: partner_type
+
+	column is_reporter
+		dataType: boolean
+		sourceColumn: is_reporter
+
+	column is_partner
+		dataType: boolean
+		sourceColumn: is_partner
+
+	column is_group
+		dataType: boolean
+		sourceColumn: is_group
+
+	column is_world_aggregate
+		dataType: boolean
+		sourceColumn: is_world_aggregate
+
+	column effective_from
+		dataType: string
+		sourceColumn: effective_from
+
+	column effective_to
+		dataType: string
+		sourceColumn: effective_to
+
+	column batch_id
+		dataType: string
+		sourceColumn: batch_id
+
+	partition dim_country = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\dim_country.parquet"))
+			in
+				Source

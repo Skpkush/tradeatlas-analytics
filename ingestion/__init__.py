@@ -1,0 +1,1 @@
+"""TradeAtlas modular ingestion package."""

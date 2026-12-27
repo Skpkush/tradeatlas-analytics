@@ -1,0 +1,45 @@
+table mart_data_reliability
+
+	column domain_name
+		dataType: string
+		sourceColumn: domain_name
+
+	column gold_table_name
+		dataType: string
+		sourceColumn: gold_table_name
+
+	column gate_status
+		dataType: string
+		sourceColumn: gate_status
+
+	column gold_row_count
+		dataType: int64
+		sourceColumn: gold_row_count
+
+	column distinct_batches
+		dataType: int64
+		sourceColumn: distinct_batches
+
+	column min_date
+		dataType: dateTime
+		sourceColumn: min_date
+
+	column max_date
+		dataType: dateTime
+		sourceColumn: max_date
+
+	column revision_count
+		dataType: int64
+		sourceColumn: revision_count
+
+	column quarantined_row_count
+		dataType: int64
+		sourceColumn: quarantined_row_count
+
+	partition mart_data_reliability = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\mart_data_reliability.parquet"))
+			in
+				Source

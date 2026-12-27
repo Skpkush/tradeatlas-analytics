@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "page1_executive",
+    "page2_india_trade",
+    "page3_sourcing_risk",
+    "page4_commodity_hormuz",
+    "page5_maritime_activity",
+    "page6_engineering_ops"
+  ],
+  "activePageName": "page1_executive"
+}

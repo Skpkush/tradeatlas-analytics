@@ -1,0 +1,33 @@
+table dim_hs_classification
+
+	column hs_classification_key
+		dataType: string
+		sourceColumn: hs_classification_key
+
+	column classification_code
+		dataType: string
+		sourceColumn: classification_code
+
+	column classification_name
+		dataType: string
+		sourceColumn: classification_name
+
+	column revision_year
+		dataType: int64
+		sourceColumn: revision_year
+
+	column india_observed_start_period
+		dataType: string
+		sourceColumn: india_observed_start_period
+
+	column india_observed_end_period
+		dataType: string
+		sourceColumn: india_observed_end_period
+
+	partition dim_hs_classification = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\dim_hs_classification.parquet"))
+			in
+				Source

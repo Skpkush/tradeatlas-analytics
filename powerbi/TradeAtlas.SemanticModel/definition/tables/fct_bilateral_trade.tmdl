@@ -1,0 +1,149 @@
+table fct_bilateral_trade
+
+	column trade_business_key
+		dataType: string
+		sourceColumn: trade_business_key
+
+	column date_key
+		dataType: int64
+		sourceColumn: date_key
+
+	column reporting_period
+		dataType: string
+		sourceColumn: reporting_period
+
+	column reporting_month
+		dataType: dateTime
+		sourceColumn: reporting_month
+
+	column ref_year
+		dataType: int64
+		sourceColumn: ref_year
+
+	column ref_month
+		dataType: int64
+		sourceColumn: ref_month
+
+	column reporter_country_key
+		dataType: int64
+		sourceColumn: reporter_country_key
+
+	column partner_country_key
+		dataType: int64
+		sourceColumn: partner_country_key
+
+	column partner_type
+		dataType: string
+		sourceColumn: partner_type
+
+	column partner_country_name
+		dataType: string
+		sourceColumn: partner_country_name
+
+	column partner_iso3
+		dataType: string
+		sourceColumn: partner_iso3
+
+	column trade_flow_key
+		dataType: string
+		sourceColumn: trade_flow_key
+
+	column flow_name
+		dataType: string
+		sourceColumn: flow_name
+
+	column valuation_basis
+		dataType: string
+		sourceColumn: valuation_basis
+
+	column hs_code
+		dataType: string
+		sourceColumn: hs_code
+
+	column hs2_code
+		dataType: string
+		sourceColumn: hs2_code
+
+	column industry_key
+		dataType: string
+		sourceColumn: industry_key
+
+	column aggr_level
+		dataType: int64
+		sourceColumn: aggr_level
+
+	column hs_classification_key
+		dataType: string
+		sourceColumn: hs_classification_key
+
+	column customs_procedure_code
+		dataType: string
+		sourceColumn: customs_procedure_code
+
+	column transport_mode_code
+		dataType: int64
+		sourceColumn: transport_mode_code
+
+	column trade_value_usd
+		dataType: double
+		sourceColumn: trade_value_usd
+
+	column cif_value_usd
+		dataType: double
+		sourceColumn: cif_value_usd
+
+	column fob_value_usd
+		dataType: double
+		sourceColumn: fob_value_usd
+
+	column net_weight_kg
+		dataType: double
+		sourceColumn: net_weight_kg
+
+	column is_net_wgt_estimated
+		dataType: boolean
+		sourceColumn: is_net_wgt_estimated
+
+	column gross_weight_kg
+		dataType: double
+		sourceColumn: gross_weight_kg
+
+	column is_gross_wgt_estimated
+		dataType: boolean
+		sourceColumn: is_gross_wgt_estimated
+
+	column quantity
+		dataType: double
+		sourceColumn: quantity
+
+	column qty_unit_code
+		dataType: int64
+		sourceColumn: qty_unit_code
+
+	column is_qty_estimated
+		dataType: boolean
+		sourceColumn: is_qty_estimated
+
+	column legacy_estimation_flag
+		dataType: int64
+		sourceColumn: legacy_estimation_flag
+
+	column is_quantity_missing
+		dataType: boolean
+		sourceColumn: is_quantity_missing
+
+	column batch_id
+		dataType: string
+		sourceColumn: batch_id
+
+	column record_hash
+		dataType: string
+		sourceColumn: record_hash
+
+	partition fct_bilateral_trade = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\fct_bilateral_trade.parquet"))
+			in
+				Source

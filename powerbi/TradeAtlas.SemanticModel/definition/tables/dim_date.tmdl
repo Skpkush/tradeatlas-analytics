@@ -1,0 +1,41 @@
+table dim_date
+
+	column date_key
+		dataType: int64
+		sourceColumn: date_key
+
+	column date_day
+		dataType: dateTime
+		sourceColumn: date_day
+
+	column calendar_year
+		dataType: int64
+		sourceColumn: calendar_year
+
+	column calendar_month
+		dataType: int64
+		sourceColumn: calendar_month
+
+	column calendar_day
+		dataType: int64
+		sourceColumn: calendar_day
+
+	column calendar_quarter
+		dataType: int64
+		sourceColumn: calendar_quarter
+
+	column year_month_code
+		dataType: string
+		sourceColumn: year_month_code
+
+	column is_month_start
+		dataType: boolean
+		sourceColumn: is_month_start
+
+	partition dim_date = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\dim_date.parquet"))
+			in
+				Source

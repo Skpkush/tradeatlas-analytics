@@ -1,0 +1,57 @@
+table fct_commodity_price
+
+	column commodity_price_key
+		dataType: string
+		sourceColumn: commodity_price_key
+
+	column date_key
+		dataType: int64
+		sourceColumn: date_key
+
+	column price_month
+		dataType: dateTime
+		sourceColumn: price_month
+
+	column price_benchmark_key
+		dataType: string
+		sourceColumn: price_benchmark_key
+
+	column price_unit
+		dataType: string
+		sourceColumn: price_unit
+
+	column benchmark_price_usd
+		dataType: double
+		sourceColumn: benchmark_price_usd
+
+	column price_analytical
+		dataType: double
+		sourceColumn: price_analytical
+
+	column price_source_batch_id
+		dataType: string
+		sourceColumn: price_source_batch_id
+
+	column is_precision_restored
+		dataType: boolean
+		sourceColumn: is_precision_restored
+
+	column latest_revision_type
+		dataType: string
+		sourceColumn: latest_revision_type
+
+	column batch_id
+		dataType: string
+		sourceColumn: batch_id
+
+	column record_hash
+		dataType: string
+		sourceColumn: record_hash
+
+	partition fct_commodity_price = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\fct_commodity_price.parquet"))
+			in
+				Source

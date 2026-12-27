@@ -1,0 +1,149 @@
+table mart_hormuz_energy_impact
+
+	column hormuz_impact_key
+		dataType: string
+		sourceColumn: hormuz_impact_key
+
+	column window_type
+		dataType: string
+		sourceColumn: window_type
+
+	column hs_code
+		dataType: string
+		sourceColumn: hs_code
+
+	column fuel_name
+		dataType: string
+		sourceColumn: fuel_name
+
+	column valuation_basis
+		dataType: string
+		sourceColumn: valuation_basis
+
+	column value_2025_usd
+		dataType: double
+		sourceColumn: value_2025_usd
+
+	column value_2026_usd
+		dataType: double
+		sourceColumn: value_2026_usd
+
+	column total_value_change_usd
+		dataType: double
+		sourceColumn: total_value_change_usd
+
+	column total_value_change_pct
+		dataType: double
+		sourceColumn: total_value_change_pct
+
+	column weight_coverage_2025_pct
+		dataType: double
+		sourceColumn: weight_coverage_2025_pct
+
+	column weight_coverage_2026_pct
+		dataType: double
+		sourceColumn: weight_coverage_2026_pct
+
+	column estimated_weight_share_2025_pct
+		dataType: double
+		sourceColumn: estimated_weight_share_2025_pct
+
+	column estimated_weight_share_2026_pct
+		dataType: double
+		sourceColumn: estimated_weight_share_2026_pct
+
+	column has_sufficient_weight_coverage
+		dataType: boolean
+		sourceColumn: has_sufficient_weight_coverage
+
+	column net_weight_2025_tons
+		dataType: double
+		sourceColumn: net_weight_2025_tons
+
+	column net_weight_2026_tons
+		dataType: double
+		sourceColumn: net_weight_2026_tons
+
+	column quantity_change_pct
+		dataType: double
+		sourceColumn: quantity_change_pct
+
+	column unit_value_2025_usd_per_ton
+		dataType: double
+		sourceColumn: unit_value_2025_usd_per_ton
+
+	column unit_value_2026_usd_per_ton
+		dataType: double
+		sourceColumn: unit_value_2026_usd_per_ton
+
+	column unit_value_change_pct
+		dataType: double
+		sourceColumn: unit_value_change_pct
+
+	column weight_covered_value_change_usd
+		dataType: double
+		sourceColumn: weight_covered_value_change_usd
+
+	column price_effect_usd
+		dataType: double
+		sourceColumn: price_effect_usd
+
+	column quantity_effect_usd
+		dataType: double
+		sourceColumn: quantity_effect_usd
+
+	column hhi_2025
+		dataType: double
+		sourceColumn: hhi_2025
+
+	column hhi_2026
+		dataType: double
+		sourceColumn: hhi_2026
+
+	column context_hormuz_tankers_day_2025
+		dataType: double
+		sourceColumn: context_hormuz_tankers_day_2025
+
+	column context_hormuz_tankers_day_2026
+		dataType: double
+		sourceColumn: context_hormuz_tankers_day_2026
+
+	column context_india_port_tanker_tons_2025
+		dataType: double
+		sourceColumn: context_india_port_tanker_tons_2025
+
+	column context_india_port_tanker_tons_2026
+		dataType: double
+		sourceColumn: context_india_port_tanker_tons_2026
+
+	column context_avg_brent_2025_usd_bbl
+		dataType: double
+		sourceColumn: context_avg_brent_2025_usd_bbl
+
+	column context_avg_brent_2026_usd_bbl
+		dataType: double
+		sourceColumn: context_avg_brent_2026_usd_bbl
+
+	column context_avg_lng_2025_usd_mmbtu
+		dataType: double
+		sourceColumn: context_avg_lng_2025_usd_mmbtu
+
+	column context_avg_lng_2026_usd_mmbtu
+		dataType: double
+		sourceColumn: context_avg_lng_2026_usd_mmbtu
+
+	column analytical_scope_note
+		dataType: string
+		sourceColumn: analytical_scope_note
+
+	column ais_undercounting_note
+		dataType: string
+		sourceColumn: ais_undercounting_note
+
+	partition mart_hormuz_energy_impact = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\mart_hormuz_energy_impact.parquet"))
+			in
+				Source

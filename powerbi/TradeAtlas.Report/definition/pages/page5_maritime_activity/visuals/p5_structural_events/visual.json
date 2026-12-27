@@ -1,0 +1,159 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "name": "p5_structural_events",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 1,
+    "height": 320,
+    "width": 1240,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_maritime_structural_events"
+                    }
+                  },
+                  "Property": "facility_name"
+                }
+              },
+              "queryRef": "mart_maritime_structural_events.facility_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_maritime_structural_events"
+                    }
+                  },
+                  "Property": "structural_disruption_direction"
+                }
+              },
+              "queryRef": "mart_maritime_structural_events.structural_disruption_direction"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_maritime_structural_events"
+                    }
+                  },
+                  "Property": "event_start_date"
+                }
+              },
+              "queryRef": "mart_maritime_structural_events.event_start_date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_maritime_structural_events"
+                    }
+                  },
+                  "Property": "detected_date"
+                }
+              },
+              "queryRef": "mart_maritime_structural_events.detected_date"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_maritime_structural_events"
+                        }
+                      },
+                      "Property": "duration_days"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(mart_maritime_structural_events.duration_days)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_maritime_structural_events"
+                        }
+                      },
+                      "Property": "max_depth_pct"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(mart_maritime_structural_events.max_depth_pct)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_maritime_structural_events"
+                    }
+                  },
+                  "Property": "event_status"
+                }
+              },
+              "queryRef": "mart_maritime_structural_events.event_status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_maritime_structural_events"
+                    }
+                  },
+                  "Property": "recovery_date"
+                }
+              },
+              "queryRef": "mart_maritime_structural_events.recovery_date"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Structural Chokepoint Disruptions (Smooth DOY Baseline, Ever Given Excluded, AIS Caveat)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

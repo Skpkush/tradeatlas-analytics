@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+expression DataFolder = "C:\Antigravity\export\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+ref table _Measures
+ref table dim_date
+ref table dim_country
+ref table dim_industry
+ref table dim_trade_flow
+ref table dim_hs_classification
+ref table dim_chokepoint
+ref table dim_price_benchmark
+ref table fct_bilateral_trade
+ref table fct_energy_hs4_imports
+ref table fct_commodity_price
+ref table fct_chokepoint_activity
+ref table mart_sourcing_risk
+ref table mart_hormuz_energy_impact
+ref table mart_maritime_structural_events
+ref table mart_data_reliability

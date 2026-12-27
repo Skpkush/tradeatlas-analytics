@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.2.0/schema.json",
+  "name": "page3_sourcing_risk",
+  "displayName": "3. Supply Chain Risk (HS2)",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

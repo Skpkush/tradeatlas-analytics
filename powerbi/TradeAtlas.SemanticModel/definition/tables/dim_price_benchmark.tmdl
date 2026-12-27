@@ -1,0 +1,37 @@
+table dim_price_benchmark
+
+	column price_benchmark_key
+		dataType: string
+		sourceColumn: price_benchmark_key
+
+	column commodity_name
+		dataType: string
+		sourceColumn: commodity_name
+
+	column price_unit
+		dataType: string
+		sourceColumn: price_unit
+
+	column first_available_month
+		dataType: dateTime
+		sourceColumn: first_available_month
+
+	column latest_available_month
+		dataType: dateTime
+		sourceColumn: latest_available_month
+
+	column total_months_tracked
+		dataType: int64
+		sourceColumn: total_months_tracked
+
+	column non_null_months
+		dataType: int64
+		sourceColumn: non_null_months
+
+	partition dim_price_benchmark = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\dim_price_benchmark.parquet"))
+			in
+				Source

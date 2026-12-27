@@ -1,0 +1,288 @@
+version: 2
+
+models:
+  - name: trade_monthly
+    description: "Silver bilateral monthly merchandise trade (approved trade_hs2 domain; partner_code != 0)."
+    columns:
+      - name: trade_business_key
+        tests:
+          - not_null
+          - unique
+      - name: reporter_code
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('country_reference')
+                field: comtrade_code
+      - name: partner_code
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('country_reference')
+                field: comtrade_code
+      - name: hs_code
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('hs_reference')
+                field: hs_code
+      - name: flow_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["M", "X"]
+      - name: aggr_level
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2]
+      - name: classification_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["H5", "H6"]
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: trade_monthly_world_totals
+    description: "Silver World total monthly trade rows (partner_code = 0), strictly separated from bilateral rows."
+    columns:
+      - name: trade_business_key
+        tests:
+          - not_null
+          - unique
+      - name: partner_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0]
+      - name: flow_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["M", "X"]
+      - name: aggr_level
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2]
+      - name: classification_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["H5", "H6"]
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: trade_version_history
+    description: "Observed version history per UN Comtrade business key across ingestion batches."
+    columns:
+      - name: trade_business_key
+        tests:
+          - not_null
+      - name: record_hash
+        tests:
+          - not_null
+      - name: latest_batch_id
+        tests:
+          - not_null
+
+  - name: commodity_prices
+    description: "Silver World Bank monthly commodity benchmark prices (1 current row per month x commodity)."
+    columns:
+      - name: commodity_price_key
+        tests:
+          - not_null
+          - unique
+      - name: price_month
+        tests:
+          - not_null
+      - name: commodity_name
+        tests:
+          - not_null
+      - name: price_source_batch_id
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: commodity_prices_version_history
+    description: "Version history for World Bank commodity prices with precision-inferred PRECISION_ROUNDING vs REVISION."
+    columns:
+      - name: commodity_price_key
+        tests:
+          - not_null
+      - name: revision_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["INITIAL", "PRECISION_ROUNDING", "REVISION", "NULL_TO_VALUE", "VALUE_TO_NULL"]
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: port_activity
+    description: "Silver IMF PortWatch daily Indian port activity (1 current row per port_id x activity_date)."
+    columns:
+      - name: port_activity_key
+        tests:
+          - not_null
+          - unique
+      - name: port_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('port_reference')
+                field: port_id
+      - name: activity_date
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: chokepoint_activity
+    description: "Silver IMF PortWatch daily global chokepoint activity (1 current row per chokepoint_id x activity_date)."
+    columns:
+      - name: chokepoint_activity_key
+        tests:
+          - not_null
+          - unique
+      - name: chokepoint_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('port_reference')
+                field: port_id
+      - name: activity_date
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: country_reference
+    description: "Unified UN Comtrade reporter and partner country reference with partner_type."
+    columns:
+      - name: comtrade_code
+        tests:
+          - not_null
+          - unique
+      - name: partner_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["COUNTRY", "TAIWAN_PROXY", "WORLD", "SPECIAL_OR_NES", "SELF"]
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: hs_reference
+    description: "UN Comtrade HS classification reference joined with industry mappings."
+    columns:
+      - name: hs_code
+        tests:
+          - not_null
+          - unique
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: hs_conversion_2022_to_2017
+    description: "UNSD HS2022 -> HS2017 conversion lookup (unique on hs2022_code; safe for joins)."
+    columns:
+      - name: hs2022_code
+        tests:
+          - not_null
+          - unique
+      - name: hs2017_code
+        tests:
+          - not_null
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: hs_correlation
+    description: "UNSD HS2022 <-> HS2017 many-to-many correlation table (reference only)."
+    columns:
+      - name: correlation_key
+        tests:
+          - not_null
+          - unique
+      - name: mapping_cardinality
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["1:1", "1:n", "n:1", "n:n"]
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: port_reference
+    description: "IMF PortWatch global ports (2,071) and chokepoints (28) reference."
+    columns:
+      - name: facility_key
+        tests:
+          - not_null
+          - unique
+      - name: facility_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["port", "chokepoint"]
+      - name: batch_id
+        tests:
+          - not_null
+
+  - name: trade_energy_hs4
+    description: "Silver India Energy HS4 imports (2701, 2709, 2710, 2711; bilateral partners only)."
+    columns:
+      - name: trade_business_key
+        tests: [not_null, unique]
+      - name: hs_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["2701", "2709", "2710", "2711"]
+      - name: aggr_level
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [4]
+      - name: batch_id
+        tests: [not_null]
+
+  - name: trade_energy_hs4_world_totals
+    description: "Silver India Energy HS4 World totals (partner_code = 0)."
+    columns:
+      - name: trade_business_key
+        tests: [not_null, unique]
+      - name: partner_code
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0]
+      - name: batch_id
+        tests: [not_null]
