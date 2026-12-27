@@ -25,7 +25,9 @@ def test_pbip_and_pbir_json_files_are_valid() -> None:
 
     report_def = PBI_ROOT / "TradeAtlas.Report" / "definition"
     assert json.loads((report_def / "version.json").read_text(encoding="utf-8"))["version"] == "2.0.0"
-    assert "themeCollection" in json.loads((report_def / "report.json").read_text(encoding="utf-8"))
+    report_json = json.loads((report_def / "report.json").read_text(encoding="utf-8"))
+    assert "themeCollection" in report_json
+    assert report_json.get("layoutOptimization") == "None"
 
     pages_meta = json.loads((report_def / "pages" / "pages.json").read_text(encoding="utf-8"))
     assert len(pages_meta["pageOrder"]) == 6
