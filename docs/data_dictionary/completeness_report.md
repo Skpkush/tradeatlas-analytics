@@ -1,6 +1,6 @@
 # TradeAtlas — Source Data Coverage Audit & Completeness Report
 
-- **Generated (UTC)**: `2026-12-24T11:41:02.829525+00:00`
+- **Generated (UTC)**: `2026-12-28T13:11:09.624022+00:00`
 
 ## 1. Per-Domain Gold Modelling Gate
 *`NOT_PUBLISHED` partitions do not block any gate, but remain eligible for re-polling on subsequent runs.*
@@ -20,7 +20,7 @@
 | Dataset | Total Bronze Rows | Unique `_record_hash` | Batches | Source Fields Preserved |
 | --- | ---: | ---: | ---: | ---: |
 | `comtrade` | 60,253 | 59,976 | 233 | 47 |
-| `world_bank` | 118,357 | 95,203 | 4 | 6 |
+| `world_bank` | 289,396 | 95,203 | 7 | 6 |
 | `portwatch_port_activity` | 81,086 | 80,586 | 8 | 30 |
 | `portwatch_chokepoint_activity` | 61,540 | 61,040 | 8 | 21 |
 | `reference_comtrade_reporters` | 256 | 256 | 1 | 11 |
@@ -30,11 +30,11 @@
 | `reference_comtrade_qty_units` | 41 | 41 | 1 | 4 |
 | `reference_comtrade_customs` | 17 | 17 | 1 | 3 |
 | `reference_comtrade_mot` | 18 | 18 | 1 | 3 |
-| `reference_comtrade_availability` | 188 | 188 | 1 | 22 |
+| `reference_comtrade_availability` | 752 | 188 | 4 | 22 |
 | `reference_hs_correspondence` | 26,883 | 26,883 | 2 | 8 |
 | `reference_portwatch_ports` | 2,071 | 2,071 | 1 | 24 |
 | `reference_portwatch_chokepoints` | 28 | 28 | 1 | 24 |
-| **GRAND_TOTAL** | **359,320** | **334,889** | **265** | — |
+| **GRAND_TOTAL** | **530,923** | **334,889** | **271** | — |
 
 ## 3. Coverage Registry Summary (6-State Taxonomy)
 | Source | Total | VERIFIED | EXTRACTED_UNVERIFIED | NOT_PUBLISHED | TRUNCATED | FAILED | PENDING | Upstream Expected | Extracted Rows | Unique Hashes |
@@ -50,6 +50,7 @@
 - **Missing Published Periods**: None
 - **Partner Sum == World Total (`partnerCode=0`) Check**: **408 / 408** `period × flow × chapter` cells passed (tolerance: 0.01% or $1)
 - **Reconciliation Exceptions**: 0
+- **Energy HS4 Partner Sum == World Total Check**: **272 / 272** cells passed
 
 ### Classification Code (`classificationCode`) by Period Range (India `699`)
 | Classification | Min Period | Max Period | Distinct Months | Unique Records |
@@ -68,18 +69,18 @@
 | Source | Business Key Columns | Distinct Keys | Total Bronze Rows | Within-Batch Key Dups | Keys With Multiple Versions |
 | --- | --- | ---: | ---: | ---: | ---: |
 | `comtrade` | `reporterCode, partnerCode, COALESCE(partner2Code, 0), period, flowCode, cmdCode, COALESCE(customsCode, 'C00'), COALESCE(motCode, 0)` | 59,976 | 60,253 | 0 | 0 |
-| `world_bank` | `price_month, commodity_name` | 57,013 | 118,357 | 0 | 38,190 |
+| `world_bank` | `price_month, commodity_name` | 57,013 | 289,396 | 0 | 38,190 |
 | `portwatch_port_activity` | `portid, year, month, day` | 80,586 | 81,086 | 0 | 0 |
 | `portwatch_chokepoint_activity` | `portid, year, month, day` | 61,040 | 61,540 | 0 | 0 |
 
 #### Sample Multi-Version Keys in `world_bank` (Revised Across Batches)
-- `1960-01-01|Aluminum`: 2 distinct hashes across 2 batches
-- `1960-01-01|Banana, US`: 2 distinct hashes across 2 batches
-- `1960-01-01|Barley`: 2 distinct hashes across 2 batches
-- `1960-01-01|Beef **`: 2 distinct hashes across 2 batches
-- `1960-01-01|Chicken **`: 2 distinct hashes across 2 batches
-- `1960-01-01|Cocoa`: 2 distinct hashes across 2 batches
-- `1960-01-01|Coffee, Arabica`: 2 distinct hashes across 2 batches
-- `1960-01-01|Coffee, Robusta`: 2 distinct hashes across 2 batches
-- `1960-01-01|Copper`: 2 distinct hashes across 2 batches
-- `1960-01-01|Cotton, A Index`: 2 distinct hashes across 2 batches
+- `1960-01-01|Aluminum`: 2 distinct hashes across 5 batches
+- `1960-01-01|Banana, US`: 2 distinct hashes across 5 batches
+- `1960-01-01|Barley`: 2 distinct hashes across 5 batches
+- `1960-01-01|Beef **`: 2 distinct hashes across 5 batches
+- `1960-01-01|Chicken **`: 2 distinct hashes across 5 batches
+- `1960-01-01|Cocoa`: 2 distinct hashes across 5 batches
+- `1960-01-01|Coffee, Arabica`: 2 distinct hashes across 5 batches
+- `1960-01-01|Coffee, Robusta`: 2 distinct hashes across 5 batches
+- `1960-01-01|Copper`: 2 distinct hashes across 5 batches
+- `1960-01-01|Cotton, A Index`: 2 distinct hashes across 5 batches

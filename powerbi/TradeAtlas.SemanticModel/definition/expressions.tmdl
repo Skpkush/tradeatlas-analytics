@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Antigravity\export\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d594b4c6-d5d1-4c23-9103-9d986e0c00f2
+
+	annotation PBI_ResultType = Text
+

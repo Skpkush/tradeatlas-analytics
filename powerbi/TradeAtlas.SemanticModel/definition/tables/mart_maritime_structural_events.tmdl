@@ -1,77 +1,179 @@
 table mart_maritime_structural_events
+	lineageTag: 39799ac9-e5ff-45ab-b2cb-6632446fdd1d
 
 	column structural_event_key
 		dataType: string
+		lineageTag: fa81c6ac-470f-4081-96d2-7d179756c083
+		summarizeBy: none
 		sourceColumn: structural_event_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column facility_type
 		dataType: string
+		lineageTag: 210b6dde-a4a7-4040-88d0-a8cba30054c2
+		summarizeBy: none
 		sourceColumn: facility_type
+
+		annotation SummarizationSetBy = Automatic
 
 	column facility_id
 		dataType: string
+		lineageTag: d0556559-b00b-4471-a404-4779b9d9290e
+		summarizeBy: none
 		sourceColumn: facility_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column facility_name
 		dataType: string
+		lineageTag: f044915f-7e5d-49cc-8451-857f164dfe61
+		summarizeBy: none
 		sourceColumn: facility_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column structural_disruption_direction
 		dataType: string
+		lineageTag: 48ab6a0a-3606-46a6-bc7a-d523e998737f
+		summarizeBy: none
 		sourceColumn: structural_disruption_direction
+
+		annotation SummarizationSetBy = Automatic
 
 	column event_start_date
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e06e2291-defb-42f2-9c69-e2103e5b3155
+		summarizeBy: none
 		sourceColumn: event_start_date
+
+		variation Variation
+			isDefault
+			relationship: f073a55a-f1ab-4df0-a95b-b2bb54c51f88
+			defaultHierarchy: LocalDateTable_601a753e-9bf0-4cc8-ac6b-b0afddc42038.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column detected_date
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f719c7b1-87f5-46e2-81c1-7a37e474332c
+		summarizeBy: none
 		sourceColumn: detected_date
+
+		variation Variation
+			isDefault
+			relationship: d519b265-d95b-4ad5-a447-60d6eb25ffa5
+			defaultHierarchy: LocalDateTable_cc197b73-8447-41ff-9fca-66fbc7eaf76a.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column last_disrupted_date
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4e6311d4-f0be-4bde-bde8-479fedf0a9ef
+		summarizeBy: none
 		sourceColumn: last_disrupted_date
+
+		variation Variation
+			isDefault
+			relationship: 01550882-4e15-4879-b500-7a011332936b
+			defaultHierarchy: LocalDateTable_ea815523-b122-4106-af94-5db706272b63.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column duration_days
 		dataType: int64
+		lineageTag: 57935120-09cc-4daa-930d-b61e8851ab58
+		summarizeBy: sum
 		sourceColumn: duration_days
+
+		annotation SummarizationSetBy = Automatic
 
 	column max_depth_pct
 		dataType: double
+		lineageTag: b63ec3f5-70b6-4a9f-9699-687a9113f33f
+		summarizeBy: sum
 		sourceColumn: max_depth_pct
+
+		annotation SummarizationSetBy = Automatic
 
 	column avg_deviation_pct
 		dataType: double
+		lineageTag: 3f85b386-22a9-4084-9f8d-f876121e7958
+		summarizeBy: sum
 		sourceColumn: avg_deviation_pct
+
+		annotation SummarizationSetBy = Automatic
 
 	column avg_daily_vessels_during_event
 		dataType: double
+		lineageTag: f868f5c4-51ab-439c-8535-dd0560986e1e
+		summarizeBy: sum
 		sourceColumn: avg_daily_vessels_during_event
+
+		annotation SummarizationSetBy = Automatic
 
 	column avg_pre_disruption_baseline
 		dataType: double
+		lineageTag: 31705107-bf26-456e-afa9-6c70e27399fd
+		summarizeBy: sum
 		sourceColumn: avg_pre_disruption_baseline
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_ongoing
 		dataType: boolean
+		lineageTag: 6bf341d4-84ff-4e71-b5e4-9a07eefdafde
+		summarizeBy: none
 		sourceColumn: is_ongoing
+
+		annotation SummarizationSetBy = Automatic
 
 	column recovery_date
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7aeaf8cb-1851-4f76-ad44-3bafe6dceaca
+		summarizeBy: none
 		sourceColumn: recovery_date
+
+		variation Variation
+			isDefault
+			relationship: 841645dc-f0ac-4630-b8cc-bedd4c541877
+			defaultHierarchy: LocalDateTable_31dd5845-ad9b-437c-8f29-270778db815e.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column event_status
 		dataType: string
+		lineageTag: afaa2461-c66d-44b9-a278-7dda2499d6dc
+		summarizeBy: none
 		sourceColumn: event_status
+
+		annotation SummarizationSetBy = Automatic
 
 	column ais_undercounting_note
 		dataType: string
+		lineageTag: d3951508-5cd0-45fa-86e7-43771bdd017d
+		summarizeBy: none
 		sourceColumn: ais_undercounting_note
+
+		annotation SummarizationSetBy = Automatic
 
 	partition mart_maritime_structural_events = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\mart_maritime_structural_events.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\mart_maritime_structural_events.parquet"))
+				in
+					Source
+

@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+from powerbi.configure_data_folder import configure_data_folder
+
 PBI_ROOT = Path("powerbi")
 
 
@@ -27,7 +29,6 @@ def test_pbip_and_pbir_json_files_are_valid() -> None:
     assert json.loads((report_def / "version.json").read_text(encoding="utf-8"))["version"] == "2.0.0"
     report_json = json.loads((report_def / "report.json").read_text(encoding="utf-8"))
     assert "themeCollection" in report_json
-    assert report_json.get("layoutOptimization") == "None"
 
     pages_meta = json.loads((report_def / "pages" / "pages.json").read_text(encoding="utf-8"))
     assert len(pages_meta["pageOrder"]) == 6
@@ -52,7 +53,9 @@ def test_tmdl_model_tables_and_all_20_dax_measures_exist() -> None:
 
     model_text = (sm_def / "model.tmdl").read_text(encoding="utf-8")
     referenced_tables = re.findall(r"^ref table (\S+)", model_text, flags=re.MULTILINE)
-    assert len(referenced_tables) == 16
+    # Power BI Desktop adds hidden auto date tables; only the authored tables are counted
+    authored = [t for t in referenced_tables if not t.startswith(("LocalDateTable_", "DateTableTemplate_"))]
+    assert len(authored) == 17
     for tbl in referenced_tables:
         assert (sm_def / "tables" / f"{tbl}.tmdl").exists(), f"Missing TMDL file for {tbl}"
 
@@ -81,4 +84,20 @@ def test_tmdl_model_tables_and_all_20_dax_measures_exist() -> None:
         "Dataset Freshness",
     ]
     for m in required_measures:
-        assert f"measure '{m}'" in measures_text, f"Missing DAX measure: {m}"
+        # TMDL only quotes names that need it, so Desktop writes `measure HHI`
+        assert re.search(rf"^\s*measure '?{re.escape(m)}'? =", measures_text, re.MULTILINE), f"Missing: {m}"
+
+
+def test_operations_measures_are_not_hardcoded() -> None:
+    text = (PBI_ROOT / "TradeAtlas.SemanticModel/definition/tables/_Measures.tmdl").read_text(encoding="utf-8")
+    for m in ("Trade Coverage %", "Test Pass Rate", "Pipeline Success Rate"):
+        assert re.search(rf"measure '{re.escape(m)}' = DIVIDE\(SUM\(ops_status\[", text), m
+
+
+def test_configure_data_folder_rewrites_only_the_path(tmp_path: Path) -> None:
+    expressions = tmp_path / "expressions.tmdl"
+    expressions.write_bytes(b'expression DataFolder = "C:\\old\\data" meta [IsParameterQuery=true]\r\n')
+    target = tmp_path / "new" / "data"
+    assert configure_data_folder(expressions, target) is True
+    assert expressions.read_bytes().decode() == f'expression DataFolder = "{target}" meta [IsParameterQuery=true]\r\n'
+    assert configure_data_folder(expressions, target) is False

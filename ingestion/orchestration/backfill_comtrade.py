@@ -67,7 +67,8 @@ def run_comtrade_backfill(
     chapters: list[str] | None = None,
     levels: list[int] | None = None,
     start_year: int = 2021,
-    end_year: int = 2026,
+    end_year: int | None = None,
+    periods: list[str] | None = None,
     register_unexecuted_levels: list[int] | None = None,
     force: bool = False,
 ) -> None:
@@ -79,7 +80,7 @@ def run_comtrade_backfill(
     flows = flows or ["M", "X"]
     chapters = chapters or MVP_CHAPTERS
     levels = levels or [2]
-    periods = generate_monthly_periods(start_year=start_year, end_year=end_year)
+    periods = periods or generate_monthly_periods(start_year=start_year, end_year=end_year)
 
     console.rule(
         f"[bold blue]TradeAtlas UN Comtrade Backfill "
@@ -168,7 +169,7 @@ if __name__ == "__main__":
     parser.add_argument("--levels", default="2", help="Comma-separated HS levels to fetch (e.g. 2 or 2,4,6)")
     parser.add_argument("--register-pending", default="4,6", help="Comma-separated HS levels to register as pending")
     parser.add_argument("--start-year", type=int, default=2021)
-    parser.add_argument("--end-year", type=int, default=2026)
+    parser.add_argument("--end-year", type=int, default=None)
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 

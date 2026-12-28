@@ -1,0 +1,215 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1556.4716051688013,
+            "y": 609.01785252576474
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "00000000-0000-0000-0000-000000000001",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1032.8541518107318,
+            "y": 1168.0357050515295
+          },
+          "nodeIndex": "dim_chokepoint",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 250.34364348529516,
+            "y": 539.27694625373942
+          },
+          "nodeIndex": "dim_country",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 728.3685648903944,
+            "y": 485.24399620115469
+          },
+          "nodeIndex": "dim_date",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 787.37024063721515,
+            "y": 205.63347245674913
+          },
+          "nodeIndex": "dim_hs_classification",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 282.98793935718413
+          },
+          "nodeIndex": "dim_industry",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1322.4716051688015,
+            "y": 878.30485149437823
+          },
+          "nodeIndex": "dim_price_benchmark",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 226.32702105570092,
+            "y": -50
+          },
+          "nodeIndex": "dim_trade_flow",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 414.01089692894084,
+            "y": 182.01517515137198
+          },
+          "nodeIndex": "fct_bilateral_trade",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 891.34381343268956,
+            "y": 814.297601995811
+          },
+          "nodeIndex": "fct_chokepoint_activity",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1176.7614982076011,
+            "y": 499.91499189456113
+          },
+          "nodeIndex": "fct_commodity_price",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 536.93988855404655,
+            "y": 813.50307538527068
+          },
+          "nodeIndex": "fct_energy_hs4_imports",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1840.4716051688013,
+            "y": 611.01785252576474
+          },
+          "nodeIndex": "mart_data_reliability",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2124.471605168801,
+            "y": 609.01785252576474
+          },
+          "nodeIndex": "mart_hormuz_energy_impact",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2408.471605168801,
+            "y": 609.01785252576474
+          },
+          "nodeIndex": "mart_maritime_structural_events",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2692.471605168801,
+            "y": 609.01785252576474
+          },
+          "nodeIndex": "mart_sourcing_risk",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,41 @@
+table ops_status
+
+	column last_run_at_utc
+		dataType: string
+		sourceColumn: last_run_at_utc
+
+	column last_run_status
+		dataType: string
+		sourceColumn: last_run_status
+
+	column pipeline_runs_succeeded
+		dataType: int64
+		sourceColumn: pipeline_runs_succeeded
+
+	column pipeline_runs_total
+		dataType: int64
+		sourceColumn: pipeline_runs_total
+
+	column dbt_tests_passed
+		dataType: int64
+		sourceColumn: dbt_tests_passed
+
+	column dbt_tests_total
+		dataType: int64
+		sourceColumn: dbt_tests_total
+
+	column trade_partitions_verified
+		dataType: int64
+		sourceColumn: trade_partitions_verified
+
+	column trade_partitions_published
+		dataType: int64
+		sourceColumn: trade_partitions_published
+
+	partition ops_status = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\ops_status.parquet"))
+			in
+				Source

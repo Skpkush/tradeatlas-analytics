@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+import pandas as pd
 from rich.console import Console
 
 from ingestion.config.settings import get_settings
@@ -15,6 +16,8 @@ from ingestion.connectors.world_bank import check_monthly_freshness
 from monitoring.coverage_registry import CoverageRegistry
 
 console = Console()
+
+ENERGY_HS4_CODES = ("2701", "2709", "2710", "2711")
 
 # Complete inventory of all Bronze datasets (4 fact sources + 11 reference datasets)
 BRONZE_DATASET_GLOBS: list[tuple[str, str]] = [
@@ -96,17 +99,25 @@ def _unified_bronze_totals(con: duckdb.DuckDBPyConnection, bronze: str) -> dict[
     }
 
 
-def _verify_comtrade_hs2(
+def _verify_comtrade(
     con: duckdb.DuckDBPyConnection,
     bronze: str,
     registry: CoverageRegistry,
     *,
+    aggr_level: int = 2,
+    domain: str = "trade_hs2",
+    cmd_codes: tuple[str, ...] | None = None,
     reporter_code: str = "699",
     tolerance_pct: float = 0.01,
 ) -> dict[str, Any]:
-    """Verify Comtrade HS2 against Data Availability (getDa) and partner-sum == World total."""
+    """Verify one Comtrade domain against Data Availability (getDa) and partner-sum == World total."""
     ct_glob = f"{bronze}/comtrade/**/*.parquet"
     da_glob = f"{bronze}/reference/comtrade_availability/**/*.parquet"
+    code_filter = (
+        "AND CAST(cmdCode AS VARCHAR) IN (" + ", ".join(f"'{c}'" for c in cmd_codes) + ")"
+        if cmd_codes
+        else ""
+    )
 
     da_matches = list(Path(".").glob(da_glob))
     da_periods: dict[str, dict[str, Any]] = {}
@@ -150,7 +161,8 @@ def _verify_comtrade_hs2(
                     ORDER BY _extracted_at_utc DESC
                 ) AS rn
             FROM read_parquet('{ct_glob}', union_by_name=true)
-            WHERE LENGTH(CAST(cmdCode AS VARCHAR)) = 2
+            WHERE LENGTH(CAST(cmdCode AS VARCHAR)) = {aggr_level}
+              {code_filter}
               AND CAST(reporterCode AS VARCHAR) = '{reporter_code}'
         ),
         dedup AS (
@@ -221,7 +233,8 @@ def _verify_comtrade_hs2(
                 source_name="comtrade",
                 period=period,
                 flow_code=flow,
-                aggr_level=2,
+                aggr_level=aggr_level,
+                domain=domain,
                 new_status="VERIFIED",
                 error_message=None,
             )
@@ -230,7 +243,8 @@ def _verify_comtrade_hs2(
                 source_name="comtrade",
                 period=period,
                 flow_code=flow,
-                aggr_level=2,
+                aggr_level=aggr_level,
+                domain=domain,
                 new_status="EXTRACTED_UNVERIFIED",
                 error_message="Partner-sum != World total or period absent from getDa.",
             )
@@ -372,6 +386,42 @@ def _audit_business_key_grains(con: duckdb.DuckDBPyConnection, bronze: str) -> l
     return results
 
 
+def write_domain_gates(
+    domain_gates: dict[str, dict[str, Any]],
+    bronze_dir: Path,
+    *,
+    evaluated_at_utc: str,
+) -> Path:
+    """Persist evaluated gates as Parquet so dbt reads real gate status instead of a literal."""
+    df = pd.DataFrame(
+        [
+            {
+                "domain_name": domain,
+                "gate_status": gate["gate"],
+                **{
+                    key: int(gate[key])
+                    for key in (
+                        "total_partitions",
+                        "verified",
+                        "extracted_unverified",
+                        "not_published",
+                        "truncated",
+                        "failed",
+                        "pending",
+                    )
+                },
+                "blockers": "; ".join(gate["blockers"]),
+                "evaluated_at_utc": evaluated_at_utc,
+            }
+            for domain, gate in domain_gates.items()
+        ]
+    )
+    out_path = bronze_dir / "ops" / "domain_gates" / "domain_gates.parquet"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(out_path, index=False)
+    return out_path
+
+
 def generate_completeness_report() -> dict[str, Any]:
     settings = get_settings()
     registry = CoverageRegistry()
@@ -382,8 +432,16 @@ def generate_completeness_report() -> dict[str, Any]:
     now_dt = datetime.now(UTC)
     now_iso = now_dt.isoformat()
 
-    # 1. Verify Comtrade HS2 against getDa and partner-sum == World total
-    comtrade_verification = _verify_comtrade_hs2(con, bronze, registry)
+    # 1. Verify Comtrade HS2 and Energy HS4 against getDa and partner-sum == World total
+    comtrade_verification = _verify_comtrade(con, bronze, registry)
+    energy_verification = _verify_comtrade(
+        con,
+        bronze,
+        registry,
+        aggr_level=4,
+        domain="trade_hs4_energy",
+        cmd_codes=ENERGY_HS4_CODES,
+    )
 
     # 2. Unified Bronze totals from ONE SQL query
     unified_totals = _unified_bronze_totals(con, bronze)
@@ -442,6 +500,7 @@ def generate_completeness_report() -> dict[str, Any]:
     # 5. Per-domain Gold Gates & Registry summary
     registry_summary = registry.summary_by_source()
     domain_gates = registry.evaluate_domain_gates()
+    write_domain_gates(domain_gates, settings.tradeatlas_bronze_dir, evaluated_at_utc=now_iso)
 
     all_partitions = registry.list_partitions()
     failed_partitions = [p for p in all_partitions if p["status"] == "FAILED"]
@@ -457,6 +516,7 @@ def generate_completeness_report() -> dict[str, Any]:
         "grand_total": unified_totals["grand_total"],
         "registry_summary": registry_summary,
         "comtrade_hs2_verification": comtrade_verification,
+        "comtrade_energy_hs4_verification": energy_verification,
         "world_bank_coverage": wb_coverage,
         "grain_audit": grain_audit,
         "status_counts": {
@@ -551,6 +611,8 @@ def generate_completeness_report() -> dict[str, Any]:
             f"**{comtrade_verification['cells_passed']} / {comtrade_verification['cells_checked']}** "
             f"`period × flow × chapter` cells passed (tolerance: 0.01% or $1)",
             f"- **Reconciliation Exceptions**: {len(comtrade_verification['exceptions'])}",
+            f"- **Energy HS4 Partner Sum == World Total Check**: "
+            f"**{energy_verification['cells_passed']} / {energy_verification['cells_checked']}** cells passed",
             "",
             "### Classification Code (`classificationCode`) by Period Range (India `699`)",
             "| Classification | Min Period | Max Period | Distinct Months | Unique Records |",

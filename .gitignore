@@ -33,3 +33,10 @@ dbt/logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Power BI Desktop local state (cache.abf holds a copy of the data)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Per-machine pipeline output
+monitoring/last_pipeline_run.json

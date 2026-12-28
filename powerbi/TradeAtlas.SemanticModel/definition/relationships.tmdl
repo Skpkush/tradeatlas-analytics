@@ -41,3 +41,69 @@ relationship fct_chokepoint_to_dim_date
 relationship fct_chokepoint_to_dim_chokepoint
 	fromColumn: fct_chokepoint_activity.chokepoint_key
 	toColumn: dim_chokepoint.chokepoint_key
+
+relationship 1b086112-15c7-46d2-8041-b06568cb3117
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_date.date_day
+	toColumn: LocalDateTable_a9e2379d-f7a9-4445-ae90-d68b36b46139.Date
+
+relationship 275b21b4-4773-46f3-b653-c4658cb4d19d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_price_benchmark.first_available_month
+	toColumn: LocalDateTable_e26d4f25-f851-4729-bfef-995f968bed29.Date
+
+relationship 86cb6df6-1afe-4f2f-8697-6cebd21f4099
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_price_benchmark.latest_available_month
+	toColumn: LocalDateTable_414c9d22-bef5-4154-a40c-077814c890cf.Date
+
+relationship 17261978-9480-4b97-a828-3ff8b3a8d5bf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_bilateral_trade.reporting_month
+	toColumn: LocalDateTable_2ee7a0a3-f163-4a0e-8f82-27c1162453f5.Date
+
+relationship ecdce8e6-db31-4b8c-93cb-6cad1e4a827c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_energy_hs4_imports.reporting_month
+	toColumn: LocalDateTable_0d88f23b-aa75-4ee0-aec5-4f02fe496573.Date
+
+relationship 2935694b-7be1-466b-a9f8-04f773bc0d29
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_commodity_price.price_month
+	toColumn: LocalDateTable_bda6eff4-472c-4ed3-a937-42be12288053.Date
+
+relationship d2d8ab43-2638-474a-8d13-d167ee3a392b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_chokepoint_activity.activity_date
+	toColumn: LocalDateTable_28865829-017d-45a3-9571-9177030b24b8.Date
+
+relationship f073a55a-f1ab-4df0-a95b-b2bb54c51f88
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_maritime_structural_events.event_start_date
+	toColumn: LocalDateTable_601a753e-9bf0-4cc8-ac6b-b0afddc42038.Date
+
+relationship d519b265-d95b-4ad5-a447-60d6eb25ffa5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_maritime_structural_events.detected_date
+	toColumn: LocalDateTable_cc197b73-8447-41ff-9fca-66fbc7eaf76a.Date
+
+relationship 01550882-4e15-4879-b500-7a011332936b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_maritime_structural_events.last_disrupted_date
+	toColumn: LocalDateTable_ea815523-b122-4106-af94-5db706272b63.Date
+
+relationship 841645dc-f0ac-4630-b8cc-bedd4c541877
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_maritime_structural_events.recovery_date
+	toColumn: LocalDateTable_31dd5845-ad9b-437c-8f29-270778db815e.Date
+
+relationship 2da3baa6-07b9-4933-9571-6f2f30a3edf7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_data_reliability.min_date
+	toColumn: LocalDateTable_3ea7bb85-4bce-405b-abf9-20f230d43f53.Date
+
+relationship 0f87160d-6cc9-4ba4-b6d5-4b68041f2506
+	joinOnDateBehavior: datePartOnly
+	fromColumn: mart_data_reliability.max_date
+	toColumn: LocalDateTable_b1331d41-4e94-495e-9ce7-74fe3c45e529.Date
+

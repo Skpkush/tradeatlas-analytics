@@ -1,29 +1,36 @@
 table dim_industry
+	lineageTag: d90a2ccd-14c3-45e1-ba30-d4c0d47c7a42
 
 	column industry_key
 		dataType: string
+		lineageTag: 21804337-4c09-4362-a076-dad8aa6e2ffe
 		sourceColumn: industry_key
 
 	column industry_name
 		dataType: string
+		lineageTag: cc8b2af6-4e01-4959-8e3a-4cd27fb4edbe
 		sourceColumn: industry_name
 
 	column primary_hs2_code
 		dataType: string
+		lineageTag: 82ef702f-bc0b-4dfc-898a-09fd79160e7a
 		sourceColumn: primary_hs2_code
 
 	column mapped_hs2_chapter_count
 		dataType: int64
+		lineageTag: 13af7a86-2feb-4819-b12b-6e195fa60554
 		sourceColumn: mapped_hs2_chapter_count
 
 	column is_mvp_sector
 		dataType: boolean
+		lineageTag: d5bc739a-f17d-4374-b1b9-135d28b20b40
 		sourceColumn: is_mvp_sector
 
 	partition dim_industry = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\dim_industry.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_industry.parquet"))
+				in
+					Source
+

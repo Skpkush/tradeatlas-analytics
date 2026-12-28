@@ -1,93 +1,187 @@
 table fct_chokepoint_activity
+	lineageTag: 9719fd93-9d2c-4b13-8dc1-e9c7156ed57b
 
 	column chokepoint_activity_key
 		dataType: string
+		lineageTag: 88aff257-1946-4e47-974f-f4c40a89e98c
+		summarizeBy: none
 		sourceColumn: chokepoint_activity_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column date_key
 		dataType: int64
+		lineageTag: 8eab1160-6f15-4e38-a5d8-d808b8d387bc
+		summarizeBy: none
 		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column activity_date
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d77d737f-fd8d-4d30-b611-d895438db39e
+		summarizeBy: none
 		sourceColumn: activity_date
+
+		variation Variation
+			isDefault
+			relationship: d2d8ab43-2638-474a-8d13-d167ee3a392b
+			defaultHierarchy: LocalDateTable_28865829-017d-45a3-9571-9177030b24b8.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column chokepoint_key
 		dataType: string
+		lineageTag: cee4b606-2feb-4186-9cf2-27825eb586a7
+		summarizeBy: none
 		sourceColumn: chokepoint_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column chokepoint_name
 		dataType: string
+		lineageTag: dbae89c1-ea80-4156-9d12-62e01d01d965
+		summarizeBy: none
 		sourceColumn: chokepoint_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column transits_container
 		dataType: double
+		lineageTag: 49e393de-a864-4bc6-b4aa-6c2a95bfc920
+		summarizeBy: sum
 		sourceColumn: transits_container
+
+		annotation SummarizationSetBy = Automatic
 
 	column transits_dry_bulk
 		dataType: double
+		lineageTag: 933cb453-d679-42e7-9f91-3bb337f348b3
+		summarizeBy: sum
 		sourceColumn: transits_dry_bulk
+
+		annotation SummarizationSetBy = Automatic
 
 	column transits_general_cargo
 		dataType: double
+		lineageTag: 4144fb33-7a85-4ced-a5bf-4e83e1152923
+		summarizeBy: sum
 		sourceColumn: transits_general_cargo
+
+		annotation SummarizationSetBy = Automatic
 
 	column transits_roro
 		dataType: double
+		lineageTag: 7e7bb629-1d5a-4c52-87f7-bd4bf7231eec
+		summarizeBy: sum
 		sourceColumn: transits_roro
+
+		annotation SummarizationSetBy = Automatic
 
 	column transits_tanker
 		dataType: double
+		lineageTag: d538b92e-21f2-4f15-a4f2-65c7e009fd14
+		summarizeBy: sum
 		sourceColumn: transits_tanker
+
+		annotation SummarizationSetBy = Automatic
 
 	column transits_cargo
 		dataType: double
+		lineageTag: 4740a1af-9be7-4311-92b5-c4f05db85fc4
+		summarizeBy: sum
 		sourceColumn: transits_cargo
+
+		annotation SummarizationSetBy = Automatic
 
 	column transit_count_total
 		dataType: double
+		lineageTag: dacbe098-d72f-4d28-9165-cf9d3299587d
+		summarizeBy: sum
 		sourceColumn: transit_count_total
+
+		annotation SummarizationSetBy = Automatic
 
 	column capacity_container_tons
 		dataType: double
+		lineageTag: bf2f9bf5-3394-475b-ac4a-4b996448608f
+		summarizeBy: sum
 		sourceColumn: capacity_container_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column capacity_dry_bulk_tons
 		dataType: double
+		lineageTag: 20650532-0b2d-4550-9e44-dd5b8ade6fa7
+		summarizeBy: sum
 		sourceColumn: capacity_dry_bulk_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column capacity_general_cargo_tons
 		dataType: double
+		lineageTag: 7544ed25-6f3e-4e2f-bd90-27e2270d2366
+		summarizeBy: sum
 		sourceColumn: capacity_general_cargo_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column capacity_roro_tons
 		dataType: double
+		lineageTag: 30cffeb3-37a3-4902-a82d-28754e5f71b5
+		summarizeBy: sum
 		sourceColumn: capacity_roro_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column capacity_tanker_tons
 		dataType: double
+		lineageTag: 79370614-0683-46a0-8ef8-d49d8be769ee
+		summarizeBy: sum
 		sourceColumn: capacity_tanker_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column capacity_cargo_tons
 		dataType: double
+		lineageTag: ffe5615a-8984-4fe2-b696-90013f7ff9b6
+		summarizeBy: sum
 		sourceColumn: capacity_cargo_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column capacity_total_tons
 		dataType: double
+		lineageTag: 4d3d762f-950c-4b5c-a237-c8b6220181dc
+		summarizeBy: sum
 		sourceColumn: capacity_total_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column batch_id
 		dataType: string
+		lineageTag: 4025cf20-7708-4ced-b064-7d8e6f96ecac
+		summarizeBy: none
 		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column record_hash
 		dataType: string
+		lineageTag: 59eb98ee-41ce-4857-9610-affd20d8a731
+		summarizeBy: none
 		sourceColumn: record_hash
+
+		annotation SummarizationSetBy = Automatic
 
 	partition fct_chokepoint_activity = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\fct_chokepoint_activity.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\fct_chokepoint_activity.parquet"))
+				in
+					Source
+

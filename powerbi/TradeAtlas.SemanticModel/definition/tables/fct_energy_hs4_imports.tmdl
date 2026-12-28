@@ -1,113 +1,227 @@
 table fct_energy_hs4_imports
+	lineageTag: 674eef3e-897c-4597-847b-b5c77a549c51
 
 	column trade_business_key
 		dataType: string
+		lineageTag: fe93074a-5a6b-4afd-a144-df638aeb3cc7
+		summarizeBy: none
 		sourceColumn: trade_business_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column date_key
 		dataType: int64
+		lineageTag: 3629ffd1-89fd-4296-b46e-d244ee1a366f
+		summarizeBy: none
 		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column reporting_period
 		dataType: string
+		lineageTag: bcc72112-7b28-4536-a127-0f9ea5db0934
+		summarizeBy: none
 		sourceColumn: reporting_period
+
+		annotation SummarizationSetBy = Automatic
 
 	column reporting_month
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 374aebb7-d456-4a0c-b857-ae2263248f64
+		summarizeBy: none
 		sourceColumn: reporting_month
+
+		variation Variation
+			isDefault
+			relationship: ecdce8e6-db31-4b8c-93cb-6cad1e4a827c
+			defaultHierarchy: LocalDateTable_0d88f23b-aa75-4ee0-aec5-4f02fe496573.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column ref_year
 		dataType: int64
+		lineageTag: 66f6c3af-c0e2-45d4-a3dd-84df39831bfb
+		summarizeBy: sum
 		sourceColumn: ref_year
+
+		annotation SummarizationSetBy = Automatic
 
 	column ref_month
 		dataType: int64
+		lineageTag: be327f11-c28d-402a-bda0-d32f2a853039
+		summarizeBy: sum
 		sourceColumn: ref_month
+
+		annotation SummarizationSetBy = Automatic
 
 	column reporter_country_key
 		dataType: int64
+		lineageTag: 66a2e4c8-e566-45a4-beb3-45dc6f72131b
+		summarizeBy: sum
 		sourceColumn: reporter_country_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_country_key
 		dataType: int64
+		lineageTag: 71c2dd72-76a6-47f3-8e13-617ea2d6f8f0
+		summarizeBy: none
 		sourceColumn: partner_country_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_type
 		dataType: string
+		lineageTag: bf134ff1-bfbd-4d96-bc47-8a2ca25dc1e5
+		summarizeBy: none
 		sourceColumn: partner_type
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_country_name
 		dataType: string
+		lineageTag: 6eb72bec-dec1-4ae4-8519-22d2baaddf99
+		summarizeBy: none
 		sourceColumn: partner_country_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_iso3
 		dataType: string
+		lineageTag: 11d5f7cb-675a-48ad-8080-9561a0f4f426
+		summarizeBy: none
 		sourceColumn: partner_iso3
+
+		annotation SummarizationSetBy = Automatic
 
 	column trade_flow_key
 		dataType: string
+		lineageTag: febd9c50-c462-4361-ade2-8b98019ffa8d
+		summarizeBy: none
 		sourceColumn: trade_flow_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column valuation_basis
 		dataType: string
+		lineageTag: 29e248c2-4fe3-4e1d-981f-b46c9d916821
+		summarizeBy: none
 		sourceColumn: valuation_basis
+
+		annotation SummarizationSetBy = Automatic
 
 	column hs_code
 		dataType: string
+		lineageTag: d5fdea26-eff0-43d1-809b-48c9d0451347
+		summarizeBy: none
 		sourceColumn: hs_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column hs2_code
 		dataType: string
+		lineageTag: 3e0c89ca-7026-4e1a-93dd-eec51bfce3a9
+		summarizeBy: none
 		sourceColumn: hs2_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column fuel_name
 		dataType: string
+		lineageTag: 87388dcf-0bc0-4e33-8dcf-82f812223864
+		summarizeBy: none
 		sourceColumn: fuel_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column aggr_level
 		dataType: int64
+		lineageTag: 2cfcf0c1-dd67-423f-ad54-4c4db47c947e
+		summarizeBy: sum
 		sourceColumn: aggr_level
+
+		annotation SummarizationSetBy = Automatic
 
 	column hs_classification_key
 		dataType: string
+		lineageTag: 6bfd58ce-6929-4f8d-aa6c-62b9bfb4a211
+		summarizeBy: none
 		sourceColumn: hs_classification_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column trade_value_usd
 		dataType: double
+		lineageTag: 7e9ad6cf-35fa-4843-ac16-0fb082d735a9
+		summarizeBy: sum
 		sourceColumn: trade_value_usd
+
+		annotation SummarizationSetBy = Automatic
 
 	column net_weight_kg
 		dataType: double
+		lineageTag: 1064b048-780e-4d8f-8a99-5caf1ff9c904
+		summarizeBy: sum
 		sourceColumn: net_weight_kg
+
+		annotation SummarizationSetBy = Automatic
 
 	column net_weight_tons
 		dataType: double
+		lineageTag: cae326be-191e-496c-af5a-ed013102fad7
+		summarizeBy: sum
 		sourceColumn: net_weight_tons
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_net_wgt_estimated
 		dataType: boolean
+		lineageTag: 51b62511-e8ea-48e8-b2fa-32d9b72c3d91
+		summarizeBy: none
 		sourceColumn: is_net_wgt_estimated
+
+		annotation SummarizationSetBy = Automatic
 
 	column legacy_estimation_flag
 		dataType: int64
+		lineageTag: c0695159-097c-4c73-a02c-831f3a3c68bf
+		summarizeBy: sum
 		sourceColumn: legacy_estimation_flag
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_quantity_missing
 		dataType: boolean
+		lineageTag: a984b749-5572-440b-8634-ae92e118c143
+		summarizeBy: none
 		sourceColumn: is_quantity_missing
+
+		annotation SummarizationSetBy = Automatic
 
 	column batch_id
 		dataType: string
+		lineageTag: e3cb8f23-5f69-4c69-a47e-047ecccd2e35
+		summarizeBy: none
 		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column record_hash
 		dataType: string
+		lineageTag: a4b718be-0b72-467a-92a6-9575c5718332
+		summarizeBy: none
 		sourceColumn: record_hash
+
+		annotation SummarizationSetBy = Automatic
 
 	partition fct_energy_hs4_imports = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\fct_energy_hs4_imports.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\fct_energy_hs4_imports.parquet"))
+				in
+					Source
+

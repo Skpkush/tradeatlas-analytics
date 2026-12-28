@@ -1,65 +1,81 @@
 table dim_chokepoint
+	lineageTag: 3663bc16-a437-4d4b-b8ec-a88e72ae196b
 
 	column chokepoint_key
 		dataType: string
+		lineageTag: 87934aaa-b91c-40e9-b164-d710d626d8ea
 		sourceColumn: chokepoint_key
 
 	column chokepoint_id
 		dataType: string
+		lineageTag: bc4c3b8b-870d-4497-9ce1-dec34325d699
 		sourceColumn: chokepoint_id
 
 	column chokepoint_name
 		dataType: string
+		lineageTag: dfecd42b-a01a-4b97-86f1-95fd38d364ce
 		sourceColumn: chokepoint_name
 
 	column country_name
 		dataType: string
+		lineageTag: 9471e5a5-4285-4dad-9d66-28659c51688a
 		sourceColumn: country_name
 
 	column country_iso3
 		dataType: string
+		lineageTag: 8dc38ba6-56ba-4e35-9494-f29e3c2f293e
 		sourceColumn: country_iso3
 
 	column continent
 		dataType: string
+		lineageTag: e015bf1a-4e44-4c75-96aa-be541c5ca917
 		sourceColumn: continent
 
 	column full_name
 		dataType: string
+		lineageTag: 78b004bc-cfaa-4140-87d3-b27186bfa814
 		sourceColumn: full_name
 
 	column latitude
 		dataType: double
+		lineageTag: 82709f5f-d554-4f43-b3d5-ff96d7fd1cf7
 		sourceColumn: latitude
 
 	column longitude
 		dataType: double
+		lineageTag: 666c75c4-91b6-4cb0-b2bc-7c415df6d24b
 		sourceColumn: longitude
 
 	column vessel_count_total
 		dataType: double
+		lineageTag: b757330f-2eeb-4c08-b29f-404f3c7d7132
 		sourceColumn: vessel_count_total
 
 	column industry_top1
 		dataType: string
+		lineageTag: d1371351-174d-400b-b9fd-dca9e4ca3d05
 		sourceColumn: industry_top1
 
 	column industry_top2
 		dataType: string
+		lineageTag: 047b4d60-90fd-4545-b809-a2152571cb2e
 		sourceColumn: industry_top2
 
 	column industry_top3
 		dataType: string
+		lineageTag: a7003d3d-1812-41f6-aa6d-291147e6f22a
 		sourceColumn: industry_top3
 
 	column batch_id
 		dataType: string
+		lineageTag: 9bb3e0b7-3b94-4bdd-a763-06ae5c1681ef
 		sourceColumn: batch_id
 
 	partition dim_chokepoint = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\dim_chokepoint.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_chokepoint.parquet"))
+				in
+					Source
+

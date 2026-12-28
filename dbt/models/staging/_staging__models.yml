@@ -1,6 +1,18 @@
 version: 2
 
 models:
+  - name: stg_ops__domain_gates
+    description: "Latest per-domain Gold gate status evaluated from the coverage registry."
+    columns:
+      - name: domain_name
+        tests: [not_null, unique]
+      - name: gate_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["APPROVED", "BLOCKED"]
+
   - name: stg_comtrade__trade
     description: "Staged UN Comtrade bilateral merchandise trade records from Bronze Parquet."
     columns:

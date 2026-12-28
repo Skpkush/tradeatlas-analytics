@@ -1,25 +1,31 @@
 table dim_trade_flow
+	lineageTag: f3413a4f-4b2a-4805-b611-9123335fd764
 
 	column trade_flow_key
 		dataType: string
+		lineageTag: cf102e27-cea0-42f1-add3-1b46c14f875c
 		sourceColumn: trade_flow_key
 
 	column flow_code
 		dataType: string
+		lineageTag: 1d832105-8328-4ad0-8120-3dc055937496
 		sourceColumn: flow_code
 
 	column flow_name
 		dataType: string
+		lineageTag: 7e77e1bd-2426-4f5a-b960-d662f7320fe4
 		sourceColumn: flow_name
 
 	column valuation_basis
 		dataType: string
+		lineageTag: 1334c315-77e7-4f00-9ec5-498bf91b9a49
 		sourceColumn: valuation_basis
 
 	partition dim_trade_flow = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\dim_trade_flow.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_trade_flow.parquet"))
+				in
+					Source
+

@@ -232,3 +232,9 @@ models:
     columns:
       - name: gold_table_name
         tests: [not_null, unique]
+      - name: gate_status
+        description: "NOT_EVALUATED means reconciliation has no gate for the domain."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["APPROVED", "BLOCKED"]

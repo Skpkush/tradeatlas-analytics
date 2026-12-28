@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +26,8 @@ from ingestion.schemas.records import (
 from ingestion.validators import validate_records
 from monitoring.coverage_registry import CoverageRegistry, PartitionCoverage
 
+_RETRY_AFTER_PATTERN = re.compile(r"Retry after (\d+) sec", re.IGNORECASE)
+
 
 class PortWatchConnector:
     """Queries IMF PortWatch daily port & chokepoint layers with deterministic pagination."""
@@ -35,6 +40,33 @@ class PortWatchConnector:
         self.settings = settings or get_settings()
         self.registry = registry or CoverageRegistry()
 
+    def _query_json(
+        self,
+        client: httpx.Client,
+        url: str,
+        params: dict[str, Any],
+        *,
+        max_rate_limit_waits: int = 2,
+    ) -> tuple[dict[str, Any], int]:
+        """GET an ArcGIS query, honouring rate limits that arrive as an error body with HTTP 200."""
+        retries = 0
+        waits = 0
+        while True:
+            resp, http_retries = request_with_retry(
+                client, "GET", url, params=params, max_attempts=self.settings.http_max_retries
+            )
+            retries += http_retries
+            payload = resp.json()
+            error = payload.get("error")
+            if not error:
+                return payload, retries
+            if error.get("code") != 429 or waits >= max_rate_limit_waits:
+                raise RuntimeError(f"PortWatch ArcGIS error: {error}")
+            match = _RETRY_AFTER_PATTERN.search(str(error))
+            time.sleep(min(int(match[1]) if match else 60, 120) + 1)
+            waits += 1
+            retries += 1
+
     def _get_upstream_count(
         self,
         client: httpx.Client,
@@ -42,20 +74,8 @@ class PortWatchConnector:
         where: str,
     ) -> int | None:
         url = f"{self.settings.portwatch_base_url}/{service_name}/FeatureServer/0/query"
-        try:
-            resp, _ = request_with_retry(
-                client,
-                "GET",
-                url,
-                params={"where": where, "returnCountOnly": "true", "f": "json"},
-                max_attempts=2,
-            )
-            payload = resp.json()
-            if "count" in payload:
-                return int(payload["count"])
-        except Exception:
-            pass
-        return None
+        payload, _ = self._query_json(client, url, {"where": where, "returnCountOnly": "true", "f": "json"})
+        return int(payload["count"]) if "count" in payload else None
 
     def _query_all_pages(
         self,
@@ -81,17 +101,8 @@ class PortWatchConnector:
                 "resultRecordCount": page_size,
                 "f": "json",
             }
-            resp, retries = request_with_retry(
-                client,
-                "GET",
-                url,
-                params=params,
-                max_attempts=self.settings.http_max_retries,
-            )
+            payload, retries = self._query_json(client, url, params)
             total_retries += retries
-            payload = resp.json()
-            if "error" in payload:
-                raise RuntimeError(f"PortWatch ArcGIS error: {payload['error']}")
             features = payload.get("features", [])
             if not features:
                 break
@@ -109,17 +120,28 @@ class PortWatchConnector:
         *,
         iso3: str = "IND",
         start_year: int = 2021,
-        end_year: int = 2026,
+        end_year: int | None = None,
         force: bool = False,
+        refresh_from_year: int | None = None,
     ) -> list[BatchManifest]:
-        """Backfill complete daily port activity for a country, partitioned by year."""
+        """Backfill complete daily port activity for a country, partitioned by year.
+
+        Verified years are skipped unless ``force`` is set or the year is >= ``refresh_from_year``
+        (years that are still receiving new daily data upstream).
+        """
+        end_year = end_year or datetime.now(UTC).year
         source_name = "portwatch_port_activity"
         manifests: list[BatchManifest] = []
 
         with httpx.Client(timeout=self.settings.http_timeout_seconds) as client:
             for year in range(start_year, end_year + 1):
                 partition_key = f"ISO3={iso3}|year={year}"
-                if not force and self.registry.is_partition_complete(source_name, partition_key):
+                still_open = refresh_from_year is not None and year >= refresh_from_year
+                if (
+                    not force
+                    and not still_open
+                    and self.registry.is_partition_complete(source_name, partition_key)
+                ):
                     continue
 
                 where = f"ISO3='{iso3}' AND year={year}"
@@ -196,7 +218,7 @@ class PortWatchConnector:
                 except Exception as exc:
                     manifest.status = "failed"
                     manifest.error_message = str(exc)
-                    self.registry.record_partition(
+                    self.registry.record_failure(
                         PartitionCoverage(
                             source_name=source_name,
                             partition_key=partition_key,
@@ -216,17 +238,28 @@ class PortWatchConnector:
         self,
         *,
         start_year: int = 2021,
-        end_year: int = 2026,
+        end_year: int | None = None,
         force: bool = False,
+        refresh_from_year: int | None = None,
     ) -> list[BatchManifest]:
-        """Backfill complete daily maritime chokepoint activity, partitioned by year."""
+        """Backfill complete daily maritime chokepoint activity, partitioned by year.
+
+        Verified years are skipped unless ``force`` is set or the year is >= ``refresh_from_year``
+        (years that are still receiving new daily data upstream).
+        """
+        end_year = end_year or datetime.now(UTC).year
         source_name = "portwatch_chokepoint_activity"
         manifests: list[BatchManifest] = []
 
         with httpx.Client(timeout=self.settings.http_timeout_seconds) as client:
             for year in range(start_year, end_year + 1):
                 partition_key = f"chokepoints|year={year}"
-                if not force and self.registry.is_partition_complete(source_name, partition_key):
+                still_open = refresh_from_year is not None and year >= refresh_from_year
+                if (
+                    not force
+                    and not still_open
+                    and self.registry.is_partition_complete(source_name, partition_key)
+                ):
                     continue
 
                 where = f"year={year}"
@@ -305,7 +338,7 @@ class PortWatchConnector:
                 except Exception as exc:
                     manifest.status = "failed"
                     manifest.error_message = str(exc)
-                    self.registry.record_partition(
+                    self.registry.record_failure(
                         PartitionCoverage(
                             source_name=source_name,
                             partition_key=partition_key,

@@ -1,41 +1,83 @@
 table dim_date
+	lineageTag: eae5c018-ab2c-4faa-ba33-132c90aec077
 
 	column date_key
 		dataType: int64
+		lineageTag: 3f812ec1-9097-4e6d-b2f2-6f3ef4fdb357
+		summarizeBy: none
 		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column date_day
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 49c37724-2a65-41f7-913f-5c4085ab0b2f
+		summarizeBy: none
 		sourceColumn: date_day
+
+		variation Variation
+			isDefault
+			relationship: 1b086112-15c7-46d2-8041-b06568cb3117
+			defaultHierarchy: LocalDateTable_a9e2379d-f7a9-4445-ae90-d68b36b46139.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column calendar_year
 		dataType: int64
+		lineageTag: 73b9afeb-0601-48a9-a26d-37bb34c60f59
+		summarizeBy: sum
 		sourceColumn: calendar_year
+
+		annotation SummarizationSetBy = Automatic
 
 	column calendar_month
 		dataType: int64
+		lineageTag: 5ceb5ade-c55e-42a3-934d-ef40efdc17d8
+		summarizeBy: sum
 		sourceColumn: calendar_month
+
+		annotation SummarizationSetBy = Automatic
 
 	column calendar_day
 		dataType: int64
+		lineageTag: fecbdee9-9d76-45fe-9a1e-effa20699405
+		summarizeBy: sum
 		sourceColumn: calendar_day
+
+		annotation SummarizationSetBy = Automatic
 
 	column calendar_quarter
 		dataType: int64
+		lineageTag: 2a8b52be-bb8b-4006-ae9e-041eca312d5a
+		summarizeBy: sum
 		sourceColumn: calendar_quarter
+
+		annotation SummarizationSetBy = Automatic
 
 	column year_month_code
 		dataType: string
+		lineageTag: cc637460-d7e5-401b-93ef-d34fda32104e
+		summarizeBy: none
 		sourceColumn: year_month_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_month_start
 		dataType: boolean
+		lineageTag: b8b7fc1b-5fd7-4221-ae96-cb5bca9b565a
+		summarizeBy: none
 		sourceColumn: is_month_start
+
+		annotation SummarizationSetBy = Automatic
 
 	partition dim_date = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\dim_date.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_date.parquet"))
+				in
+					Source
+

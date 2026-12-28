@@ -1,149 +1,299 @@
 table fct_bilateral_trade
+	lineageTag: 7663228a-0683-41e0-84fb-43cf7830aa94
 
 	column trade_business_key
 		dataType: string
+		lineageTag: ba2788b6-4cf7-4ec0-b6a1-443f73b6acbb
+		summarizeBy: none
 		sourceColumn: trade_business_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column date_key
 		dataType: int64
+		lineageTag: 41b8d2c2-4b1e-4e07-b5a2-ac8e8831b6ec
+		summarizeBy: none
 		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column reporting_period
 		dataType: string
+		lineageTag: b4f07d39-0be9-4d67-a9ac-9f840d42f2ee
+		summarizeBy: none
 		sourceColumn: reporting_period
+
+		annotation SummarizationSetBy = Automatic
 
 	column reporting_month
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f919fbb8-d491-4327-8f44-bd1c8e1d2e8b
+		summarizeBy: none
 		sourceColumn: reporting_month
+
+		variation Variation
+			isDefault
+			relationship: 17261978-9480-4b97-a828-3ff8b3a8d5bf
+			defaultHierarchy: LocalDateTable_2ee7a0a3-f163-4a0e-8f82-27c1162453f5.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column ref_year
 		dataType: int64
+		lineageTag: 9c145bc0-6cde-40c9-bd84-9301d45daac1
+		summarizeBy: sum
 		sourceColumn: ref_year
+
+		annotation SummarizationSetBy = Automatic
 
 	column ref_month
 		dataType: int64
+		lineageTag: 2bd76a03-829e-4841-9973-1e14dddd816b
+		summarizeBy: sum
 		sourceColumn: ref_month
+
+		annotation SummarizationSetBy = Automatic
 
 	column reporter_country_key
 		dataType: int64
+		lineageTag: ed96e035-7b8c-4882-8b07-9de1bec10a72
+		summarizeBy: sum
 		sourceColumn: reporter_country_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_country_key
 		dataType: int64
+		lineageTag: e1536834-8694-4632-b49d-32c3629a2862
+		summarizeBy: none
 		sourceColumn: partner_country_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_type
 		dataType: string
+		lineageTag: a57f1b75-751c-42d3-8d1a-73da51b7ab64
+		summarizeBy: none
 		sourceColumn: partner_type
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_country_name
 		dataType: string
+		lineageTag: 4caad3ec-dae4-40cf-a3de-71e202b1a709
+		summarizeBy: none
 		sourceColumn: partner_country_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column partner_iso3
 		dataType: string
+		lineageTag: 2b48cf35-e048-4efc-bab9-83a855672dcf
+		summarizeBy: none
 		sourceColumn: partner_iso3
+
+		annotation SummarizationSetBy = Automatic
 
 	column trade_flow_key
 		dataType: string
+		lineageTag: dc988da9-292b-46cd-a019-56fa65228a03
+		summarizeBy: none
 		sourceColumn: trade_flow_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column flow_name
 		dataType: string
+		lineageTag: abbeb7f6-60e9-496f-9406-86bbdbd73120
+		summarizeBy: none
 		sourceColumn: flow_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column valuation_basis
 		dataType: string
+		lineageTag: f48fa775-dbbd-42fa-9d9f-b1437a0d9972
+		summarizeBy: none
 		sourceColumn: valuation_basis
+
+		annotation SummarizationSetBy = Automatic
 
 	column hs_code
 		dataType: string
+		lineageTag: c808de1d-9650-41c6-a0b4-50cdafb3ded9
+		summarizeBy: none
 		sourceColumn: hs_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column hs2_code
 		dataType: string
+		lineageTag: 2f50f945-3ce1-4375-989f-3bbe89aa4505
+		summarizeBy: none
 		sourceColumn: hs2_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column industry_key
 		dataType: string
+		lineageTag: 2d130f79-f040-4e20-a434-ed38218da495
+		summarizeBy: none
 		sourceColumn: industry_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column aggr_level
 		dataType: int64
+		lineageTag: 1eae783c-fe6b-4b4c-ab75-58ceb90200a8
+		summarizeBy: sum
 		sourceColumn: aggr_level
+
+		annotation SummarizationSetBy = Automatic
 
 	column hs_classification_key
 		dataType: string
+		lineageTag: 0ad89c9a-420f-412a-9471-b1feed9245ac
+		summarizeBy: none
 		sourceColumn: hs_classification_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column customs_procedure_code
 		dataType: string
+		lineageTag: 5dc74231-0231-4c37-8893-3b2f4a7f9f81
+		summarizeBy: none
 		sourceColumn: customs_procedure_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column transport_mode_code
 		dataType: int64
+		lineageTag: 25fdce7e-0849-436e-a563-06b9db3250e8
+		summarizeBy: sum
 		sourceColumn: transport_mode_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column trade_value_usd
 		dataType: double
+		lineageTag: 7132517a-9460-4979-bba9-7ca7f37da9c3
+		summarizeBy: sum
 		sourceColumn: trade_value_usd
+
+		annotation SummarizationSetBy = Automatic
 
 	column cif_value_usd
 		dataType: double
+		lineageTag: cb0a261d-8f32-4a01-ad8f-062e45033286
+		summarizeBy: sum
 		sourceColumn: cif_value_usd
+
+		annotation SummarizationSetBy = Automatic
 
 	column fob_value_usd
 		dataType: double
+		lineageTag: 9437f9bc-8871-473c-b776-a0a296652e41
+		summarizeBy: sum
 		sourceColumn: fob_value_usd
+
+		annotation SummarizationSetBy = Automatic
 
 	column net_weight_kg
 		dataType: double
+		lineageTag: 7fc3e6a5-ed21-43b8-8e2a-d0bed2895f41
+		summarizeBy: sum
 		sourceColumn: net_weight_kg
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_net_wgt_estimated
 		dataType: boolean
+		lineageTag: 82407deb-52bc-4970-9dd0-d9a8315ede87
+		summarizeBy: none
 		sourceColumn: is_net_wgt_estimated
+
+		annotation SummarizationSetBy = Automatic
 
 	column gross_weight_kg
 		dataType: double
+		lineageTag: f9c57ec2-7f78-4635-9227-eac44b5ceedc
+		summarizeBy: sum
 		sourceColumn: gross_weight_kg
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_gross_wgt_estimated
 		dataType: boolean
+		lineageTag: 47337129-a1cc-4b50-96b5-f061a7b9c0e7
+		summarizeBy: none
 		sourceColumn: is_gross_wgt_estimated
+
+		annotation SummarizationSetBy = Automatic
 
 	column quantity
 		dataType: double
+		lineageTag: ee2e50f7-4e61-40a1-b220-7514ac713511
+		summarizeBy: sum
 		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
 
 	column qty_unit_code
 		dataType: int64
+		lineageTag: efe804a3-f75a-43ff-9f0f-8b42ff2b095c
+		summarizeBy: sum
 		sourceColumn: qty_unit_code
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_qty_estimated
 		dataType: boolean
+		lineageTag: 3f12a134-88ca-4d65-adb5-c8fd4b5bb58c
+		summarizeBy: none
 		sourceColumn: is_qty_estimated
+
+		annotation SummarizationSetBy = Automatic
 
 	column legacy_estimation_flag
 		dataType: int64
+		lineageTag: 4f8e4c07-f05e-4cb4-9c0f-c73af74386a1
+		summarizeBy: sum
 		sourceColumn: legacy_estimation_flag
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_quantity_missing
 		dataType: boolean
+		lineageTag: 73b20714-14e6-403d-9dad-faf2cfe84b5d
+		summarizeBy: none
 		sourceColumn: is_quantity_missing
+
+		annotation SummarizationSetBy = Automatic
 
 	column batch_id
 		dataType: string
+		lineageTag: 33b8c9e6-068a-4a1a-a92c-95413823ec37
+		summarizeBy: none
 		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column record_hash
 		dataType: string
+		lineageTag: 2d30efea-5286-4ed6-bfbd-3bdac6e7bcdb
+		summarizeBy: none
 		sourceColumn: record_hash
+
+		annotation SummarizationSetBy = Automatic
 
 	partition fct_bilateral_trade = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\fct_bilateral_trade.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\fct_bilateral_trade.parquet"))
+				in
+					Source
+

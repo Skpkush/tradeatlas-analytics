@@ -254,7 +254,7 @@ class WorldBankConnector:
         except Exception as exc:
             manifest.status = "failed"
             manifest.error_message = str(exc)
-            self.registry.record_partition(
+            self.registry.record_failure(
                 PartitionCoverage(
                     source_name=self.source_name,
                     partition_key=partition_key,

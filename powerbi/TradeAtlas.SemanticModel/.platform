@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "TradeAtlas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ed694826-62f0-4036-b15e-8f7c684a2191"
+  }
+}

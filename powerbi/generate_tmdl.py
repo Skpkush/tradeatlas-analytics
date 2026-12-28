@@ -1,10 +1,18 @@
-"""Generate schema-exact TMDL table files for Power BI PBIP from exported Gold Parquet schemas."""
+"""Generate TMDL table files for Power BI PBIP from exported Gold Parquet schemas.
+
+Existing files are kept: Power BI Desktop adds lineage tags, formats and date hierarchies that a
+regeneration would destroy. Use ``find_schema_drift`` to see where data and model differ.
+"""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import duckdb
+
+DATA_DIR = Path("powerbi/data")
+TABLES_DIR = Path("powerbi/TradeAtlas.SemanticModel/definition/tables")
 
 MODEL_TABLES: list[str] = [
     "dim_date",
@@ -22,6 +30,7 @@ MODEL_TABLES: list[str] = [
     "mart_hormuz_energy_impact",
     "mart_maritime_structural_events",
     "mart_data_reliability",
+    "ops_status",
 ]
 
 
@@ -38,14 +47,41 @@ def _duckdb_to_tmdl_type(dtype: str) -> str:
     return "string"
 
 
+def find_schema_drift(data_dir: Path = DATA_DIR, tables_dir: Path = TABLES_DIR) -> list[str]:
+    """List column differences between exported Parquet files and the TMDL model."""
+    messages: list[str] = []
+    con = duckdb.connect()
+    for tbl in MODEL_TABLES:
+        pq, tmdl = data_dir / f"{tbl}.parquet", tables_dir / f"{tbl}.tmdl"
+        if not pq.exists():
+            continue
+        if not tmdl.exists():
+            messages.append(f"{tbl}: no TMDL file")
+            continue
+        exported = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{pq.as_posix()}')").fetchall()}
+        modelled = set(re.findall(r"^\s+sourceColumn: (\S+)", tmdl.read_text(encoding="utf-8"), re.MULTILINE))
+        if exported != modelled:
+            messages.append(
+                f"{tbl}: only in data {sorted(exported - modelled)}, only in model {sorted(modelled - exported)}"
+            )
+    con.close()
+    return messages
+
+
 def generate_tmdl_tables(
-    data_dir: Path = Path("powerbi/data"),
-    tables_dir: Path = Path("powerbi/TradeAtlas.SemanticModel/definition/tables"),
+    data_dir: Path = DATA_DIR,
+    tables_dir: Path = TABLES_DIR,
+    *,
+    overwrite: bool = False,
 ) -> None:
     tables_dir.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect()
 
     for tbl in MODEL_TABLES:
+        out_file = tables_dir / f"{tbl}.tmdl"
+        if out_file.exists() and not overwrite:
+            print(f"Kept existing {out_file}")
+            continue
         pq = data_dir / f"{tbl}.parquet"
         cols = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{pq.as_posix()}')").fetchall()
         lines = [f"table {tbl}", ""]
@@ -71,7 +107,6 @@ def generate_tmdl_tables(
                 "",
             ]
         )
-        out_file = tables_dir / f"{tbl}.tmdl"
         out_file.write_text("\n".join(lines), encoding="utf-8")
         print(f"Generated {out_file} ({len(cols)} columns)")
     con.close()

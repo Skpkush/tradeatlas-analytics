@@ -1,45 +1,99 @@
 table mart_data_reliability
+	lineageTag: 375693af-5799-483a-a5b2-720a981c9d2e
 
 	column domain_name
 		dataType: string
+		lineageTag: 56ed9a9e-4062-45c0-95e9-b38f03ba6832
+		summarizeBy: none
 		sourceColumn: domain_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column gold_table_name
 		dataType: string
+		lineageTag: 3cff5586-963a-4ce2-ae2d-90d4206ead73
+		summarizeBy: none
 		sourceColumn: gold_table_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column gate_status
 		dataType: string
+		lineageTag: 826a49cd-450a-4b5c-8c0b-d29e96af913b
+		summarizeBy: none
 		sourceColumn: gate_status
+
+		annotation SummarizationSetBy = Automatic
 
 	column gold_row_count
 		dataType: int64
+		lineageTag: 41c589a9-d533-4245-b77b-dc25d356aa05
+		summarizeBy: sum
 		sourceColumn: gold_row_count
+
+		annotation SummarizationSetBy = Automatic
 
 	column distinct_batches
 		dataType: int64
+		lineageTag: 2d549f5d-978f-41e9-add3-27419819cd88
+		summarizeBy: sum
 		sourceColumn: distinct_batches
+
+		annotation SummarizationSetBy = Automatic
 
 	column min_date
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e20440ea-e32c-41b7-a58a-5369a00fdce9
+		summarizeBy: none
 		sourceColumn: min_date
+
+		variation Variation
+			isDefault
+			relationship: 2da3baa6-07b9-4933-9571-6f2f30a3edf7
+			defaultHierarchy: LocalDateTable_3ea7bb85-4bce-405b-abf9-20f230d43f53.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column max_date
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6837882f-9c73-4b51-85ac-a0c4918f86ad
+		summarizeBy: none
 		sourceColumn: max_date
+
+		variation Variation
+			isDefault
+			relationship: 0f87160d-6cc9-4ba4-b6d5-4b68041f2506
+			defaultHierarchy: LocalDateTable_b1331d41-4e94-495e-9ce7-74fe3c45e529.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column revision_count
 		dataType: int64
+		lineageTag: 70b75913-abfc-4420-a1dd-5b6a23e6d275
+		summarizeBy: sum
 		sourceColumn: revision_count
+
+		annotation SummarizationSetBy = Automatic
 
 	column quarantined_row_count
 		dataType: int64
+		lineageTag: 268a4f51-9745-4586-91ce-ca027b1c6b7b
+		summarizeBy: sum
 		sourceColumn: quarantined_row_count
+
+		annotation SummarizationSetBy = Automatic
 
 	partition mart_data_reliability = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\mart_data_reliability.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\mart_data_reliability.parquet"))
+				in
+					Source
+

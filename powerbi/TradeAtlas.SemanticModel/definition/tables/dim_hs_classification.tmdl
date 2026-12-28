@@ -1,33 +1,41 @@
 table dim_hs_classification
+	lineageTag: 9519a48d-f5c4-48de-97e3-f3d3c7b136b9
 
 	column hs_classification_key
 		dataType: string
+		lineageTag: 97cb274a-02ce-423b-801d-1dc3bcd89140
 		sourceColumn: hs_classification_key
 
 	column classification_code
 		dataType: string
+		lineageTag: 355ac35b-b271-4523-b4c3-f21e2e8d7254
 		sourceColumn: classification_code
 
 	column classification_name
 		dataType: string
+		lineageTag: e5944a11-9739-4490-ab7d-4847ec73a20b
 		sourceColumn: classification_name
 
 	column revision_year
 		dataType: int64
+		lineageTag: c3ca631b-42a3-40ba-b300-cd5be00cd2ca
 		sourceColumn: revision_year
 
 	column india_observed_start_period
 		dataType: string
+		lineageTag: 8a9286cc-fcb4-4729-bbd1-69f951641185
 		sourceColumn: india_observed_start_period
 
 	column india_observed_end_period
 		dataType: string
+		lineageTag: d914c5a9-fcca-4867-97c5-66f2a9217182
 		sourceColumn: india_observed_end_period
 
 	partition dim_hs_classification = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\dim_hs_classification.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_hs_classification.parquet"))
+				in
+					Source
+

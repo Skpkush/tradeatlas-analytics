@@ -8,7 +8,8 @@ table _Measures
 				fct_bilateral_trade[trade_flow_key] = "M"
 			)
 		formatString: \$#,0.00;(\$#,0.00);\$0.00
-		displayFolder: "01. Trade Performance"
+		displayFolder: 01. Trade Performance
+		lineageTag: 19e2a6ce-5240-4e60-93fb-15a7772f1838
 
 	/// 2. Total Exports (FOB valuation basis)
 	measure 'Total Exports' =
@@ -17,33 +18,38 @@ table _Measures
 				fct_bilateral_trade[trade_flow_key] = "X"
 			)
 		formatString: \$#,0.00;(\$#,0.00);\$0.00
-		displayFolder: "01. Trade Performance"
+		displayFolder: 01. Trade Performance
+		lineageTag: 1728d7a3-fcc2-42c1-bbcd-cf71a93fa7ce
 
 	/// 3. Trade Balance (FOB Exports minus CIF Imports — explicitly labelled valuation basis)
 	measure 'Trade Balance' = [Total Exports] - [Total Imports]
 		formatString: \$#,0.00;(\$#,0.00);\$0.00
-		displayFolder: "01. Trade Performance"
+		displayFolder: 01. Trade Performance
+		lineageTag: b4540b10-0d6e-475a-8d7e-87a595dfa0c3
 
 	/// 4. Import YoY % (CIF)
 	measure 'Import YoY %' =
 			VAR _Prior = CALCULATE([Total Imports], SAMEPERIODLASTYEAR(dim_date[date_day]))
 			RETURN DIVIDE([Total Imports] - _Prior, _Prior)
 		formatString: 0.0%
-		displayFolder: "01. Trade Performance"
+		displayFolder: 01. Trade Performance
+		lineageTag: f8167738-8699-4214-98ad-5aed5cf646d1
 
 	/// 5. Export YoY % (FOB)
 	measure 'Export YoY %' =
 			VAR _Prior = CALCULATE([Total Exports], SAMEPERIODLASTYEAR(dim_date[date_day]))
 			RETURN DIVIDE([Total Exports] - _Prior, _Prior)
 		formatString: 0.0%
-		displayFolder: "01. Trade Performance"
+		displayFolder: 01. Trade Performance
+		lineageTag: 40f1ddf6-858b-41d8-90cc-f8dfe54a34e5
 
 	/// 6. Import MoM % (CIF)
 	measure 'Import MoM %' =
 			VAR _Prior = CALCULATE([Total Imports], DATEADD(dim_date[date_day], -1, MONTH))
 			RETURN DIVIDE([Total Imports] - _Prior, _Prior)
 		formatString: 0.0%
-		displayFolder: "01. Trade Performance"
+		displayFolder: 01. Trade Performance
+		lineageTag: 7254ed84-5520-4719-9b13-3e0529eea41b
 
 	/// 7. Country Share % (Denominator = COUNTRY + TAIWAN_PROXY ranked partners)
 	measure 'Country Share %' =
@@ -60,7 +66,8 @@ table _Measures
 				)
 			RETURN DIVIDE(_PartnerVal, _RankedTotal)
 		formatString: 0.00%
-		displayFolder: "02. Sourcing Concentration (HS2 Chapter-Level)"
+		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
+		lineageTag: 0804fbb1-0933-4494-8c7b-ae82e30005ce
 
 	/// 8. Product / Sector Share %
 	measure 'Product Share %' =
@@ -69,22 +76,26 @@ table _Measures
 				CALCULATE(SUM(fct_bilateral_trade[trade_value_usd]), REMOVEFILTERS(dim_industry))
 			)
 		formatString: 0.00%
-		displayFolder: "02. Sourcing Concentration (HS2 Chapter-Level)"
+		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
+		lineageTag: 6deed48f-2a62-4591-892f-614b322a3116
 
 	/// 9. Top 3 Partner Share % (from mart_sourcing_risk; COUNTRY + TAIWAN_PROXY)
 	measure 'Top 3 Partner Share' = AVERAGE(mart_sourcing_risk[top_3_partner_share_pct]) / 100
 		formatString: 0.0%
-		displayFolder: "02. Sourcing Concentration (HS2 Chapter-Level)"
+		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
+		lineageTag: a3a68030-04f0-44ec-b747-fef81eb37606
 
 	/// 10. HHI (0-10,000 scale, As Reported, Chapter-Level HS2)
-	measure 'HHI' = AVERAGE(mart_sourcing_risk[hhi_as_reported])
+	measure HHI = AVERAGE(mart_sourcing_risk[hhi_as_reported])
 		formatString: #,0.0
-		displayFolder: "02. Sourcing Concentration (HS2 Chapter-Level)"
+		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
+		lineageTag: 44455951-6e05-430c-a282-42aeafd88140
 
 	/// 10b. HHI (China + Hong Kong Combined Sensitivity)
 	measure 'HHI (China + HK Combined)' = AVERAGE(mart_sourcing_risk[hhi_china_hk_combined])
 		formatString: #,0.0
-		displayFolder: "02. Sourcing Concentration (HS2 Chapter-Level)"
+		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
+		lineageTag: 74313d1c-4f86-43b9-884a-266bbe15c168
 
 	/// 11. Active Ranked Partner Count (COUNTRY + TAIWAN_PROXY)
 	measure 'Active Partner Count' =
@@ -94,7 +105,8 @@ table _Measures
 				fct_bilateral_trade[trade_value_usd] > 0
 			)
 		formatString: #,0
-		displayFolder: "02. Sourcing Concentration (HS2 Chapter-Level)"
+		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
+		lineageTag: e22a0cc3-d522-4b80-b120-e923c257dc3a
 
 	/// 12. Commodity Price Change YoY % (using price_analytical)
 	measure 'Commodity Price Change' =
@@ -102,7 +114,8 @@ table _Measures
 			VAR _Prior = CALCULATE(AVERAGE(fct_commodity_price[price_analytical]), SAMEPERIODLASTYEAR(dim_date[date_day]))
 			RETURN DIVIDE(_Cur - _Prior, _Prior)
 		formatString: 0.0%
-		displayFolder: "03. Commodity Intelligence"
+		displayFolder: 03. Commodity Intelligence
+		lineageTag: 5ee96334-9a0b-4ce7-9b56-6956c7f50260
 
 	/// 13. Rolling Volatility (12-Month Return StdDev %)
 	measure 'Rolling Volatility' =
@@ -113,7 +126,8 @@ table _Measures
 				[Commodity Price Change]
 			)
 		formatString: 0.00%
-		displayFolder: "03. Commodity Intelligence"
+		displayFolder: 03. Commodity Intelligence
+		lineageTag: 088c4683-090f-4f28-a9a3-5529ebc9659d
 
 	/// 14. Trade Unit Value ($/ton — Energy HS4 with 98.5-100% weight coverage)
 	measure 'Trade Unit Value' =
@@ -122,36 +136,49 @@ table _Measures
 				SUM(fct_energy_hs4_imports[net_weight_tons])
 			)
 		formatString: \$#,0.00
-		displayFolder: "03. Commodity Intelligence"
+		displayFolder: 03. Commodity Intelligence
+		lineageTag: 517adac1-f125-488c-96ea-7d6ef471419d
 
 	/// 15. Last Reported Month
 	measure 'Last Reported Month' = FORMAT(MAX(fct_bilateral_trade[reporting_month]), "yyyy-MM")
-		displayFolder: "04. Engineering Operations"
+		displayFolder: 04. Engineering Operations
+		lineageTag: 7eb19133-2291-4fba-b555-8835f0f4b587
 
-	/// 16. Trade Coverage % (Approved HS2 + Energy HS4 Verified Share)
-	measure 'Trade Coverage %' = 1.0
+	/// 16. Trade Coverage % (Verified share of published HS2, Energy HS4, HS4 and HS6 partitions)
+	measure 'Trade Coverage %' = DIVIDE(SUM(ops_status[trade_partitions_verified]), SUM(ops_status[trade_partitions_published]))
 		formatString: 0.0%
-		displayFolder: "04. Engineering Operations"
+		displayFolder: 04. Engineering Operations
+		lineageTag: e58b07bc-9664-443b-9730-c8e30b80cf85
 
 	/// 17. Revision Count (Material Revisions across approved domains)
 	measure 'Revision Count' = SUM(mart_data_reliability[revision_count])
 		formatString: #,0
-		displayFolder: "04. Engineering Operations"
+		displayFolder: 04. Engineering Operations
+		lineageTag: 0f8bb005-adf7-4896-93b1-3e085bd0d344
 
-	/// 18. Test Pass Rate (246/246 dbt checks passing)
-	measure 'Test Pass Rate' = 1.0
+	/// 18. Test Pass Rate (dbt data tests in the latest pipeline run)
+	measure 'Test Pass Rate' = DIVIDE(SUM(ops_status[dbt_tests_passed]), SUM(ops_status[dbt_tests_total]))
 		formatString: 0.0%
-		displayFolder: "04. Engineering Operations"
+		displayFolder: 04. Engineering Operations
+		lineageTag: 189dfd8e-5b3e-452f-a829-a6f8fbbdd7f8
 
-	/// 19. Pipeline Success Rate
-	measure 'Pipeline Success Rate' = 1.0
+	/// 19. Pipeline Success Rate (all recorded pipeline runs)
+	measure 'Pipeline Success Rate' = DIVIDE(SUM(ops_status[pipeline_runs_succeeded]), SUM(ops_status[pipeline_runs_total]))
 		formatString: 0.0%
-		displayFolder: "04. Engineering Operations"
+		displayFolder: 04. Engineering Operations
+		lineageTag: dff6f8d7-0595-45dd-a54b-6fc097f6e592
 
 	/// 20. Dataset Freshness (Latest Maritime Date)
 	measure 'Dataset Freshness' = FORMAT(MAX(mart_data_reliability[max_date]), "yyyy-MM-dd")
-		displayFolder: "04. Engineering Operations"
+		displayFolder: 04. Engineering Operations
+		lineageTag: c440a1a6-5d2c-43ab-a8cc-2f3ec2e1d7e8
+
+	column Dummy
+		lineageTag: 65863958-b218-4808-91d4-1c8474ed6e23
+		isNameInferred
+		sourceColumn: [Dummy]
 
 	partition _Measures = calculated
 		mode: import
 		source = ROW("Dummy", 1)
+

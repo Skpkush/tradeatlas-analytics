@@ -1,37 +1,83 @@
 table dim_price_benchmark
+	lineageTag: b4d6caab-ebe0-4af1-b0f5-bd80ef5aa46a
 
 	column price_benchmark_key
 		dataType: string
+		lineageTag: 00caef6d-35b3-4a55-bd33-8b0168692a3f
+		summarizeBy: none
 		sourceColumn: price_benchmark_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column commodity_name
 		dataType: string
+		lineageTag: 47e68be3-bc73-4ac0-a722-6074a0ec8dfc
+		summarizeBy: none
 		sourceColumn: commodity_name
+
+		annotation SummarizationSetBy = Automatic
 
 	column price_unit
 		dataType: string
+		lineageTag: 5f964d1f-46ac-413d-a64a-8fb8b0ad8418
+		summarizeBy: none
 		sourceColumn: price_unit
+
+		annotation SummarizationSetBy = Automatic
 
 	column first_available_month
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a51c546c-818b-4931-9e05-acb3f5784a70
+		summarizeBy: none
 		sourceColumn: first_available_month
+
+		variation Variation
+			isDefault
+			relationship: 275b21b4-4773-46f3-b653-c4658cb4d19d
+			defaultHierarchy: LocalDateTable_e26d4f25-f851-4729-bfef-995f968bed29.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column latest_available_month
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 25d151e5-dff3-459e-bd4c-0b0651b19576
+		summarizeBy: none
 		sourceColumn: latest_available_month
+
+		variation Variation
+			isDefault
+			relationship: 86cb6df6-1afe-4f2f-8697-6cebd21f4099
+			defaultHierarchy: LocalDateTable_414c9d22-bef5-4154-a40c-077814c890cf.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column total_months_tracked
 		dataType: int64
+		lineageTag: ab0c56ae-89e2-41d8-be4e-80f37c4ce275
+		summarizeBy: sum
 		sourceColumn: total_months_tracked
+
+		annotation SummarizationSetBy = Automatic
 
 	column non_null_months
 		dataType: int64
+		lineageTag: eb3bc540-aedb-4c9e-935b-31742409dc5e
+		summarizeBy: sum
 		sourceColumn: non_null_months
+
+		annotation SummarizationSetBy = Automatic
 
 	partition dim_price_benchmark = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\dim_price_benchmark.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_price_benchmark.parquet"))
+				in
+					Source
+

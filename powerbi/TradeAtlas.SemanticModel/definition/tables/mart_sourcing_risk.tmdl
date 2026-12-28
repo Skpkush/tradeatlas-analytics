@@ -1,157 +1,196 @@
 table mart_sourcing_risk
+	lineageTag: 2235d55e-b0d2-475e-9257-cbcf33d47649
 
 	column sourcing_risk_key
 		dataType: string
+		lineageTag: dc4592b8-446f-4c2d-932e-e9b3260fbf67
 		sourceColumn: sourcing_risk_key
 
 	column reporter_country_key
 		dataType: int64
+		lineageTag: 0ba8cc1c-3d43-4db0-a291-0acf431b4f6a
 		sourceColumn: reporter_country_key
 
 	column ref_year
 		dataType: int64
+		lineageTag: 8904a5a2-6f76-4932-9531-07bb61624d3c
 		sourceColumn: ref_year
 
 	column months_reported
 		dataType: int64
+		lineageTag: e8cbfdce-d334-4cb8-b33a-2e6828608f62
 		sourceColumn: months_reported
 
 	column is_partial_year
 		dataType: boolean
+		lineageTag: 3b88a7cc-74d5-4ead-b3fa-b869a860d777
 		sourceColumn: is_partial_year
 
 	column trade_flow_key
 		dataType: string
+		lineageTag: b5ff9103-8929-4082-bb3c-f9eeea0a26b9
 		sourceColumn: trade_flow_key
 
 	column flow_name
 		dataType: string
+		lineageTag: f9e2ff9c-1430-4b86-a197-f762a34f602e
 		sourceColumn: flow_name
 
 	column valuation_basis
 		dataType: string
+		lineageTag: 7006de0a-2cc7-4da6-8d2e-598aef796e7b
 		sourceColumn: valuation_basis
 
 	column hs2_code
 		dataType: string
+		lineageTag: ceb12c4d-9dcd-4c95-be05-b60e93b29661
 		sourceColumn: hs2_code
 
 	column industry_key
 		dataType: string
+		lineageTag: 4fdbf975-4c2e-4591-8abd-a4a232e6a155
 		sourceColumn: industry_key
 
 	column concentration_scope_label
 		dataType: string
+		lineageTag: e64caf37-f3f3-4d37-9136-f73b8294964e
 		sourceColumn: concentration_scope_label
 
 	column ranked_share_denominator_basis
 		dataType: string
+		lineageTag: a41fc5cc-a5db-48e5-ac25-7b45b98c2826
 		sourceColumn: ranked_share_denominator_basis
 
 	column excluded_share_denominator_basis
 		dataType: string
+		lineageTag: bebad73b-b3dc-4037-9980-3b6de8ca19df
 		sourceColumn: excluded_share_denominator_basis
 
 	column total_bilateral_usd
 		dataType: double
+		lineageTag: 715fd710-b686-45f0-906b-2558bc81cd25
 		sourceColumn: total_bilateral_usd
 
 	column ranked_partners_bilateral_usd
 		dataType: double
+		lineageTag: 0000d27c-f8a5-40a8-9486-5f04c5de2785
 		sourceColumn: ranked_partners_bilateral_usd
 
 	column taiwan_proxy_usd
 		dataType: double
+		lineageTag: cd152288-a92b-493d-a08a-602c916f9a8e
 		sourceColumn: taiwan_proxy_usd
 
 	column special_or_nes_usd
 		dataType: double
+		lineageTag: 82485a5e-e602-44fd-8293-6fb65acef671
 		sourceColumn: special_or_nes_usd
 
 	column self_usd
 		dataType: double
+		lineageTag: f3fa2ff4-c7ff-4d73-b1b6-d040bc8b2575
 		sourceColumn: self_usd
 
 	column special_or_nes_share_pct
 		dataType: double
+		lineageTag: 26e984ab-fcd6-479b-894e-d1d65746f98d
 		sourceColumn: special_or_nes_share_pct
 
 	column self_share_pct
 		dataType: double
+		lineageTag: 65268dd6-33ac-4736-a3ac-7b8b205c1fda
 		sourceColumn: self_share_pct
 
 	column active_ranked_partners
 		dataType: int64
+		lineageTag: 5f70f301-bb6c-4b06-a0c5-b2c7720d676e
 		sourceColumn: active_ranked_partners
 
 	column taiwan_490_included_count
 		dataType: double
+		lineageTag: f160ca60-e782-4f5a-9877-42a1ae4dd07c
 		sourceColumn: taiwan_490_included_count
 
 	column top_1_partner_name
 		dataType: string
+		lineageTag: 519128b2-0d3f-47f1-b568-f9dc15183815
 		sourceColumn: top_1_partner_name
 
 	column top_1_partner_share_pct
 		dataType: double
+		lineageTag: d8af1383-d246-43c5-82a4-753a3df26b88
 		sourceColumn: top_1_partner_share_pct
 
 	column top_3_partner_share_pct
 		dataType: double
+		lineageTag: 392b08de-37c7-457a-a081-a1892f90c986
 		sourceColumn: top_3_partner_share_pct
 
 	column ranked_shares_sum_pct
 		dataType: double
+		lineageTag: fd4a0048-b322-4d52-8e2c-1762e58328c8
 		sourceColumn: ranked_shares_sum_pct
 
 	column hhi_as_reported
 		dataType: double
+		lineageTag: f296b2ef-55de-4c06-966a-198783f7d43c
 		sourceColumn: hhi_as_reported
 
 	column effective_number_of_partners
 		dataType: double
+		lineageTag: a9dc1dcd-935e-4e31-8cc9-e58d30778ab1
 		sourceColumn: effective_number_of_partners
 
 	column hhi_china_hk_combined
 		dataType: double
+		lineageTag: e92c7fea-8fa1-4aee-b5c4-cb2c4428d162
 		sourceColumn: hhi_china_hk_combined
 
 	column effective_partners_china_hk_combined
 		dataType: double
+		lineageTag: b0fc105d-b5a0-4ed3-813b-2ec9f0f2ac76
 		sourceColumn: effective_partners_china_hk_combined
 
 	column top_1_share_china_hk_combined_pct
 		dataType: double
+		lineageTag: 88d9df91-d9c5-43d5-9d31-f00efa9ba819
 		sourceColumn: top_1_share_china_hk_combined_pct
 
 	column yoy_hhi_change_full_years_only
 		dataType: double
+		lineageTag: 2d6c3f50-b4b2-4a6e-a5ee-d6d4b7d953be
 		sourceColumn: yoy_hhi_change_full_years_only
 
 	column hs_regime
 		dataType: string
+		lineageTag: 78bd89dd-217b-423e-b6a1-2e14cc38648c
 		sourceColumn: hs_regime
 
 	column partner_basis_regime
 		dataType: string
+		lineageTag: ef083696-8501-4f85-86fd-6d873f4bab31
 		sourceColumn: partner_basis_regime
 
 	column classification_break
 		dataType: boolean
+		lineageTag: 5d713e4b-ce51-457b-bda4-b79cf063b218
 		sourceColumn: classification_break
 
 	column partner_basis_break
 		dataType: boolean
+		lineageTag: 2977ab12-ca3b-439d-bc91-4d6bf7f430c3
 		sourceColumn: partner_basis_break
 
 	column regime_comparison_warning_vs_2021
 		dataType: string
+		lineageTag: 550ca0cc-d3be-4ad4-b5c9-0d544a76681b
 		sourceColumn: regime_comparison_warning_vs_2021
 
 	partition mart_sourcing_risk = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\mart_sourcing_risk.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\mart_sourcing_risk.parquet"))
+				in
+					Source
+

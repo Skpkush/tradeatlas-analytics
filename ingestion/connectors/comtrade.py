@@ -20,7 +20,7 @@ from ingestion.manifest import (
 from ingestion.retry import request_with_retry
 from ingestion.schemas.records import ComtradeTradeRecord
 from ingestion.validators import validate_records
-from monitoring.coverage_registry import CoverageRegistry, PartitionCoverage
+from monitoring.coverage_registry import CoverageRegistry, DomainName, PartitionCoverage
 
 
 class ComtradeConnector:
@@ -81,6 +81,7 @@ class ComtradeConnector:
         classification: str = "HS",
         force: bool = False,
         client: httpx.Client | None = None,
+        domain: DomainName | None = None,
     ) -> list[BatchManifest]:
         """Fetch a Comtrade partition; auto-subdivide cmd_codes if the API record limit is hit."""
         cmd_str = ",".join(cmd_codes)
@@ -148,6 +149,7 @@ class ComtradeConnector:
                     classification=classification,
                     force=force,
                     client=http_client,
+                    domain=domain,
                 )
                 right = self.fetch_partition(
                     reporter_code=reporter_code,
@@ -159,7 +161,10 @@ class ComtradeConnector:
                     classification=classification,
                     force=force,
                     client=http_client,
+                    domain=domain,
                 )
+                # The combined request is superseded by its two halves
+                self.registry.delete_partition(self.source_name, partition_key)
                 return left + right
 
             valid, quarantined = validate_records(raw_records, ComtradeTradeRecord)
@@ -204,6 +209,7 @@ class ComtradeConnector:
                 PartitionCoverage(
                     source_name=self.source_name,
                     partition_key=partition_key,
+                    domain=domain,
                     reporter_code=reporter_code,
                     period=period,
                     flow_code=flow_code,
@@ -227,10 +233,11 @@ class ComtradeConnector:
         except Exception as exc:
             manifest.status = "failed"
             manifest.error_message = str(exc)
-            self.registry.record_partition(
+            self.registry.record_failure(
                 PartitionCoverage(
                     source_name=self.source_name,
                     partition_key=partition_key,
+                    domain=domain,
                     reporter_code=reporter_code,
                     period=period,
                     flow_code=flow_code,
@@ -357,7 +364,7 @@ class ComtradeConnector:
         except Exception as exc:
             manifest.status = "failed"
             manifest.error_message = str(exc)
-            self.registry.record_partition(
+            self.registry.record_failure(
                 PartitionCoverage(
                     source_name="reference",
                     partition_key=partition_key,

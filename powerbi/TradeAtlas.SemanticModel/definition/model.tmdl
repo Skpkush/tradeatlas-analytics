@@ -6,7 +6,11 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-expression DataFolder = "C:\Antigravity\export\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+annotation PBI_QueryOrder = ["dim_date","dim_country","dim_industry","dim_trade_flow","dim_hs_classification","dim_chokepoint","dim_price_benchmark","fct_bilateral_trade","fct_energy_hs4_imports","fct_commodity_price","fct_chokepoint_activity","mart_sourcing_risk","mart_hormuz_energy_impact","mart_maritime_structural_events","mart_data_reliability","ops_status","DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table _Measures
 ref table dim_date
@@ -24,3 +28,19 @@ ref table mart_sourcing_risk
 ref table mart_hormuz_energy_impact
 ref table mart_maritime_structural_events
 ref table mart_data_reliability
+ref table ops_status
+ref table DateTableTemplate_0c117df2-e749-41c6-8cb3-abbab8c38ce6
+ref table LocalDateTable_a9e2379d-f7a9-4445-ae90-d68b36b46139
+ref table LocalDateTable_e26d4f25-f851-4729-bfef-995f968bed29
+ref table LocalDateTable_414c9d22-bef5-4154-a40c-077814c890cf
+ref table LocalDateTable_2ee7a0a3-f163-4a0e-8f82-27c1162453f5
+ref table LocalDateTable_0d88f23b-aa75-4ee0-aec5-4f02fe496573
+ref table LocalDateTable_bda6eff4-472c-4ed3-a937-42be12288053
+ref table LocalDateTable_28865829-017d-45a3-9571-9177030b24b8
+ref table LocalDateTable_601a753e-9bf0-4cc8-ac6b-b0afddc42038
+ref table LocalDateTable_cc197b73-8447-41ff-9fca-66fbc7eaf76a
+ref table LocalDateTable_ea815523-b122-4106-af94-5db706272b63
+ref table LocalDateTable_31dd5845-ad9b-437c-8f29-270778db815e
+ref table LocalDateTable_3ea7bb85-4bce-405b-abf9-20f230d43f53
+ref table LocalDateTable_b1331d41-4e94-495e-9ce7-74fe3c45e529
+

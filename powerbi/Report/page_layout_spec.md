@@ -6,7 +6,7 @@
    .\.venv\Scripts\python powerbi\export_for_powerbi.py
    ```
 2. Open **Power BI Desktop** → **File → Open report → Browse** → select `powerbi/TradeAtlas.pbip` (or connect directly to `powerbi/data/*.parquet` via **Get Data → Parquet**).
-3. Update the `DataFolder` Power Query parameter if your repository path differs from `C:\Antigravity\export\powerbi\data`.
+3. Run `python -m powerbi.configure_data_folder` once per clone. It sets the `DataFolder` parameter to that clone's `powerbi/data` (the pipeline also does this).
 4. To deploy to **Microsoft Fabric**, push the repository to GitHub/Azure DevOps and connect your Fabric workspace to the `powerbi/` folder via **Workspace Settings → Git Integration**.
 
 ---
@@ -47,7 +47,7 @@
   - Explicit AIS dark-ship undercounting footnote.
 
 ### Page 6 — Engineering Operations & Data Reliability
-- **KPI Cards**: `Trade Coverage %`, `Revision Count`, `Test Pass Rate` (`100%`, 246/246), `Pipeline Success Rate`, `Dataset Freshness`.
+- **KPI Cards**: `Trade Coverage %`, `Revision Count`, `Test Pass Rate`, `Pipeline Success Rate` (both measured from recorded runs in `ops_status`), `Dataset Freshness`.
 - **Visuals**:
   - `mart_data_reliability` table across approved domains (`trade_hs2`, `trade_hs4_energy`, `commodity`, `maritime`).
   - Per-domain Gold Gate status matrix (showing `trade_hs4` and `trade_hs6` explicitly `BLOCKED` pending `COMTRADE_SUBSCRIPTION_KEY`).

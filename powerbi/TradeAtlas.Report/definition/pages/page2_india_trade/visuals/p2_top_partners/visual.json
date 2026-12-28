@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
   "name": "p2_top_partners",
   "position": {
     "x": 20,
@@ -26,7 +26,8 @@
                   "Property": "country_name"
                 }
               },
-              "queryRef": "dim_country.country_name"
+              "queryRef": "dim_country.country_name",
+              "active": true
             }
           ]
         },

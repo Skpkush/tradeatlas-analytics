@@ -1,61 +1,76 @@
 table dim_country
+	lineageTag: 9a57d4bf-0484-4041-91ed-fee7f18b5e9c
 
 	column country_key
 		dataType: int64
+		lineageTag: 90e95795-8322-4f8b-b6e1-6bd59801dcf9
 		sourceColumn: country_key
 
 	column comtrade_code
 		dataType: int64
+		lineageTag: c467e1e6-4ed6-445e-833f-45b5e572ff78
 		sourceColumn: comtrade_code
 
 	column country_name
 		dataType: string
+		lineageTag: 41efb96e-8fb8-4ec6-9db2-4f0999bbc3a0
 		sourceColumn: country_name
 
 	column iso3_code
 		dataType: string
+		lineageTag: 9ac8f727-db58-4144-b856-e8fc68c8ef7c
 		sourceColumn: iso3_code
 
 	column iso2_code
 		dataType: string
+		lineageTag: f75d8e5b-f5df-4c4f-b5ed-713d5756cbf4
 		sourceColumn: iso2_code
 
 	column partner_type
 		dataType: string
+		lineageTag: fbf2aa60-321b-404a-ac5d-938c47e0a720
 		sourceColumn: partner_type
 
 	column is_reporter
 		dataType: boolean
+		lineageTag: d94a7f47-d74a-48f2-a31a-e06924f5884f
 		sourceColumn: is_reporter
 
 	column is_partner
 		dataType: boolean
+		lineageTag: 3f18a9b3-e558-4329-b9bf-5f1ac42d67c8
 		sourceColumn: is_partner
 
 	column is_group
 		dataType: boolean
+		lineageTag: 50fc8498-a1d2-464f-9303-101a75b98162
 		sourceColumn: is_group
 
 	column is_world_aggregate
 		dataType: boolean
+		lineageTag: 14fb7e95-8da8-4288-8bbe-e505aac1393c
 		sourceColumn: is_world_aggregate
 
 	column effective_from
 		dataType: string
+		lineageTag: 4ef5e54e-9401-4e62-86d3-d68e1bbf6e69
 		sourceColumn: effective_from
 
 	column effective_to
 		dataType: string
+		lineageTag: 1f57b69d-734f-4cdc-bc60-a6ce8539f442
 		sourceColumn: effective_to
 
 	column batch_id
 		dataType: string
+		lineageTag: 1efdb521-b4ae-4b06-8ac8-aebbbbe5f376
 		sourceColumn: batch_id
 
 	partition dim_country = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\dim_country.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\dim_country.parquet"))
+				in
+					Source
+

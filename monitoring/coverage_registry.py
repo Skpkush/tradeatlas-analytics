@@ -37,6 +37,9 @@ LEGACY_STATUS_MAP: dict[str, PartitionStatus] = {
 }
 
 
+REFRESH_FAILED_PREFIX = "Refresh failed: "
+
+
 def infer_domain(source_name: str, aggr_level: int | None = None) -> DomainName:
     if source_name == "comtrade":
         if aggr_level == 2:
@@ -205,6 +208,37 @@ class CoverageRegistry:
                 ],
             )
 
+    def record_failure(self, entry: PartitionCoverage) -> None:
+        """Record a failed fetch without discarding data that was already verified.
+
+        A failed first load is FAILED and blocks the gate. A failed refresh of a VERIFIED partition
+        keeps it VERIFIED (its Bronze data is intact, only older) and notes the error.
+        """
+        if not self.is_partition_complete(entry.source_name, entry.partition_key):
+            self.record_partition(entry)
+            return
+        with self._connect() as con:
+            con.execute(
+                "UPDATE coverage_partitions SET error_message = ? WHERE source_name = ? AND partition_key = ?",
+                [f"{REFRESH_FAILED_PREFIX}{entry.error_message}", entry.source_name, entry.partition_key],
+            )
+
+    def failed_refreshes(self) -> list[str]:
+        """Partitions still served from older verified data because their latest refresh failed."""
+        return [
+            f"{p['source_name']}|{p['partition_key']}: {p['error_message']}"
+            for p in self.list_partitions()
+            if str(p["error_message"] or "").startswith(REFRESH_FAILED_PREFIX)
+        ]
+
+    def delete_partition(self, source_name: str, partition_key: str) -> None:
+        """Drop a registry entry superseded by finer-grained partitions (after auto-subdivision)."""
+        with self._connect() as con:
+            con.execute(
+                "DELETE FROM coverage_partitions WHERE source_name = ? AND partition_key = ?",
+                [source_name, partition_key],
+            )
+
     def update_status_where(
         self,
         *,
@@ -215,8 +249,9 @@ class CoverageRegistry:
         new_status: PartitionStatus,
         upstream_expected_rows: int | None = None,
         error_message: str | None = None,
+        domain: str | None = None,
     ) -> int:
-        """Update verification status for matching partitions."""
+        """Update verification status for matching partitions (optionally within one domain)."""
         now_iso = datetime.now(UTC).isoformat()
         with self._connect() as con:
             if upstream_expected_rows is not None:
@@ -225,6 +260,7 @@ class CoverageRegistry:
                     UPDATE coverage_partitions
                     SET status = ?, upstream_expected_rows = ?, error_message = ?, updated_at_utc = ?
                     WHERE source_name = ? AND period = ? AND flow_code = ? AND aggr_level = ?
+                      AND (CAST(? AS VARCHAR) IS NULL OR domain = ?)
                     """,
                     [
                         new_status,
@@ -235,6 +271,8 @@ class CoverageRegistry:
                         period,
                         flow_code,
                         aggr_level,
+                        domain,
+                        domain,
                     ],
                 )
             else:
@@ -243,6 +281,7 @@ class CoverageRegistry:
                     UPDATE coverage_partitions
                     SET status = ?, error_message = ?, updated_at_utc = ?
                     WHERE source_name = ? AND period = ? AND flow_code = ? AND aggr_level = ?
+                      AND (CAST(? AS VARCHAR) IS NULL OR domain = ?)
                     """,
                     [
                         new_status,
@@ -252,6 +291,8 @@ class CoverageRegistry:
                         period,
                         flow_code,
                         aggr_level,
+                        domain,
+                        domain,
                     ],
                 )
             return res.rowcount

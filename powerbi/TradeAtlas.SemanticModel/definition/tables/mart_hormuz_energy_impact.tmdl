@@ -1,149 +1,186 @@
 table mart_hormuz_energy_impact
+	lineageTag: f46582db-c8ad-4955-9ac1-57a42681fe18
 
 	column hormuz_impact_key
 		dataType: string
+		lineageTag: 24e1f5d7-39dc-4dae-b4aa-79fcf4f0cc09
 		sourceColumn: hormuz_impact_key
 
 	column window_type
 		dataType: string
+		lineageTag: 4f8324d5-d74e-4ae9-b122-b898aed6f70f
 		sourceColumn: window_type
 
 	column hs_code
 		dataType: string
+		lineageTag: f25d20e4-ef42-483f-8f86-3f631b376241
 		sourceColumn: hs_code
 
 	column fuel_name
 		dataType: string
+		lineageTag: 87673c2f-1ec7-46f1-901a-ce67c8d207fe
 		sourceColumn: fuel_name
 
 	column valuation_basis
 		dataType: string
+		lineageTag: ed8f3ea4-0f26-405f-8db7-cfeb63f3ffef
 		sourceColumn: valuation_basis
 
 	column value_2025_usd
 		dataType: double
+		lineageTag: 0568635e-82bc-47b3-a61a-b845880f8c2e
 		sourceColumn: value_2025_usd
 
 	column value_2026_usd
 		dataType: double
+		lineageTag: 27e5e7ef-eb17-4561-acac-18a0fe1aa061
 		sourceColumn: value_2026_usd
 
 	column total_value_change_usd
 		dataType: double
+		lineageTag: c89cdd41-45bd-40f8-918a-5054c7707e86
 		sourceColumn: total_value_change_usd
 
 	column total_value_change_pct
 		dataType: double
+		lineageTag: 9748f79b-7e41-4491-bbe6-14f644975e13
 		sourceColumn: total_value_change_pct
 
 	column weight_coverage_2025_pct
 		dataType: double
+		lineageTag: b0577763-ec04-4769-b181-6f7c071a4704
 		sourceColumn: weight_coverage_2025_pct
 
 	column weight_coverage_2026_pct
 		dataType: double
+		lineageTag: bb64709a-d63a-434f-9dce-2b5a20bb8681
 		sourceColumn: weight_coverage_2026_pct
 
 	column estimated_weight_share_2025_pct
 		dataType: double
+		lineageTag: 57840a0c-b454-4503-9960-be4c150aefaf
 		sourceColumn: estimated_weight_share_2025_pct
 
 	column estimated_weight_share_2026_pct
 		dataType: double
+		lineageTag: 7734d6b2-4dab-4eae-a289-c88d68bd4e75
 		sourceColumn: estimated_weight_share_2026_pct
 
 	column has_sufficient_weight_coverage
 		dataType: boolean
+		lineageTag: a72b0999-9b54-4e7a-8913-3aae642255f7
 		sourceColumn: has_sufficient_weight_coverage
 
 	column net_weight_2025_tons
 		dataType: double
+		lineageTag: b8cd37c9-165d-424e-915b-4cc9216ef9af
 		sourceColumn: net_weight_2025_tons
 
 	column net_weight_2026_tons
 		dataType: double
+		lineageTag: 809ec379-da7a-4858-ac4e-f1444bb77e5a
 		sourceColumn: net_weight_2026_tons
 
 	column quantity_change_pct
 		dataType: double
+		lineageTag: a1d2adec-6db8-476c-b2b1-bfc79ce030fc
 		sourceColumn: quantity_change_pct
 
 	column unit_value_2025_usd_per_ton
 		dataType: double
+		lineageTag: 1baee7f8-2c51-451e-b12a-f8ecc74d0ab6
 		sourceColumn: unit_value_2025_usd_per_ton
 
 	column unit_value_2026_usd_per_ton
 		dataType: double
+		lineageTag: e9d7a879-ecc8-4618-8645-8d732f4c5bdd
 		sourceColumn: unit_value_2026_usd_per_ton
 
 	column unit_value_change_pct
 		dataType: double
+		lineageTag: be04ac63-0d72-4a8a-8d95-48590b4443b4
 		sourceColumn: unit_value_change_pct
 
 	column weight_covered_value_change_usd
 		dataType: double
+		lineageTag: 51e54c2c-3f1a-474a-9963-8c925163d1ef
 		sourceColumn: weight_covered_value_change_usd
 
 	column price_effect_usd
 		dataType: double
+		lineageTag: 5fe0174e-d02c-4b9d-a4ce-88509e08d967
 		sourceColumn: price_effect_usd
 
 	column quantity_effect_usd
 		dataType: double
+		lineageTag: 54e8f577-a733-4f38-acd4-a81710a55cef
 		sourceColumn: quantity_effect_usd
 
 	column hhi_2025
 		dataType: double
+		lineageTag: fd710c59-9a17-4ef1-bd24-f9af1a4f148c
 		sourceColumn: hhi_2025
 
 	column hhi_2026
 		dataType: double
+		lineageTag: 1b8793cd-a464-4a57-9aac-e0b88ec37df9
 		sourceColumn: hhi_2026
 
 	column context_hormuz_tankers_day_2025
 		dataType: double
+		lineageTag: 7637d638-e2b1-4b32-bbfd-e2c41a6d0c97
 		sourceColumn: context_hormuz_tankers_day_2025
 
 	column context_hormuz_tankers_day_2026
 		dataType: double
+		lineageTag: 25c36373-fc69-4f95-96b4-c88efca2e870
 		sourceColumn: context_hormuz_tankers_day_2026
 
 	column context_india_port_tanker_tons_2025
 		dataType: double
+		lineageTag: e6459fcc-2211-4649-987b-e0bd28a5d54a
 		sourceColumn: context_india_port_tanker_tons_2025
 
 	column context_india_port_tanker_tons_2026
 		dataType: double
+		lineageTag: 92b79fd3-c724-4548-8d5e-c31c2cbf2d08
 		sourceColumn: context_india_port_tanker_tons_2026
 
 	column context_avg_brent_2025_usd_bbl
 		dataType: double
+		lineageTag: 3140b11d-b397-4c40-80e8-3b068e075fb9
 		sourceColumn: context_avg_brent_2025_usd_bbl
 
 	column context_avg_brent_2026_usd_bbl
 		dataType: double
+		lineageTag: 1e199dce-ff58-4d99-a5b5-fa14179bcc5b
 		sourceColumn: context_avg_brent_2026_usd_bbl
 
 	column context_avg_lng_2025_usd_mmbtu
 		dataType: double
+		lineageTag: 38604a1a-e0f1-4c9f-9450-958132cff8e7
 		sourceColumn: context_avg_lng_2025_usd_mmbtu
 
 	column context_avg_lng_2026_usd_mmbtu
 		dataType: double
+		lineageTag: 8ddc55d7-c4e2-4ca0-b9e1-3c44e8890fff
 		sourceColumn: context_avg_lng_2026_usd_mmbtu
 
 	column analytical_scope_note
 		dataType: string
+		lineageTag: 1d0f0eaa-d1c0-4668-a81b-4d0252a9aa70
 		sourceColumn: analytical_scope_note
 
 	column ais_undercounting_note
 		dataType: string
+		lineageTag: c26834b8-714c-40a4-b7f3-1e7678fbc8d9
 		sourceColumn: ais_undercounting_note
 
 	partition mart_hormuz_energy_impact = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\mart_hormuz_energy_impact.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\mart_hormuz_energy_impact.parquet"))
+				in
+					Source
+

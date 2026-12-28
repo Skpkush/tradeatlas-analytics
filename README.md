@@ -40,6 +40,15 @@ $env:TRADEATLAS_DUCKDB_PATH = "data/warehouse/tradeatlas_sample.duckdb"
 .\.venv\Scripts\dbt build --project-dir dbt --profiles-dir dbt
 ```
 
+### Option 3: Refresh Everything With One Command (after Option 2)
+```powershell
+.\.venv\Scripts\python -m ingestion.orchestration.run_pipeline --live
+```
+This fetches new or revised data, checks the domain gates, runs dbt, and exports data for the app and Power BI. It stops before exporting if a published domain's gate is `BLOCKED` or a dbt test fails. If a source is temporarily unavailable, the last verified data is kept and the run is logged as `partial`.
+
+### Open the Power BI Report
+Run `python -m powerbi.configure_data_folder` once per clone, open `powerbi/TradeAtlas.pbip`, then select **Refresh**.
+
 ## Key Documentation & Findings
 - [Analytical Findings & Publishability Register](docs/findings.md)
 - [Source Coverage Audit & Completeness Report](docs/data_dictionary/completeness_report.md)
@@ -47,3 +56,6 @@ $env:TRADEATLAS_DUCKDB_PATH = "data/warehouse/tradeatlas_sample.duckdb"
 - [Architecture & Data Flow](docs/architecture/architecture.md)
 - [Source-to-Target Mapping](docs/data_dictionary/source_to_target_mapping.md)
 - [Data Contracts](docs/data_contracts/bronze_silver_contracts.md)
+
+## License
+Code is available under the [MIT License](LICENSE). Source data remains subject to the terms of UN Comtrade, the World Bank and IMF PortWatch.

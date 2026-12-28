@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-24T11:41:02.829525+00:00",
+  "generated_at_utc": "2026-12-28T13:11:09.624022+00:00",
   "domain_gates": {
     "maritime": {
       "gate": "APPROVED",
@@ -84,9 +84,9 @@
     },
     {
       "dataset_name": "world_bank",
-      "total_bronze_rows": 118357,
+      "total_bronze_rows": 289396,
       "unique_record_hashes": 95203,
-      "batch_count": 4,
+      "batch_count": 7,
       "source_field_count": 6
     },
     {
@@ -154,9 +154,9 @@
     },
     {
       "dataset_name": "reference_comtrade_availability",
-      "total_bronze_rows": 188,
+      "total_bronze_rows": 752,
       "unique_record_hashes": 188,
-      "batch_count": 1,
+      "batch_count": 4,
       "source_field_count": 22
     },
     {
@@ -183,9 +183,9 @@
   ],
   "grand_total": {
     "dataset_name": "GRAND_TOTAL",
-    "total_bronze_rows": 359320,
+    "total_bronze_rows": 530923,
     "unique_record_hashes": 334889,
-    "batch_count": 265,
+    "batch_count": 271,
     "source_field_count": null
   },
   "registry_summary": [
@@ -291,6 +291,32 @@
       }
     ]
   },
+  "comtrade_energy_hs4_verification": {
+    "da_published_periods_since_2021": 68,
+    "da_min_period": "202101",
+    "da_max_period": "202608",
+    "da_latest_release_date": "2026-10-30T20:51:29.82",
+    "missing_published_periods": [],
+    "cells_checked": 272,
+    "cells_passed": 272,
+    "exceptions": [],
+    "classification_by_period_range": [
+      {
+        "classification_code": "H5",
+        "min_period": "202101",
+        "max_period": "202203",
+        "distinct_periods": 15,
+        "unique_records": 12967
+      },
+      {
+        "classification_code": "H6",
+        "min_period": "202204",
+        "max_period": "202608",
+        "distinct_periods": 53,
+        "unique_records": 47009
+      }
+    ]
+  },
   "world_bank_coverage": {
     "min_month": "1960-01-01",
     "max_month": "2026-11-01",
@@ -316,59 +342,59 @@
       "source_name": "world_bank",
       "business_key_columns": "price_month, commodity_name",
       "distinct_business_keys": 57013,
-      "total_bronze_rows": 118357,
+      "total_bronze_rows": 289396,
       "within_batch_key_duplicates": 0,
       "keys_with_multiple_versions": 38190,
       "sample_multi_version_keys": [
         {
           "business_key": "1960-01-01|Aluminum",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Banana, US",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Barley",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Beef **",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Chicken **",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Cocoa",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Coffee, Arabica",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Coffee, Robusta",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Copper",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         },
         {
           "business_key": "1960-01-01|Cotton, A Index",
           "version_count": 2,
-          "batch_count": 2
+          "batch_count": 5
         }
       ]
     },

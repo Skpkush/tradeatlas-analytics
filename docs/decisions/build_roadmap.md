@@ -33,3 +33,18 @@
 ### Phase 9 — Databricks Cloud Target & Launch Case Study (`databricks/`, `docs/case_study/`) *(DONE)*
 - Databricks Unity Catalog setup SQL, notebook/job specs (`databricks/jobs/`, `databricks/sql/`), and `dbt-databricks` runbook.
 - Final Technical Case Study (`docs/case_study/tradeatlas_case_study.md`) grounded in verified `docs/findings.md` discoveries + 22/22 deliverable tracker sign-off.
+
+---
+
+## Status Correction (2026-12-28 audit)
+"DONE" above means the first version of each phase was built for India and 3 HS2 sectors. Against the full plan, these stages remain:
+
+| Stage | Remaining scope |
+| --- | --- |
+| **1. Stabilise** | Working live refresh, measured gates and Power BI operations metrics, portable data path, license |
+| **2. Publish** | GitHub repository, passing CI, public Streamlit deployment including its data files |
+| **3. Expand data** | HS4/HS6 (needs `COMTRADE_SUBSCRIPTION_KEY`), more sectors, 10–20 reporter countries |
+| **4. Models & dbt** | Global trade, alternative markets, trade balance and revision marts; coverage, pipeline and quality facts; dbt sources, incremental models, snapshots, macros, contracts, unit tests |
+| **5. Analytics** | Alternative sourcing ranking, mirror reconciliation, price correlation, app search and comparison, Power BI simulator |
+| **6. Databricks & operations** | Never deployed: port staging off `read_parquet`, add job entry points, scheduled ingestion, alerts, more benchmarks |
+| **7. Launch** | README screenshots, dbt docs site, demo videos, article, LinkedIn posts |

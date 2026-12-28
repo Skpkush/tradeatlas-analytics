@@ -1,57 +1,115 @@
 table fct_commodity_price
+	lineageTag: 5aaf92b8-619d-4718-9f28-63361c4c937b
 
 	column commodity_price_key
 		dataType: string
+		lineageTag: d4d0d0af-205a-4848-b80a-b4a5e4b7d063
+		summarizeBy: none
 		sourceColumn: commodity_price_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column date_key
 		dataType: int64
+		lineageTag: f8d05e36-d34d-4b4a-8163-12f8e360b639
+		summarizeBy: none
 		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column price_month
 		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5141ac5b-b2f6-41f5-af56-06ca78e07f74
+		summarizeBy: none
 		sourceColumn: price_month
+
+		variation Variation
+			isDefault
+			relationship: 2935694b-7be1-466b-a9f8-04f773bc0d29
+			defaultHierarchy: LocalDateTable_bda6eff4-472c-4ed3-a937-42be12288053.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column price_benchmark_key
 		dataType: string
+		lineageTag: 087411c4-db8c-426f-902d-75169bed25d1
+		summarizeBy: none
 		sourceColumn: price_benchmark_key
+
+		annotation SummarizationSetBy = Automatic
 
 	column price_unit
 		dataType: string
+		lineageTag: 16e1238a-15dd-4b0c-9b24-f9c80439c84d
+		summarizeBy: none
 		sourceColumn: price_unit
+
+		annotation SummarizationSetBy = Automatic
 
 	column benchmark_price_usd
 		dataType: double
+		lineageTag: 6d0ad508-35cb-4cda-b4e2-4d4c211fe99a
+		summarizeBy: sum
 		sourceColumn: benchmark_price_usd
+
+		annotation SummarizationSetBy = Automatic
 
 	column price_analytical
 		dataType: double
+		lineageTag: a70c53d0-d7ed-4ed0-b1df-1f231e81c363
+		summarizeBy: sum
 		sourceColumn: price_analytical
+
+		annotation SummarizationSetBy = Automatic
 
 	column price_source_batch_id
 		dataType: string
+		lineageTag: c2ff425c-d782-4f95-9b59-d94455f825ea
+		summarizeBy: none
 		sourceColumn: price_source_batch_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column is_precision_restored
 		dataType: boolean
+		lineageTag: c95b7579-9e6c-45c2-bafe-eaa54bb87c6f
+		summarizeBy: none
 		sourceColumn: is_precision_restored
+
+		annotation SummarizationSetBy = Automatic
 
 	column latest_revision_type
 		dataType: string
+		lineageTag: f7fedf0b-d48c-4bb7-8340-f4cabf42211b
+		summarizeBy: none
 		sourceColumn: latest_revision_type
+
+		annotation SummarizationSetBy = Automatic
 
 	column batch_id
 		dataType: string
+		lineageTag: 4b612342-2bc3-45a0-98de-9834706bb5cf
+		summarizeBy: none
 		sourceColumn: batch_id
+
+		annotation SummarizationSetBy = Automatic
 
 	column record_hash
 		dataType: string
+		lineageTag: bb0a8aac-7b70-4381-9908-64d06a808d15
+		summarizeBy: none
 		sourceColumn: record_hash
+
+		annotation SummarizationSetBy = Automatic
 
 	partition fct_commodity_price = m
 		mode: import
 		source =
-			let
-				Source = Parquet.Document(File.Contents(DataFolder & "\fct_commodity_price.parquet"))
-			in
-				Source
+				let
+					Source = Parquet.Document(File.Contents(DataFolder & "\fct_commodity_price.parquet"))
+				in
+					Source
+

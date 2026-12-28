@@ -86,6 +86,14 @@ def build_sample_data() -> None:
         ),
     ]
 
+    # Gate snapshot from the last reconciliation, so mart_data_reliability builds on sample data
+    exports.append(
+        (
+            out_root / "ops" / "domain_gates" / "sample.parquet",
+            "SELECT * FROM read_parquet('data/bronze/ops/domain_gates/*.parquet')",
+        )
+    )
+
     total_bytes = 0
     for path, query in exports:
         path.parent.mkdir(parents=True, exist_ok=True)
