@@ -49,6 +49,13 @@ This fetches new or revised data, checks the domain gates, runs dbt, and exports
 ### Open the Power BI Report
 Run `python -m powerbi.configure_data_folder` once per clone, open `powerbi/TradeAtlas.pbip`, then select **Refresh**.
 
+### Run the App
+```powershell
+.\.venv\Scripts\python -m pip install -r app/requirements.txt
+.\.venv\Scripts\streamlit run app/streamlit_app.py
+```
+The app reads the curated snapshots in `app/data/`, so it needs no API keys or database. To deploy it on Streamlit Community Cloud, use `app/streamlit_app.py` as the main file and Python 3.11. Each pipeline run updates the snapshots; commit and push them to update the deployed app.
+
 ## Key Documentation & Findings
 - [Analytical Findings & Publishability Register](docs/findings.md)
 - [Source Coverage Audit & Completeness Report](docs/data_dictionary/completeness_report.md)
@@ -58,4 +65,8 @@ Run `python -m powerbi.configure_data_folder` once per clone, open `powerbi/Trad
 - [Data Contracts](docs/data_contracts/bronze_silver_contracts.md)
 
 ## License
-Code is available under the [MIT License](LICENSE). Source data remains subject to the terms of UN Comtrade, the World Bank and IMF PortWatch.
+Code is available under the [MIT License](LICENSE). Source data remains subject to its providers' terms, and is not covered by the MIT License:
+
+- Source: UN Comtrade. Free, non-commercial use only here; at most 100,000 records may be shared without a licence.
+- Source: International Monetary Fund, PortWatch, https://portwatch.imf.org
+- Source: World Bank Commodity Price Data (The Pink Sheet), https://www.worldbank.org/en/research/commodity-markets

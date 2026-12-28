@@ -8,6 +8,9 @@ from pathlib import Path
 import pandas as pd
 
 
+DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
 @dataclass(frozen=True)
 class ShockSimulationResult:
     annual_import_usd_m: float
@@ -49,7 +52,7 @@ def simulate_sourcing_shock(
     )
 
 
-def load_gold_table(name: str, data_dir: Path = Path("app/data")) -> pd.DataFrame:
+def load_gold_table(name: str, data_dir: Path = DATA_DIR) -> pd.DataFrame:
     """Load a curated Gold Parquet snapshot exported by app.export_gold_snapshots."""
     path = data_dir / f"{name}.parquet"
     if not path.exists():

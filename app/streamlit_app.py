@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -10,7 +11,12 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from app.analytics import load_gold_table, simulate_sourcing_shock
+# `streamlit run` puts app/ on sys.path, not the repository root that holds the `app` package
+REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from app.analytics import load_gold_table, simulate_sourcing_shock  # noqa: E402
 
 st.set_page_config(
     page_title="TradeAtlas — Global Trade & Supply Chain Intelligence",
@@ -46,6 +52,13 @@ def main() -> None:
     except FileNotFoundError as exc:
         st.error(str(exc))
         st.stop()
+
+    latest = data["mart_data_reliability"].set_index("gold_table_name")["max_date"]
+    st.caption(
+        f"Data through: trade {latest['fct_bilateral_trade']:%b %Y} · "
+        f"commodity prices {latest['fct_commodity_price']:%b %Y} · "
+        f"chokepoints {latest['fct_chokepoint_activity']:%d %b %Y}"
+    )
 
     tabs = st.tabs(
         [
@@ -335,7 +348,7 @@ def main() -> None:
         st.subheader("Data Reliability, Domain Gates & Analytical Downloads")
         st.dataframe(data["mart_data_reliability"], width="stretch", hide_index=True)
 
-        rep_path = Path("monitoring/completeness_report.json")
+        rep_path = REPO_ROOT / "monitoring" / "completeness_report.json"
         if rep_path.exists():
             rep = json.loads(rep_path.read_text(encoding="utf-8"))
             gates_df = pd.DataFrame(
@@ -364,6 +377,16 @@ def main() -> None:
             file_name="tradeatlas_maritime_structural_events.csv",
             mime="text/csv",
         )
+
+    st.divider()
+    st.caption(
+        "Source: UN Comtrade. "
+        "Source: International Monetary Fund, PortWatch, https://portwatch.imf.org. "
+        "Source: World Bank Commodity Price Data (The Pink Sheet), "
+        "https://www.worldbank.org/en/research/commodity-markets. "
+        "TradeAtlas transformed these data into aggregates, shares, indices, baselines and decompositions. "
+        "Free, non-commercial project; not affiliated with or endorsed by these organizations."
+    )
 
 
 if __name__ == "__main__":

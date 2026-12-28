@@ -16,12 +16,13 @@ build/
 
 # Data lake & local databases (keep sample_data/ versioned, exclude raw/bulk data)
 data/
-app/data/
+!app/data/
 powerbi/data/
 *.duckdb
 *.duckdb.wal
 *.parquet
 !sample_data/**/*.parquet
+!app/data/*.parquet
 
 # dbt build artifacts
 dbt/target/

@@ -1,0 +1,47 @@
+"""Smoke test for the deployed app; needs only app/requirements.txt and pytest."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+pytest.importorskip("streamlit")
+from streamlit.testing.v1 import AppTest  # noqa: E402
+
+APP_DIR = Path(__file__).resolve().parents[2] / "app"
+# UN Comtrade allows free public apps up to 100,000 records without a licence
+COMTRADE_TABLES = (
+    "mart_india_trade",
+    "mart_sourcing_risk",
+    "mart_hormuz_energy_impact",
+    "top_import_partners_annual",
+)
+
+
+def _run() -> AppTest:
+    return AppTest.from_file(str(APP_DIR / "streamlit_app.py"), default_timeout=60).run()
+
+
+def test_app_renders_every_tab_with_attribution() -> None:
+    at = _run()
+    assert not at.exception
+    assert not at.error
+    assert len(at.tabs) == 6
+    footer = " ".join(c.value for c in at.caption)
+    for source in ("UN Comtrade", "International Monetary Fund, PortWatch", "World Bank"):
+        assert f"Source: {source}" in footer
+
+
+def test_every_selector_option_renders() -> None:
+    at = _run()
+    for i in range(len(at.selectbox)):
+        for option_index in range(min(len(at.selectbox[i].options), 8)):
+            at.selectbox[i].select_index(option_index).run()
+            assert not at.exception, (at.selectbox[i].label, option_index)
+
+
+def test_shipped_comtrade_records_stay_below_free_limit() -> None:
+    rows = sum(len(pd.read_parquet(APP_DIR / "data" / f"{t}.parquet")) for t in COMTRADE_TABLES)
+    assert 0 < rows < 100_000
