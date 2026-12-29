@@ -3,9 +3,9 @@
   "name": "p3_risk_table",
   "position": {
     "x": 560,
-    "y": 160,
+    "y": 230,
     "z": 6,
-    "height": 540,
+    "height": 470,
     "width": 700,
     "tabOrder": 6
   },
@@ -40,6 +40,19 @@
                 }
               },
               "queryRef": "mart_sourcing_risk.hs2_code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_sourcing_risk"
+                    }
+                  },
+                  "Property": "flow_name"
+                }
+              },
+              "queryRef": "mart_sourcing_risk.flow_name"
             },
             {
               "field": {
@@ -142,6 +155,21 @@
           ]
         }
       }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [

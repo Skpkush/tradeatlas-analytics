@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Commodity Price YoY %'"
+                  "Value": "'Benchmark Price YoY %, Latest Month'"
                 }
               }
             }

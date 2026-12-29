@@ -1,6 +1,6 @@
 # TradeAtlas — Source Data Coverage Audit & Completeness Report
 
-- **Generated (UTC)**: `2026-12-28T13:11:09.624022+00:00`
+- **Generated (UTC)**: `2026-12-29T14:57:13.752085+00:00`
 
 ## 1. Per-Domain Gold Modelling Gate
 *`NOT_PUBLISHED` partitions do not block any gate, but remain eligible for re-polling on subsequent runs.*

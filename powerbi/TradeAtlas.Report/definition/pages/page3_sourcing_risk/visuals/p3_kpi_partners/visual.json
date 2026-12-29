@@ -23,10 +23,10 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Active Partner Count"
+                  "Property": "Ranked Partners"
                 }
               },
-              "queryRef": "_Measures.Active Partner Count"
+              "queryRef": "_Measures.Ranked Partners"
             }
           ]
         }
@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Active Ranked Partners'"
+                  "Value": "'Ranked Partners'"
                 }
               }
             }

@@ -1,8 +1,12 @@
 # TradeAtlas — Databricks Cloud Target Deployment Guide
 
-All 46 dbt SQL models in `dbt/models/` are written in portable ANSI SQL and `dbt/profiles.yml` already includes a `databricks` target.
+> **Status: draft, never run on Databricks.** `dbt/profiles.yml` has a `databricks` target, but these gaps must be closed first:
+> - Staging models use DuckDB's `read_parquet`, which Databricks SQL does not have.
+> - Silver history models use DuckDB's `arg_min` / `arg_max` (Databricks: `min_by` / `max_by`).
+> - The job file calls `tradeatlas-ingest` and `tradeatlas-reconcile`, which the Python package does not define yet, and sets no compute or SQL warehouse.
+> - Its dbt task does not pass `bronze_dir`.
 
-## Steps to Deploy to Databricks Free Edition / SQL Warehouse
+## Planned Steps for Databricks Free Edition / SQL Warehouse
 1. Install optional Databricks extras:
    ```powershell
    .\.venv\Scripts\python -m pip install -e ".[databricks]"

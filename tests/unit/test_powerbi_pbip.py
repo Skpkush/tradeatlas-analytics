@@ -46,7 +46,7 @@ def test_pbip_and_pbir_json_files_are_valid() -> None:
     assert total_visuals >= 30
 
 
-def test_tmdl_model_tables_and_all_20_dax_measures_exist() -> None:
+def test_tmdl_model_tables_and_all_dax_measures_exist() -> None:
     sm_def = PBI_ROOT / "TradeAtlas.SemanticModel" / "definition"
     assert (sm_def / "database.tmdl").exists()
     assert (sm_def / "relationships.tmdl").exists()
@@ -73,6 +73,8 @@ def test_tmdl_model_tables_and_all_20_dax_measures_exist() -> None:
         "HHI",
         "HHI (China + HK Combined)",
         "Active Partner Count",
+        "Ranked Partners",
+        "Benchmark Price",
         "Commodity Price Change",
         "Rolling Volatility",
         "Trade Unit Value",
@@ -92,6 +94,25 @@ def test_operations_measures_are_not_hardcoded() -> None:
     text = (PBI_ROOT / "TradeAtlas.SemanticModel/definition/tables/_Measures.tmdl").read_text(encoding="utf-8")
     for m in ("Trade Coverage %", "Test Pass Rate", "Pipeline Success Rate"):
         assert re.search(rf"measure '{re.escape(m)}' = DIVIDE\(SUM\(ops_status\[", text), m
+
+
+def _visuals() -> dict[str, dict]:
+    pages = PBI_ROOT / "TradeAtlas.Report" / "definition" / "pages"
+    return {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in pages.glob("*/visuals/*/visual.json")}
+
+
+def test_hormuz_chart_does_not_add_overlapping_windows() -> None:
+    filters = json.dumps(_visuals()["p4_hormuz_lmdi"]["filterConfig"])
+    assert "window_type" in filters
+    assert "MAR_AUG_MAIN" in filters
+    assert "JAN_AUG" not in filters
+
+
+def test_sector_and_benchmark_slicers_start_on_one_value() -> None:
+    visuals = _visuals()
+    for name, default in (("p3_slicer_sector", "Electronics"), ("p4_slicer_benchmark", "Crude oil, Brent")):
+        assert visuals[name]["visual"]["visualType"] == "slicer"
+        assert default in json.dumps(visuals[name]["visual"]["objects"]["general"])
 
 
 def test_configure_data_folder_rewrites_only_the_path(tmp_path: Path) -> None:

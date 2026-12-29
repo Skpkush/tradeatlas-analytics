@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Export YoY % (FOB)'"
+                  "Value": "'Export YoY %, Latest Month (FOB)'"
                 }
               }
             }

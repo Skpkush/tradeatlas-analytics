@@ -1,11 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p2_top_partners",
   "position": {
     "x": 20,
-    "y": 160,
+    "y": 230,
     "z": 5,
-    "height": 540,
+    "height": 470,
     "width": 600,
     "tabOrder": 5
   },
@@ -26,8 +26,7 @@
                   "Property": "country_name"
                 }
               },
-              "queryRef": "dim_country.country_name",
-              "active": true
+              "queryRef": "dim_country.country_name"
             }
           ]
         },
@@ -48,6 +47,23 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Total Imports"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "visualContainerObjects": {

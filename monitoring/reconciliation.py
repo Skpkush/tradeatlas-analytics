@@ -422,6 +422,29 @@ def write_domain_gates(
     return out_path
 
 
+def write_quarantine_summary(bronze_dir: Path) -> pd.DataFrame:
+    """Combine all quarantine batches into one fixed-schema file, written even when nothing was rejected."""
+    rows: list[dict[str, Any]] = []
+    for path in sorted((bronze_dir / "quarantine").glob("*/batch_*.parquet")):
+        quarantined_at = datetime.fromtimestamp(path.stat().st_mtime, UTC).isoformat()
+        for rec in pd.read_parquet(path).to_dict(orient="records"):
+            rows.append(
+                {
+                    "source_name": path.parent.name,
+                    "batch_id": path.stem.removeprefix("batch_"),
+                    "raw_payload": rec["_raw_payload"],
+                    "quarantine_reason": rec["_quarantine_reason"],
+                    "quarantined_at_utc": quarantined_at,
+                }
+            )
+    columns = ["source_name", "batch_id", "raw_payload", "quarantine_reason", "quarantined_at_utc"]
+    df = pd.DataFrame(rows, columns=columns).astype("string")
+    out_path = bronze_dir / "ops" / "quarantined_records" / "quarantined_records.parquet"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(out_path, index=False)
+    return df
+
+
 def generate_completeness_report() -> dict[str, Any]:
     settings = get_settings()
     registry = CoverageRegistry()
@@ -501,6 +524,7 @@ def generate_completeness_report() -> dict[str, Any]:
     registry_summary = registry.summary_by_source()
     domain_gates = registry.evaluate_domain_gates()
     write_domain_gates(domain_gates, settings.tradeatlas_bronze_dir, evaluated_at_utc=now_iso)
+    write_quarantine_summary(settings.tradeatlas_bronze_dir)
 
     all_partitions = registry.list_partitions()
     failed_partitions = [p for p in all_partitions if p["status"] == "FAILED"]

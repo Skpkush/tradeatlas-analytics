@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Approved Coverage %'"
+                  "Value": "'Coverage incl. Planned HS4/HS6'"
                 }
               }
             }

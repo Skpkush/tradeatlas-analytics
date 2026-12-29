@@ -6,12 +6,14 @@ from pathlib import Path
 
 import duckdb
 import httpx
+import pandas as pd
 import pytest
 
 from ingestion.config.settings import Settings
 from ingestion.connectors.comtrade import ComtradeConnector
 from ingestion.manifest import write_bronze_parquet
 from monitoring.coverage_registry import CoverageRegistry
+from monitoring.reconciliation import write_quarantine_summary
 
 
 def _settings(tmp_path: Path) -> Settings:
@@ -136,6 +138,19 @@ def test_dr_4_schema_breaking_records_routed_to_quarantine(tmp_path: Path) -> No
     assert manifests[0].quarantined_row_count == 1
     q_files = list((settings.tradeatlas_bronze_dir / "quarantine" / "comtrade").glob("*.parquet"))
     assert len(q_files) == 1
+
+    # The rejected row reaches the file that dbt's quarantined_records model reads
+    summary = write_quarantine_summary(settings.tradeatlas_bronze_dir)
+    assert summary["source_name"].tolist() == ["comtrade"]
+    assert summary["batch_id"].tolist() == [manifests[0].batch_id]
+    assert "broken_payload" in summary["raw_payload"][0]
+
+
+def test_quarantine_summary_keeps_its_schema_when_nothing_was_rejected(tmp_path: Path) -> None:
+    write_quarantine_summary(tmp_path)
+    df = pd.read_parquet(tmp_path / "ops" / "quarantined_records" / "quarantined_records.parquet")
+    assert df.empty
+    assert list(df.columns) == ["source_name", "batch_id", "raw_payload", "quarantine_reason", "quarantined_at_utc"]
 
 
 # -----------------------------------------------------------------------------

@@ -1,10 +1,9 @@
--- Silver quarantined records table (schema-preserved even when 0 records are quarantined)
--- When ingestion routes invalid rows to data/bronze/quarantine/, they are surfaced here.
+-- Silver quarantined records: rows that failed ingestion validation, with the reason. Empty when none were rejected.
 
 select
-    cast(null as varchar) as source_name,
-    cast(null as varchar) as batch_id,
-    cast(null as varchar) as raw_payload,
-    cast(null as varchar) as quarantine_reason,
-    cast(null as varchar) as quarantined_at_utc
-where 1 = 0
+    source_name,
+    batch_id,
+    raw_payload,
+    quarantine_reason,
+    quarantined_at_utc
+from {{ ref('stg_ops__quarantined_records') }}

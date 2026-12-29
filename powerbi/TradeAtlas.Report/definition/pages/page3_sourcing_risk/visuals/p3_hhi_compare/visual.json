@@ -1,11 +1,11 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p3_hhi_compare",
   "position": {
     "x": 20,
-    "y": 160,
+    "y": 230,
     "z": 5,
-    "height": 540,
+    "height": 470,
     "width": 520,
     "tabOrder": 5
   },
@@ -23,11 +23,10 @@
                       "Entity": "mart_sourcing_risk"
                     }
                   },
-                  "Property": "industry_key"
+                  "Property": "ref_year"
                 }
               },
-              "queryRef": "mart_sourcing_risk.industry_key",
-              "active": true
+              "queryRef": "mart_sourcing_risk.ref_year"
             }
           ]
         },
@@ -77,7 +76,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'HHI Sensitivity by HS2 Chapter (As Reported vs China+HK)'"
+                  "Value": "'Import HHI by Year, Selected Sector (As Reported vs China+HK; 2026 is Jan-Aug)'"
                 }
               }
             }

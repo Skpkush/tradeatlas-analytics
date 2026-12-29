@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Import MoM % (CIF)'"
+                  "Value": "'Import MoM %, Latest Month (CIF)'"
                 }
               }
             }

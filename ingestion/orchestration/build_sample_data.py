@@ -93,6 +93,12 @@ def build_sample_data() -> None:
             "SELECT * FROM read_parquet('data/bronze/ops/domain_gates/*.parquet')",
         )
     )
+    exports.append(
+        (
+            out_root / "ops" / "quarantined_records" / "sample.parquet",
+            "SELECT * FROM read_parquet('data/bronze/ops/quarantined_records/*.parquet')",
+        )
+    )
 
     total_bytes = 0
     for path, query in exports:

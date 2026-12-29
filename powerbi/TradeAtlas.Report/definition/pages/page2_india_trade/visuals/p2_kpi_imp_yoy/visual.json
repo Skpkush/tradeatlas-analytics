@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Import YoY % (CIF)'"
+                  "Value": "'Import YoY %, Latest Month (CIF)'"
                 }
               }
             }

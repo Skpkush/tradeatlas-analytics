@@ -1,6 +1,6 @@
 {
   "name": "tradeatlas_daily_refresh",
-  "description": "Automated TradeAtlas daily ingestion, reconciliation, dbt-databricks build, and Gold export pipeline.",
+  "description": "DRAFT, not runnable yet (see databricks/README.md). Automated TradeAtlas daily ingestion, reconciliation, dbt-databricks build, and Gold export pipeline.",
   "schedule": {
     "quartz_cron_expression": "0 0 4 * * ?",
     "timezone_id": "UTC",

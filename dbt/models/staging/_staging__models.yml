@@ -13,6 +13,14 @@ models:
               arguments:
                 values: ["APPROVED", "BLOCKED"]
 
+  - name: stg_ops__quarantined_records
+    description: "Records rejected by ingestion validation, across all quarantine batches."
+    columns:
+      - name: source_name
+        tests: [not_null]
+      - name: quarantine_reason
+        tests: [not_null]
+
   - name: stg_comtrade__trade
     description: "Staged UN Comtrade bilateral merchandise trade records from Bronze Parquet."
     columns:

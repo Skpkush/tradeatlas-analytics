@@ -21,21 +21,24 @@
   - Regime callout banner noting `2022-04` (`HS2017 → HS2022`) and `2023-01` (`PRE_2023 → POST_2023`).
 
 ### Page 2 — India Trade Intelligence
-- **KPI Cards**: `Import YoY %`, `Export YoY %`, `Import MoM %`, `Product Share %`.
+- **KPI Cards**: `Import YoY %`, `Export YoY %`, `Import MoM %` (all for the latest month selected), `Last Reported Month`.
+- **Slicers**: year, sector.
 - **Visuals**:
   - Monthly sector trend with `classification_break` and `partner_basis_break` highlight markers.
   - Top 10 trading partners matrix (`dim_country`, with `490` displayed as `"Taiwan (reported as Other Asia, nes)"`).
   - Trade flow slicer (`Import CIF` / `Export FOB`) and year slicer (flagging `2026` as `is_partial_year = TRUE`).
 
 ### Page 3 — Supply Chain Risk (Chapter-Level HS2)
-- **KPI Cards**: `HHI` (As Reported), `HHI (China + HK Combined)`, `Top 3 Partner Share`, `Active Partner Count`.
+- **KPI Cards**: `HHI` (As Reported), `HHI (China + HK Combined)`, `Top 3 Partner Share`, `Ranked Partners` (one sector; imports in the latest full year).
+- **Slicer**: sector, starting on Electronics.
 - **Visuals**:
   - Concentration comparison table (`mart_sourcing_risk`) showing **2021 vs. 2025** with `regime_comparison_warning_vs_2021` and explicit `CHAPTER_LEVEL_HS2_NOT_PRODUCT_LEVEL` subtitle.
   - Separate callout for excluded `SPECIAL_OR_NES` (`899`) and `SELF` (`699`) shares over `TOTAL_BILATERAL_USD`.
   - What-If Parameter slider for **Hypothetical Supply Reduction %** (0–100%) computing gross exposed trade value.
 
 ### Page 4 — Commodity & Hormuz Energy Intelligence
-- **KPI Cards**: `Commodity Price Change`, `Rolling Volatility`, `Trade Unit Value` (HS4 Energy), `Hormuz 2026 Crude Price Effect (+$25.25B)`.
+- **KPI Cards**: `Commodity Price Change`, `Rolling Volatility` (both for one benchmark), `Trade Unit Value` (HS4 Energy).
+- **Slicer**: commodity benchmark, starting on Brent.
 - **Visuals**:
   - World Bank `price_analytical` vs. 12-month rolling average line chart (`fct_commodity_price`).
   - **Hormuz 2026 Fuel-Level LMDI Waterfall** (`mart_hormuz_energy_impact`: `MAR_AUG_MAIN` showing `Price Effect + Quantity Effect = Net Value Change` for HS `2701`, `2709`, `2710`, `2711`, with `OBSERVED_ASSOCIATION_NOT_CAUSATION` footnote).

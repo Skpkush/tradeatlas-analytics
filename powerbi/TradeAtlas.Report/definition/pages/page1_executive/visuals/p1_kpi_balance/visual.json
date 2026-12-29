@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Trade Balance (FOB - CIF)'"
+                  "Value": "'Balance, 3 Sectors (FOB - CIF)'"
                 }
               }
             }

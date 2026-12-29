@@ -4,7 +4,7 @@ An end-to-end, revision-aware analytical intelligence platform monitoring global
 
 ## Architecture Overview
 
-TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** in portable ANSI SQL, cleanly targetable to **Databricks (Delta Lake + Unity Catalog + dbt-databricks)**.
+TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** with a planned port to **Databricks** ([draft, not run yet](databricks/README.md)).
 
 - **Sources**:
   1. **UN Comtrade API v1** — Bilateral imports/exports (`HS2` chapters `27, 30, 85` + `HS4` Energy fuels `2701, 2709, 2710, 2711` + Data Availability `getDa` + official reference tables).
@@ -18,7 +18,7 @@ TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Pa
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[dev]"
-.\.venv\Scripts\python -m ruff check ingestion monitoring tests
+.\.venv\Scripts\python -m ruff check ingestion monitoring app powerbi benchmarks tests
 .\.venv\Scripts\python -m pytest -v
 $env:TRADEATLAS_DUCKDB_PATH = "data/warehouse/tradeatlas_sample.duckdb"
 .\.venv\Scripts\dbt build --project-dir dbt --profiles-dir dbt --vars '{"bronze_dir": "sample_data/bronze"}'

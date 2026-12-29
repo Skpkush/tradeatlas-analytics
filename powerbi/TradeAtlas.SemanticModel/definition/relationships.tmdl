@@ -10,6 +10,10 @@ relationship fct_trade_to_dim_industry
 	fromColumn: fct_bilateral_trade.industry_key
 	toColumn: dim_industry.industry_key
 
+relationship mart_risk_to_dim_industry
+	fromColumn: mart_sourcing_risk.industry_key
+	toColumn: dim_industry.industry_key
+
 relationship fct_trade_to_dim_trade_flow
 	fromColumn: fct_bilateral_trade.trade_flow_key
 	toColumn: dim_trade_flow.trade_flow_key

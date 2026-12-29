@@ -27,26 +27,32 @@ table _Measures
 		displayFolder: 01. Trade Performance
 		lineageTag: b4540b10-0d6e-475a-8d7e-87a595dfa0c3
 
-	/// 4. Import YoY % (CIF)
+	/// 4. Import YoY % (CIF): latest month in the selection vs the same month a year earlier
 	measure 'Import YoY %' =
-			VAR _Prior = CALCULATE([Total Imports], SAMEPERIODLASTYEAR(dim_date[date_day]))
-			RETURN DIVIDE([Total Imports] - _Prior, _Prior)
+			VAR _Month = CALCULATE(MAX(fct_bilateral_trade[reporting_month]), fct_bilateral_trade[trade_flow_key] = "M")
+			VAR _Current = CALCULATE([Total Imports], REMOVEFILTERS(dim_date), REMOVEFILTERS(fct_bilateral_trade[ref_year]), fct_bilateral_trade[reporting_month] = _Month)
+			VAR _Prior = CALCULATE([Total Imports], REMOVEFILTERS(dim_date), REMOVEFILTERS(fct_bilateral_trade[ref_year]), fct_bilateral_trade[reporting_month] = EDATE(_Month, -12))
+			RETURN IF(NOT ISBLANK(_Prior), DIVIDE(_Current - _Prior, _Prior))
 		formatString: 0.0%
 		displayFolder: 01. Trade Performance
 		lineageTag: f8167738-8699-4214-98ad-5aed5cf646d1
 
-	/// 5. Export YoY % (FOB)
+	/// 5. Export YoY % (FOB): latest month in the selection vs the same month a year earlier
 	measure 'Export YoY %' =
-			VAR _Prior = CALCULATE([Total Exports], SAMEPERIODLASTYEAR(dim_date[date_day]))
-			RETURN DIVIDE([Total Exports] - _Prior, _Prior)
+			VAR _Month = CALCULATE(MAX(fct_bilateral_trade[reporting_month]), fct_bilateral_trade[trade_flow_key] = "X")
+			VAR _Current = CALCULATE([Total Exports], REMOVEFILTERS(dim_date), REMOVEFILTERS(fct_bilateral_trade[ref_year]), fct_bilateral_trade[reporting_month] = _Month)
+			VAR _Prior = CALCULATE([Total Exports], REMOVEFILTERS(dim_date), REMOVEFILTERS(fct_bilateral_trade[ref_year]), fct_bilateral_trade[reporting_month] = EDATE(_Month, -12))
+			RETURN IF(NOT ISBLANK(_Prior), DIVIDE(_Current - _Prior, _Prior))
 		formatString: 0.0%
 		displayFolder: 01. Trade Performance
 		lineageTag: 40f1ddf6-858b-41d8-90cc-f8dfe54a34e5
 
-	/// 6. Import MoM % (CIF)
+	/// 6. Import MoM % (CIF): latest month in the selection vs the month before
 	measure 'Import MoM %' =
-			VAR _Prior = CALCULATE([Total Imports], DATEADD(dim_date[date_day], -1, MONTH))
-			RETURN DIVIDE([Total Imports] - _Prior, _Prior)
+			VAR _Month = CALCULATE(MAX(fct_bilateral_trade[reporting_month]), fct_bilateral_trade[trade_flow_key] = "M")
+			VAR _Current = CALCULATE([Total Imports], REMOVEFILTERS(dim_date), REMOVEFILTERS(fct_bilateral_trade[ref_year]), fct_bilateral_trade[reporting_month] = _Month)
+			VAR _Prior = CALCULATE([Total Imports], REMOVEFILTERS(dim_date), REMOVEFILTERS(fct_bilateral_trade[ref_year]), fct_bilateral_trade[reporting_month] = EDATE(_Month, -1))
+			RETURN IF(NOT ISBLANK(_Prior), DIVIDE(_Current - _Prior, _Prior))
 		formatString: 0.0%
 		displayFolder: 01. Trade Performance
 		lineageTag: 7254ed84-5520-4719-9b13-3e0529eea41b
@@ -79,20 +85,29 @@ table _Measures
 		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
 		lineageTag: 6deed48f-2a62-4591-892f-614b322a3116
 
-	/// 9. Top 3 Partner Share % (from mart_sourcing_risk; COUNTRY + TAIWAN_PROXY)
-	measure 'Top 3 Partner Share' = AVERAGE(mart_sourcing_risk[top_3_partner_share_pct]) / 100
+	/// 9. Top 3 Partner Share % for one sector; defaults to imports in the latest full year, blank if several sectors are selected
+	measure 'Top 3 Partner Share' =
+			VAR _Year = SELECTEDVALUE(mart_sourcing_risk[ref_year], CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE()))
+			VAR _Flow = SELECTEDVALUE(mart_sourcing_risk[trade_flow_key], "M")
+			RETURN IF(HASONEVALUE(mart_sourcing_risk[industry_key]), CALCULATE(AVERAGE(mart_sourcing_risk[top_3_partner_share_pct]), mart_sourcing_risk[ref_year] = _Year, mart_sourcing_risk[trade_flow_key] = _Flow) / 100)
 		formatString: 0.0%
 		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
 		lineageTag: a3a68030-04f0-44ec-b747-fef81eb37606
 
-	/// 10. HHI (0-10,000 scale, As Reported, Chapter-Level HS2)
-	measure HHI = AVERAGE(mart_sourcing_risk[hhi_as_reported])
+	/// 10. HHI (0-10,000, As Reported, Chapter-Level HS2) for one sector; defaults to imports in the latest full year, blank if several sectors are selected
+	measure HHI =
+			VAR _Year = SELECTEDVALUE(mart_sourcing_risk[ref_year], CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE()))
+			VAR _Flow = SELECTEDVALUE(mart_sourcing_risk[trade_flow_key], "M")
+			RETURN IF(HASONEVALUE(mart_sourcing_risk[industry_key]), CALCULATE(AVERAGE(mart_sourcing_risk[hhi_as_reported]), mart_sourcing_risk[ref_year] = _Year, mart_sourcing_risk[trade_flow_key] = _Flow))
 		formatString: #,0.0
 		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
 		lineageTag: 44455951-6e05-430c-a282-42aeafd88140
 
-	/// 10b. HHI (China + Hong Kong Combined Sensitivity)
-	measure 'HHI (China + HK Combined)' = AVERAGE(mart_sourcing_risk[hhi_china_hk_combined])
+	/// 10b. HHI (China + Hong Kong Combined) for one sector; defaults to imports in the latest full year, blank if several sectors are selected
+	measure 'HHI (China + HK Combined)' =
+			VAR _Year = SELECTEDVALUE(mart_sourcing_risk[ref_year], CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE()))
+			VAR _Flow = SELECTEDVALUE(mart_sourcing_risk[trade_flow_key], "M")
+			RETURN IF(HASONEVALUE(mart_sourcing_risk[industry_key]), CALCULATE(AVERAGE(mart_sourcing_risk[hhi_china_hk_combined]), mart_sourcing_risk[ref_year] = _Year, mart_sourcing_risk[trade_flow_key] = _Flow))
 		formatString: #,0.0
 		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
 		lineageTag: 74313d1c-4f86-43b9-884a-266bbe15c168
@@ -108,23 +123,50 @@ table _Measures
 		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
 		lineageTag: e22a0cc3-d522-4b80-b120-e923c257dc3a
 
-	/// 12. Commodity Price Change YoY % (using price_analytical)
+	/// 11b. Ranked Partners (one sector and year, same defaults as HHI)
+	measure 'Ranked Partners' =
+			VAR _Year = SELECTEDVALUE(mart_sourcing_risk[ref_year], CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE()))
+			VAR _Flow = SELECTEDVALUE(mart_sourcing_risk[trade_flow_key], "M")
+			RETURN IF(HASONEVALUE(mart_sourcing_risk[industry_key]), CALCULATE(AVERAGE(mart_sourcing_risk[active_ranked_partners]), mart_sourcing_risk[ref_year] = _Year, mart_sourcing_risk[trade_flow_key] = _Flow))
+		formatString: #,0
+		displayFolder: 02. Sourcing Concentration (HS2 Chapter-Level)
+		lineageTag: 3b1f6a52-7c0e-4f0d-9a51-6c2d8e4b7f11
+
+	/// 11c. Benchmark Price: latest month in the selection, for one benchmark (Brent unless another is selected)
+	measure 'Benchmark Price' =
+			VAR _Benchmark = SELECTEDVALUE(dim_price_benchmark[price_benchmark_key], "Crude oil, Brent")
+			VAR _Month = CALCULATE(MAX(fct_commodity_price[price_month]), dim_price_benchmark[price_benchmark_key] = _Benchmark, NOT ISBLANK(fct_commodity_price[price_analytical]))
+			RETURN CALCULATE(AVERAGE(fct_commodity_price[price_analytical]), REMOVEFILTERS(dim_date), dim_price_benchmark[price_benchmark_key] = _Benchmark, fct_commodity_price[price_month] = _Month)
+		formatString: #,0.00
+		displayFolder: 03. Commodity Intelligence
+		lineageTag: 5d0c9e37-2a48-4b6e-8f13-0e7a9b5c4d22
+
+	/// 12. Commodity Price Change YoY %: latest month in the selection, for one benchmark (Brent unless another is selected)
 	measure 'Commodity Price Change' =
-			VAR _Cur = AVERAGE(fct_commodity_price[price_analytical])
-			VAR _Prior = CALCULATE(AVERAGE(fct_commodity_price[price_analytical]), SAMEPERIODLASTYEAR(dim_date[date_day]))
-			RETURN DIVIDE(_Cur - _Prior, _Prior)
+			VAR _Benchmark = SELECTEDVALUE(dim_price_benchmark[price_benchmark_key], "Crude oil, Brent")
+			VAR _Month = CALCULATE(MAX(fct_commodity_price[price_month]), dim_price_benchmark[price_benchmark_key] = _Benchmark, NOT ISBLANK(fct_commodity_price[price_analytical]))
+			VAR _Current = CALCULATE(AVERAGE(fct_commodity_price[price_analytical]), REMOVEFILTERS(dim_date), dim_price_benchmark[price_benchmark_key] = _Benchmark, fct_commodity_price[price_month] = _Month)
+			VAR _Prior = CALCULATE(AVERAGE(fct_commodity_price[price_analytical]), REMOVEFILTERS(dim_date), dim_price_benchmark[price_benchmark_key] = _Benchmark, fct_commodity_price[price_month] = EDATE(_Month, -12))
+			RETURN IF(NOT ISBLANK(_Prior), DIVIDE(_Current - _Prior, _Prior))
 		formatString: 0.0%
 		displayFolder: 03. Commodity Intelligence
 		lineageTag: 5ee96334-9a0b-4ce7-9b56-6956c7f50260
 
-	/// 13. Rolling Volatility (12-Month Return StdDev %)
+	/// 13. Rolling Volatility: standard deviation of the last 12 monthly returns, for one benchmark (Brent unless another is selected)
 	measure 'Rolling Volatility' =
-			VAR _MaxDate = MAX(dim_date[date_day])
-			RETURN
-			STDEVX.S(
-				DATESINPERIOD(dim_date[date_day], _MaxDate, -12, MONTH),
-				[Commodity Price Change]
-			)
+			VAR _Benchmark = SELECTEDVALUE(dim_price_benchmark[price_benchmark_key], "Crude oil, Brent")
+			VAR _Month = CALCULATE(MAX(fct_commodity_price[price_month]), dim_price_benchmark[price_benchmark_key] = _Benchmark, NOT ISBLANK(fct_commodity_price[price_analytical]))
+			VAR _Returns =
+				ADDCOLUMNS(
+					GENERATESERIES(0, 11),
+					"@Return",
+						VAR _End = EDATE(_Month, -[Value])
+						VAR _Start = EDATE(_Month, -[Value] - 1)
+						VAR _P1 = CALCULATE(AVERAGE(fct_commodity_price[price_analytical]), REMOVEFILTERS(dim_date), dim_price_benchmark[price_benchmark_key] = _Benchmark, fct_commodity_price[price_month] = _End)
+						VAR _P0 = CALCULATE(AVERAGE(fct_commodity_price[price_analytical]), REMOVEFILTERS(dim_date), dim_price_benchmark[price_benchmark_key] = _Benchmark, fct_commodity_price[price_month] = _Start)
+						RETURN IF(NOT ISBLANK(_P0) && NOT ISBLANK(_P1), DIVIDE(_P1 - _P0, _P0))
+				)
+			RETURN IF(NOT ISBLANK(_Month), STDEVX.S(FILTER(_Returns, NOT ISBLANK([@Return])), [@Return]))
 		formatString: 0.00%
 		displayFolder: 03. Commodity Intelligence
 		lineageTag: 088c4683-090f-4f28-a9a3-5529ebc9659d
@@ -169,7 +211,7 @@ table _Measures
 		lineageTag: dff6f8d7-0595-45dd-a54b-6fc097f6e592
 
 	/// 20. Dataset Freshness (Latest Maritime Date)
-	measure 'Dataset Freshness' = FORMAT(MAX(mart_data_reliability[max_date]), "yyyy-MM-dd")
+	measure 'Dataset Freshness' = FORMAT(MAX(mart_data_reliability[max_date]), "d MMM yy")
 		displayFolder: 04. Engineering Operations
 		lineageTag: c440a1a6-5d2c-43ab-a8cc-2f3ec2e1d7e8
 

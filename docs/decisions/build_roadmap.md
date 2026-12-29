@@ -36,7 +36,9 @@
 
 ---
 
-## Status Correction (2026-12-28 audit)
+## Status Correction (2026-12-28 audit, updated 2026-12-29)
+Stage 1 is complete, except that a live PortWatch refresh is still unconfirmed because the source's shared quota was exhausted. Stage 2 is complete except for the Streamlit deployment.
+
 "DONE" above means the first version of each phase was built for India and 3 HS2 sectors. Against the full plan, these stages remain:
 
 | Stage | Remaining scope |

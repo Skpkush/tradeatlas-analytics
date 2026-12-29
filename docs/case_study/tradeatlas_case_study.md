@@ -1,7 +1,7 @@
 # TradeAtlas — Technical Case Study
 
 ## Executive Summary
-**TradeAtlas** is an end-to-end, revision-aware global trade and supply chain intelligence platform built on Python, DuckDB/Parquet (portable to Databricks Delta Lake), dbt Core, Power BI (PBIP/TMDL), and Streamlit. It integrates **UN Comtrade**, **World Bank Commodity Markets**, **IMF PortWatch**, and **UNSD HS Correspondence** into a verified Medallion warehouse guarded by **246 dbt build/test checks** and **20 automated Python unit & disaster-recovery tests**.
+**TradeAtlas** is an end-to-end, revision-aware global trade and supply chain intelligence platform built on Python, DuckDB/Parquet (a Databricks port is planned), dbt Core, Power BI (PBIP/TMDL), and Streamlit. It integrates **UN Comtrade**, **World Bank Commodity Markets**, **IMF PortWatch**, and **UNSD HS Correspondence** into a verified Medallion warehouse guarded by **206 dbt data tests** and **39 automated Python tests**, including six disaster-recovery simulations.
 
 ## Key Analytical Discoveries (Grounded in Verified Gold Marts)
 1. **Strait of Hormuz 2026 Disruption & India Fuel-Level Price vs. Quantity Split**:
@@ -16,5 +16,5 @@
 
 ## Verified Resume Bullets
 - Engineered an automated, revision-aware multi-source data pipeline (Python, DuckDB/Parquet, dbt Core, GitHub Actions) processing **330,000+ immutable Bronze observations** across UN Comtrade, World Bank Commodity Markets, IMF PortWatch, and UNSD HS2017–HS2022 correspondence tables with 6-state coverage governance and per-domain Gold gates.
-- Designed a portable ANSI SQL Medallion warehouse (**46 dbt models**, **199 automated dbt quality tests**, **20 pytest unit & disaster-recovery simulations**) featuring LMDI fuel-level price/quantity decomposition, smooth day-of-year maritime structural disruption detection, and China+Hong Kong HHI sensitivity analysis.
-- Delivered a 6-tab public Streamlit analytical explorer (with an interactive Import Sourcing Shock Simulator) and a version-controlled Power BI PBIP/TMDL semantic model (**21 DAX measures**), automated end-to-end via a single-command refresh pipeline.
+- Designed a Medallion warehouse in dbt and DuckDB (**48 dbt models**, **206 automated dbt data tests**, **39 Python tests**) featuring LMDI fuel-level price/quantity decomposition, smooth day-of-year maritime structural disruption detection, and China+Hong Kong HHI sensitivity analysis.
+- Delivered a 6-tab Streamlit analytical explorer (with an interactive Import Sourcing Shock Simulator) and a version-controlled Power BI PBIP/TMDL semantic model (**23 DAX measures**), automated end-to-end via a single-command refresh pipeline.

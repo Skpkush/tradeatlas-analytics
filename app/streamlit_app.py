@@ -40,6 +40,13 @@ def _load_all() -> dict[str, pd.DataFrame]:
     return {n: load_gold_table(n) for n in names}
 
 
+def _rename_lines(fig: go.Figure, names: dict[str, str]) -> None:
+    """Show readable legend and hover names instead of column names."""
+    fig.for_each_trace(
+        lambda t: t.update(name=names[t.name], hovertemplate=t.hovertemplate.replace(t.name, names[t.name]))
+    )
+
+
 def main() -> None:
     st.title("🌐 TradeAtlas — Global Trade & Supply Chain Intelligence")
     st.caption(
@@ -102,14 +109,14 @@ def main() -> None:
         )
         latest = sub.iloc[-1]
         k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Latest Month", str(latest["reporting_period"]))
+        k1.metric("Latest Month", f"{latest['reporting_month']:%b %Y}")
         k2.metric(
             f"Latest Monthly Value ({'CIF' if flow == 'M' else 'FOB'})",
             f"${latest['bilateral_trade_value_usd'] / 1e9:,.2f}B",
             f"{latest['yoy_growth_pct']:+.1f}% YoY" if pd.notna(latest["yoy_growth_pct"]) else None,
         )
         k3.metric("Active Ranked Partners", int(latest["active_ranked_partners"]))
-        k4.metric("HS / Partner Regime", f"{latest['hs_regime']} / {latest['partner_basis_regime']}")
+        k4.metric("Product Code Version", latest["hs_regime"])
 
         if sector in ("30", "85"):
             st.warning(
@@ -129,6 +136,10 @@ def main() -> None:
         fig.add_vline(x="2022-04-01", line_dash="dash", line_color="orange")
         fig.add_vline(x="2023-01-01", line_dash="dot", line_color="red")
         st.plotly_chart(fig, width="stretch")
+        st.caption(
+            "Dashed orange line: India switched from HS2017 to HS2022 product codes (Apr 2022). "
+            "Dotted red line: partner reporting changed (Jan 2023). Compare across these lines with care."
+        )
 
     # -------------------------------------------------------------------------
     # TAB 2: Sourcing Risk & Interactive Shock Simulator
@@ -253,25 +264,37 @@ def main() -> None:
                 name="Net Value Change ($B)",
                 x=sub_hz["fuel_name"],
                 y=sub_hz["total_value_change_usd"] / 1e9,
-                mode="markers+text",
-                text=(sub_hz["total_value_change_usd"] / 1e9).map(lambda x: f"{x:+.2f}B"),
-                textposition="top center",
-                marker={"size": 12, "color": "black"},
+                mode="markers",
+                marker={"size": 12, "color": "black", "line": {"width": 2, "color": "white"}},
             )
         )
         fig_lmdi.update_layout(
             barmode="relative",
-            title=f"Additive LMDI Decomposition ({win}): Price Effect + Quantity Effect = Net Value Change",
+            title="Change in Import Value, 2025 to 2026: Price Effect + Quantity Effect = Net Change",
             yaxis_title="USD Billions (CIF)",
         )
         st.plotly_chart(fig_lmdi, width="stretch")
 
-        display_cols = [
-            "hs_code", "fuel_name", "value_2025_usd", "value_2026_usd", "total_value_change_usd",
-            "price_effect_usd", "quantity_effect_usd", "weight_coverage_2025_pct", "weight_coverage_2026_pct",
-            "hhi_2025", "hhi_2026",
-        ]
-        st.dataframe(sub_hz[display_cols], width="stretch", hide_index=True)
+        usd_cols = {
+            "value_2025_usd": "2025 Value ($B)",
+            "value_2026_usd": "2026 Value ($B)",
+            "total_value_change_usd": "Net Change ($B)",
+            "price_effect_usd": "Price Effect ($B)",
+            "quantity_effect_usd": "Quantity Effect ($B)",
+        }
+        table_hz = sub_hz[["fuel_name", *usd_cols, "hhi_2025", "hhi_2026"]].copy()
+        table_hz[list(usd_cols)] /= 1e9
+        st.dataframe(
+            table_hz,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "fuel_name": "Fuel",
+                **{c: st.column_config.NumberColumn(label, format="%.2f") for c, label in usd_cols.items()},
+                "hhi_2025": st.column_config.NumberColumn("HHI 2025", format="%.0f"),
+                "hhi_2026": st.column_config.NumberColumn("HHI 2026", format="%.0f"),
+            },
+        )
 
     # -------------------------------------------------------------------------
     # TAB 4: Commodity Intelligence
@@ -286,8 +309,8 @@ def main() -> None:
 
         latest_c = sub_c.dropna(subset=["price_analytical"]).iloc[-1]
         c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Latest Month", str(latest_c["price_month"])[:10])
-        c2.metric(f"Analytical Price ({latest_c['price_unit']})", f"{latest_c['price_analytical']:,.2f}")
+        c1.metric("Latest Month", f"{latest_c['price_month']:%b %Y}")
+        c2.metric(f"Price {latest_c['price_unit']}", f"{latest_c['price_analytical']:,.2f}")
         c3.metric("YoY Change", f"{latest_c['yoy_change_pct']:+.1f}%" if pd.notna(latest_c["yoy_change_pct"]) else "N/A")
         c4.metric(
             "12m Return Volatility",
@@ -298,9 +321,10 @@ def main() -> None:
             sub_c,
             x="price_month",
             y=["price_analytical", "rolling_12m_avg_price"],
-            labels={"price_month": "Month", "value": f"Price ({latest_c['price_unit']})"},
+            labels={"price_month": "Month", "value": f"Price {latest_c['price_unit']}", "variable": ""},
             title=f"{sel_comm} — Monthly Analytical Price vs 12-Month Rolling Average",
         )
+        _rename_lines(fig_c, {"price_analytical": "Monthly price", "rolling_12m_avg_price": "12-month average"})
         st.plotly_chart(fig_c, width="stretch")
 
     # -------------------------------------------------------------------------
@@ -324,6 +348,16 @@ def main() -> None:
             ].sort_values(["event_status", "duration_days"], ascending=[True, False]),
             width="stretch",
             hide_index=True,
+            column_config={
+                "facility_name": "Chokepoint",
+                "structural_disruption_direction": "Direction",
+                "event_start_date": st.column_config.DateColumn("Started"),
+                "detected_date": st.column_config.DateColumn("Detected"),
+                "duration_days": "Days",
+                "max_depth_pct": st.column_config.NumberColumn("Largest Change (%)", format="%.1f"),
+                "event_status": "Status",
+                "recovery_date": st.column_config.DateColumn("Recovered"),
+            },
         )
 
         df_daily = data["mart_maritime_chokepoints_daily"]
@@ -336,8 +370,15 @@ def main() -> None:
             sub_ch,
             x="activity_date",
             y=["rolling_30d_avg_vessels", "pre_disruption_baseline_avg_vessels"],
-            labels={"activity_date": "Date", "value": "Daily Vessel Transits"},
+            labels={"activity_date": "Date", "value": "Daily Vessel Transits", "variable": ""},
             title=f"{sel_ch} — 30-Day Rolling Transits vs Smooth 2021–2022 DOY Baseline",
+        )
+        _rename_lines(
+            fig_m,
+            {
+                "rolling_30d_avg_vessels": "30-day average",
+                "pre_disruption_baseline_avg_vessels": "2021–2022 baseline",
+            },
         )
         st.plotly_chart(fig_m, width="stretch")
 

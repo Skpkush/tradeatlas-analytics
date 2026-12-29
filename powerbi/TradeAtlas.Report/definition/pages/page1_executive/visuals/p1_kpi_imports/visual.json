@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Total Imports (CIF)'"
+                  "Value": "'Imports, 3 Sectors (CIF)'"
                 }
               }
             }

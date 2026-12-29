@@ -175,6 +175,82 @@ def _table(
                     "Values": {"projections": projections},
                 }
             },
+            # Totals would add up or average unrelated rows
+            "objects": {"total": [{"properties": {"totals": {"expr": {"Literal": {"Value": "false"}}}}}]},
+            "visualContainerObjects": _title_obj(title),
+        },
+    }
+
+
+def _in_filter(entity: str, prop: str, values: list[str]) -> dict[str, Any]:
+    """Semantic query filter: ``entity[prop] IN values`` (values are DAX-style literals)."""
+    return {
+        "Version": 2,
+        "From": [{"Name": "t", "Entity": entity, "Type": 0}],
+        "Where": [
+            {
+                "Condition": {
+                    "In": {
+                        "Expressions": [
+                            {"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": prop}}
+                        ],
+                        "Values": [[{"Literal": {"Value": v}}] for v in values],
+                    }
+                }
+            }
+        ],
+    }
+
+
+def _filtered(visual: dict[str, Any], entity: str, prop: str, values: list[str]) -> dict[str, Any]:
+    """Add a visual-level filter."""
+    visual["filterConfig"] = {
+        "filters": [
+            {
+                "name": f"{visual['name']}_{prop}",
+                "field": _col(entity, prop)["field"],
+                "type": "Categorical",
+                "filter": _in_filter(entity, prop, values),
+            }
+        ]
+    }
+    return visual
+
+
+def _largest_first(visual: dict[str, Any], measure_name: str) -> dict[str, Any]:
+    """Sort a chart by a measure instead of alphabetically."""
+    visual["visual"]["query"]["sortDefinition"] = {
+        "sort": [{"field": _measure(measure_name)["field"], "direction": "Descending"}]
+    }
+    return visual
+
+
+def _slicer(
+    name: str,
+    title: str,
+    entity: str,
+    prop: str,
+    x: int,
+    y: int,
+    w: int,
+    z: int,
+    default: str | None = None,
+) -> dict[str, Any]:
+    objects: dict[str, Any] = {
+        "data": [{"properties": {"mode": {"expr": {"Literal": {"Value": "'Dropdown'"}}}}}],
+        "header": [{"properties": {"show": {"expr": {"Literal": {"Value": "false"}}}}}],
+    }
+    if default is not None:
+        objects["general"] = [{"properties": {"filter": {"filter": _in_filter(entity, prop, [default])}}}]
+        objects["selection"] = [{"properties": {"singleSelect": {"expr": {"Literal": {"Value": "true"}}}}}]
+    return {
+        "$schema": VISUAL_SCHEMA,
+        "name": name,
+        "position": {"x": x, "y": y, "z": z, "height": 70, "width": w, "tabOrder": z},
+        "visual": {
+            "visualType": "slicer",
+            "query": {"queryState": {"Values": {"projections": [_col(entity, prop)]}}},
+            "objects": objects,
             "visualContainerObjects": _title_obj(title),
         },
     }
@@ -184,16 +260,17 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
     return {
         # Page 1: Executive Overview
         "page1_executive": [
-            _card("p1_kpi_imports", "Total Imports (CIF)", "Total Imports", 20, 20, 295, 120, 1),
-            _card("p1_kpi_exports", "Total Exports (FOB)", "Total Exports", 335, 20, 295, 120, 2),
-            _card("p1_kpi_balance", "Trade Balance (FOB - CIF)", "Trade Balance", 650, 20, 295, 120, 3),
+            _card("p1_kpi_imports", "Imports, 3 Sectors (CIF)", "Total Imports", 20, 20, 295, 120, 1),
+            _card("p1_kpi_exports", "Exports, 3 Sectors (FOB)", "Total Exports", 335, 20, 295, 120, 2),
+            _card("p1_kpi_balance", "Balance, 3 Sectors (FOB - CIF)", "Trade Balance", 650, 20, 295, 120, 3),
             _card("p1_kpi_partners", "Active Ranked Partners", "Active Partner Count", 965, 20, 295, 120, 4),
+            _slicer("p1_slicer_year", "Year", "fct_bilateral_trade", "ref_year", 20, 150, 295, 7),
             _line_chart(
                 "p1_trend",
                 "Monthly India Imports (CIF) vs Exports (FOB)",
                 _col("dim_date", "date_day"),
                 [_measure("Total Imports"), _measure("Total Exports")],
-                20, 160, 740, 540, 5,
+                20, 230, 740, 470, 5,
             ),
             _bar_or_col_chart(
                 "p1_sector_bar",
@@ -201,23 +278,25 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
                 "Imports (CIF) by Industry Sector (HS2)",
                 _col("dim_industry", "industry_name"),
                 [_measure("Total Imports")],
-                780, 160, 480, 540, 6,
+                780, 230, 480, 470, 6,
             ),
         ],
         # Page 2: India Trade Intelligence
         "page2_india_trade": [
-            _card("p2_kpi_imp_yoy", "Import YoY % (CIF)", "Import YoY %", 20, 20, 295, 120, 1),
-            _card("p2_kpi_exp_yoy", "Export YoY % (FOB)", "Export YoY %", 335, 20, 295, 120, 2),
-            _card("p2_kpi_imp_mom", "Import MoM % (CIF)", "Import MoM %", 650, 20, 295, 120, 3),
+            _card("p2_kpi_imp_yoy", "Import YoY %, Latest Month (CIF)", "Import YoY %", 20, 20, 295, 120, 1),
+            _card("p2_kpi_exp_yoy", "Export YoY %, Latest Month (FOB)", "Export YoY %", 335, 20, 295, 120, 2),
+            _card("p2_kpi_imp_mom", "Import MoM %, Latest Month (CIF)", "Import MoM %", 650, 20, 295, 120, 3),
             _card("p2_kpi_last_mo", "Last Reported Month", "Last Reported Month", 965, 20, 295, 120, 4),
-            _bar_or_col_chart(
+            _slicer("p2_slicer_year", "Year", "fct_bilateral_trade", "ref_year", 20, 150, 295, 7),
+            _slicer("p2_slicer_sector", "Sector", "dim_industry", "industry_name", 335, 150, 295, 8),
+            _largest_first(_bar_or_col_chart(
                 "p2_top_partners",
                 "clusteredBarChart",
                 "India Imports (CIF) by Partner (incl. Taiwan 490)",
                 _col("dim_country", "country_name"),
                 [_measure("Total Imports")],
-                20, 160, 600, 540, 5,
-            ),
+                20, 230, 600, 470, 5,
+            ), "Total Imports"),
             _table(
                 "p2_regime_table",
                 "Annual Sector Performance & Regime Flags",
@@ -230,7 +309,7 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
                     _col("mart_sourcing_risk", "partner_basis_regime"),
                     _agg_col("mart_sourcing_risk", "total_bilateral_usd", 0),
                 ],
-                640, 160, 620, 540, 6,
+                640, 230, 620, 470, 6,
             ),
         ],
         # Page 3: Supply Chain Risk (HS2 Chapter-Level)
@@ -238,14 +317,15 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
             _card("p3_kpi_hhi", "HHI (As Reported, HS2)", "HHI", 20, 20, 295, 120, 1),
             _card("p3_kpi_hhi_cnhk", "HHI (China + HK Combined)", "HHI (China + HK Combined)", 335, 20, 295, 120, 2),
             _card("p3_kpi_top3", "Top 3 Partner Share %", "Top 3 Partner Share", 650, 20, 295, 120, 3),
-            _card("p3_kpi_partners", "Active Ranked Partners", "Active Partner Count", 965, 20, 295, 120, 4),
+            _card("p3_kpi_partners", "Ranked Partners", "Ranked Partners", 965, 20, 295, 120, 4),
+            _slicer("p3_slicer_sector", "Sector (cards: imports, latest full year)", "mart_sourcing_risk", "industry_key", 20, 150, 610, 7, default="'Electronics'"),
             _bar_or_col_chart(
                 "p3_hhi_compare",
                 "clusteredColumnChart",
-                "HHI Sensitivity by HS2 Chapter (As Reported vs China+HK)",
-                _col("mart_sourcing_risk", "industry_key"),
+                "Import HHI by Year, Selected Sector (As Reported vs China+HK; 2026 is Jan-Aug)",
+                _col("mart_sourcing_risk", "ref_year"),
                 [_measure("HHI"), _measure("HHI (China + HK Combined)")],
-                20, 160, 520, 540, 5,
+                20, 230, 520, 470, 5,
             ),
             _table(
                 "p3_risk_table",
@@ -253,6 +333,7 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
                 [
                     _col("mart_sourcing_risk", "ref_year"),
                     _col("mart_sourcing_risk", "hs2_code"),
+                    _col("mart_sourcing_risk", "flow_name"),
                     _col("mart_sourcing_risk", "top_1_partner_name"),
                     _agg_col("mart_sourcing_risk", "top_1_partner_share_pct", 1),
                     _agg_col("mart_sourcing_risk", "hhi_as_reported", 1),
@@ -260,18 +341,19 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
                     _agg_col("mart_sourcing_risk", "special_or_nes_share_pct", 1),
                     _col("mart_sourcing_risk", "regime_comparison_warning_vs_2021"),
                 ],
-                560, 160, 700, 540, 6,
+                560, 230, 700, 470, 6,
             ),
         ],
         # Page 4: Commodity & Hormuz Energy Impact
         "page4_commodity_hormuz": [
-            _card("p4_kpi_comm_yoy", "Commodity Price YoY %", "Commodity Price Change", 20, 20, 395, 120, 1),
+            _card("p4_kpi_comm_yoy", "Benchmark Price YoY %, Latest Month", "Commodity Price Change", 20, 20, 395, 120, 1),
             _card("p4_kpi_vol", "12m Rolling Volatility", "Rolling Volatility", 440, 20, 395, 120, 2),
-            _card("p4_kpi_uv", "Energy HS4 Unit Value ($/t)", "Trade Unit Value", 860, 20, 400, 120, 3),
-            _bar_or_col_chart(
+            _card("p4_kpi_uv", "Energy Import Unit Value, All Fuels and Months ($/t)", "Trade Unit Value", 860, 20, 400, 120, 3),
+            _slicer("p4_slicer_benchmark", "Commodity Benchmark", "dim_price_benchmark", "price_benchmark_key", 660, 150, 600, 6, default="'Crude oil, Brent'"),
+            _filtered(_bar_or_col_chart(
                 "p4_hormuz_lmdi",
                 "clusteredColumnChart",
-                "Hormuz 2026 Fuel LMDI: Price Effect vs Quantity Effect (USD)",
+                "India Energy Imports, Mar-Aug 2026 vs 2025: Price vs Quantity Effect (USD)",
                 _col("mart_hormuz_energy_impact", "fuel_name"),
                 [
                     _agg_col("mart_hormuz_energy_impact", "price_effect_usd", 0),
@@ -279,13 +361,13 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
                     _agg_col("mart_hormuz_energy_impact", "total_value_change_usd", 0),
                 ],
                 20, 160, 620, 540, 4,
-            ),
+            ), "mart_hormuz_energy_impact", "window_type", ["'MAR_AUG_MAIN'"]),
             _line_chart(
                 "p4_price_trend",
-                "World Bank Commodity Analytical Price Trend",
+                "World Bank Price, Selected Benchmark",
                 _col("dim_date", "date_day"),
-                [_agg_col("fct_commodity_price", "price_analytical", 1)],
-                660, 160, 600, 540, 5,
+                [_measure("Benchmark Price")],
+                660, 230, 600, 470, 5,
             ),
         ],
         # Page 5: Maritime Disruptions
@@ -305,18 +387,19 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
                 ],
                 20, 20, 1240, 320, 1,
             ),
-            _line_chart(
+            _filtered(_line_chart(
                 "p5_chokepoint_daily",
                 "Daily Chokepoint Vessel Transits (Hormuz, Bab el-Mandeb, Suez, Cape of Good Hope)",
                 _col("dim_date", "date_day"),
                 [_agg_col("fct_chokepoint_activity", "transit_count_total", 0)],
                 20, 360, 1240, 340, 2,
                 series=_col("dim_chokepoint", "chokepoint_name"),
-            ),
+            ), "dim_chokepoint", "chokepoint_name",
+                ["'Strait of Hormuz'", "'Bab el-Mandeb Strait'", "'Suez Canal'", "'Cape of Good Hope'"]),
         ],
         # Page 6: Engineering Operations
         "page6_engineering_ops": [
-            _card("p6_kpi_cov", "Approved Coverage %", "Trade Coverage %", 20, 20, 295, 120, 1),
+            _card("p6_kpi_cov", "Coverage incl. Planned HS4/HS6", "Trade Coverage %", 20, 20, 295, 120, 1),
             _card("p6_kpi_tests", "dbt Test Pass Rate", "Test Pass Rate", 335, 20, 295, 120, 2),
             _card("p6_kpi_rev", "Material Revisions", "Revision Count", 650, 20, 295, 120, 3),
             _card("p6_kpi_fresh", "Latest Dataset Date", "Dataset Freshness", 965, 20, 295, 120, 4),

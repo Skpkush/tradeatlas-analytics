@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Total Exports (FOB)'"
+                  "Value": "'Exports, 3 Sectors (FOB)'"
                 }
               }
             }

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.8.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p4_hormuz_lmdi",
   "position": {
     "x": 20,
@@ -26,8 +26,7 @@
                   "Property": "fuel_name"
                 }
               },
-              "queryRef": "mart_hormuz_energy_impact.fuel_name",
-              "active": true
+              "queryRef": "mart_hormuz_energy_impact.fuel_name"
             }
           ]
         },
@@ -105,7 +104,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Hormuz 2026 Fuel LMDI: Price Effect vs Quantity Effect (USD)'"
+                  "Value": "'India Energy Imports, Mar-Aug 2026 vs 2025: Price vs Quantity Effect (USD)'"
                 }
               }
             }
@@ -113,5 +112,62 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "p4_hormuz_lmdi_window_type",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "mart_hormuz_energy_impact"
+              }
+            },
+            "Property": "window_type"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "mart_hormuz_energy_impact",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "window_type"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'MAR_AUG_MAIN'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }
