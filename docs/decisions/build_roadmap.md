@@ -42,7 +42,7 @@
 | Stage | Done | Still open |
 | --- | --- | --- |
 | **1. Stabilise** | Live refresh, measured gates and operations metrics, portable data path, license | A live PortWatch refresh is unconfirmed: the source's shared quota was used up |
-| **2. Publish** | Public repository, passing CI | Streamlit deployment |
+| **2. Publish** | Public repository, passing CI, [live Streamlit app](https://tradeatlas-analytics-mlu3xsbejcgfbu8cvdyxir.streamlit.app/) | None |
 | **3. Expand data** | Yearly exports of 20 products and total trade for every reporting country, 2021-2025, without a key | Monthly HS4/HS6 and monthly data for other countries need `COMTRADE_SUBSCRIPTION_KEY` |
 | **4. Models & dbt** | Global trade, product risk, alternative suppliers, trade balance, mirror and revision marts; sources, incremental facts, snapshot, contract, unit tests, exposures | |
 | **5. Analytics** | Supplier ranking, mirror comparison, price-lag correlation, country comparison in the app, supply-cut simulator in Power BI | |

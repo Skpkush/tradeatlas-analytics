@@ -2,6 +2,8 @@
 
 An end-to-end, revision-aware analytical intelligence platform monitoring global merchandise trade, sourcing-country concentration (HHI), commodity benchmark prices, and maritime supply chain disruptions.
 
+**[Open the live app](https://tradeatlas-analytics-mlu3xsbejcgfbu8cvdyxir.streamlit.app/)** (no sign-in needed; it may take a minute to wake up)
+
 ![Alternative suppliers of chips to India, ranked by exports to other countries](docs/images/app_alternative_suppliers.jpg)
 *Which countries could replace part of India's largest supplier. Source: UN Comtrade.*
 
