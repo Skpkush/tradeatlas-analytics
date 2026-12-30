@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -56,6 +57,12 @@ def test_product_link_opens_that_product_and_ignores_bad_codes() -> None:
         assert at.selectbox(key="supplier_product").value == expected
     at.selectbox(key="supplier_product").select("Batteries").run()
     assert at.query_params["product"] in ("8507", ["8507"])
+
+
+def test_app_survives_an_update_while_old_helpers_are_in_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    _run()
+    monkeypatch.delattr(sys.modules["app.analytics"], "rank_products_by_replacement_difficulty")
+    assert not _run().exception
 
 
 def test_shipped_comtrade_records_stay_below_free_limit() -> None:
