@@ -34,9 +34,9 @@ Every finding below is grounded directly in the TradeAtlas DuckDB Gold warehouse
 - **Status**: **`PUBLISHABLE`**
 - **Claim**: Using a smooth circular day-of-year pre-disruption baseline (`2021–2022`, excluding the Ever Given blockage & backlog `2021-03-23`–`2021-04-10`) and a 28-consecutive-day recovery requirement, IMF PortWatch records continuous, still-`ONGOING` structural maritime shifts across the Red Sea corridor and Cape of Good Hope since late 2023 / early 2024.
 - **Exact Numbers**:
-  - **Cape of Good Hope (`STRUCTURAL_REROUTING_SURGE`)**: started `2023-12-18` (detected `2024-01-08`), `1,099` days, max surge `+135.0%`, `ONGOING`.
-  - **Bab el-Mandeb Strait (`STRUCTURAL_DROP`)**: started `2024-01-01` (detected `2024-01-23`), `1,085` days, max depth `-61.0%`, `ONGOING`.
-  - **Suez Canal (`STRUCTURAL_DROP`)**: started `2024-01-25` (detected `2024-02-11`), `1,061` days, max depth `-47.0%`, `ONGOING`.
+  - **Cape of Good Hope (`STRUCTURAL_REROUTING_SURGE`)**: started `2023-12-18` (detected `2024-01-08`), `1,106` days, max surge `+135.0%`, `ONGOING`.
+  - **Bab el-Mandeb Strait (`STRUCTURAL_DROP`)**: started `2024-01-01` (detected `2024-01-23`), `1,092` days, max depth `-61.0%`, `ONGOING`.
+  - **Suez Canal (`STRUCTURAL_DROP`)**: started `2024-01-25` (detected `2024-02-11`), `1,068` days, max depth `-47.0%`, `ONGOING`.
 - **Reproducible Query**:
   ```sql
   SELECT facility_name, structural_disruption_direction, event_start_date, detected_date,
@@ -125,3 +125,25 @@ Every finding below is grounded directly in the TradeAtlas DuckDB Gold warehouse
   FROM main_gold.mart_alternative_suppliers WHERE hs4_code = '8542' ORDER BY alternative_rank LIMIT 12;
   ```
 - **Caveats**: These exports already have buyers, and chips are not interchangeable. Taiwan's figure is for 2024. Countries that have not reported since 2022, such as Russia, are missing.
+
+---
+
+## Finding 8 — Bulk Antibiotics Are India's Hardest Import to Replace
+- **Status**: **`PUBLISHABLE`** as a statement of scale only
+- **Claim**: Of the 20 products tracked, bulk antibiotics (HS 2941) depend most on one supplier relative to the alternatives. China supplied `87%` of India's `$1.9B` of imports in 2025. Replacing all of it would take about `44%` of what the other direct exporters sell to the rest of the world. The next highest is palm oil at `18.5%`; chips need `2%`.
+- **Reproducible Query**:
+  ```sql
+  WITH others AS (
+      SELECT hs4_code, SUM(spare_exports_usd) AS other_exports_usd
+      FROM main_gold.mart_alternative_suppliers
+      WHERE NOT is_reexport_hub AND NOT linked_to_top_supplier GROUP BY 1
+  )
+  SELECT r.product_name, r.top_supplier_name, ROUND(r.top_supplier_share_pct, 1) AS top_share_pct,
+         ROUND(100 * r.top_supplier_imports_usd / o.other_exports_usd, 1) AS share_needed_pct
+  FROM main_gold.mart_product_sourcing_risk r JOIN others o USING (hs4_code)
+  WHERE r.ref_year = 2025 ORDER BY share_needed_pct DESC;
+  ```
+- **Caveats**:
+  1. Values are in dollars. Other exporters may sell different or costlier antibiotics, so volumes could differ a lot.
+  2. Production inside India is not counted, and other exporters may themselves rely on Chinese ingredients.
+  3. Exporters that have not reported since 2022 are missing, which makes the figure too high for products they sell.

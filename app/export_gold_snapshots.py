@@ -27,6 +27,7 @@ GOLD_EXPORTS: dict[str, str] = {
     "mart_data_reliability": "SELECT * FROM main_gold.mart_data_reliability",
     "mart_trade_balance": "SELECT * FROM main_gold.mart_trade_balance",
     "mart_global_trade": "SELECT * FROM main_gold.mart_global_trade",
+    "mart_product_sourcing_risk": "SELECT * FROM main_gold.mart_product_sourcing_risk",
     "mart_alternative_suppliers": "SELECT * FROM main_gold.mart_alternative_suppliers",
     "mart_mirror_reconciliation": "SELECT * FROM main_gold.mart_mirror_reconciliation",
     "mart_price_import_link": "SELECT * FROM main_gold.mart_price_import_link",

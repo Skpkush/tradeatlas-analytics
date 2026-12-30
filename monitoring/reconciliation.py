@@ -300,6 +300,18 @@ def _verify_comtrade(
     }
 
 
+def _version_expression(con: duckdb.DuckDBPyConnection, name: str, glob_path: str) -> str:
+    """SQL that identifies one version of a record.
+
+    IMF renumbers ObjectId between downloads, so PortWatch rows are compared by their published values.
+    """
+    if not name.startswith("portwatch"):
+        return "_record_hash"
+    described = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{glob_path}', union_by_name=true)").fetchall()
+    values = [f'"{c[0]}"' for c in described if not c[0].startswith("_") and c[0] != "ObjectId"]
+    return f"md5(CAST(ROW({', '.join(values)}) AS VARCHAR))"
+
+
 def _audit_business_key_grains(con: duckdb.DuckDBPyConnection, bronze: str) -> list[dict[str, Any]]:
     """Test uniqueness on business keys separately from _record_hash and report multi-version keys."""
     specs = [
@@ -329,13 +341,14 @@ def _audit_business_key_grains(con: duckdb.DuckDBPyConnection, bronze: str) -> l
     for name, glob_path, key_expr in specs:
         if not list(Path(".").glob(glob_path)):
             continue
+        version = _version_expression(con, name, glob_path)
         row = con.execute(
             f"""
             WITH grouped AS (
                 SELECT
                     CONCAT_WS('|', {key_expr}) AS bkey,
                     COUNT(*) AS raw_occurrences,
-                    COUNT(DISTINCT _record_hash) AS distinct_versions,
+                    COUNT(DISTINCT {version}) AS distinct_versions,
                     COUNT(DISTINCT _batch_id) AS distinct_batches
                 FROM read_parquet('{glob_path}', union_by_name=true)
                 GROUP BY 1
@@ -363,11 +376,11 @@ def _audit_business_key_grains(con: duckdb.DuckDBPyConnection, bronze: str) -> l
             f"""
             SELECT
                 CONCAT_WS('|', {key_expr}) AS business_key,
-                COUNT(DISTINCT _record_hash) AS version_count,
+                COUNT(DISTINCT {version}) AS version_count,
                 COUNT(DISTINCT _batch_id) AS batch_count
             FROM read_parquet('{glob_path}', union_by_name=true)
             GROUP BY 1
-            HAVING COUNT(DISTINCT _record_hash) > 1
+            HAVING COUNT(DISTINCT {version}) > 1
             ORDER BY version_count DESC, business_key
             LIMIT 10
             """
@@ -680,7 +693,7 @@ def generate_completeness_report() -> dict[str, Any]:
             f"(lag = {wb_coverage.get('freshness_lag_months')} months)",
             "",
             "## 6. Business-Key Grain Uniqueness & Multi-Version History",
-            "*`_record_hash` is computed strictly over the validated source record payload and excludes `_batch_id`, `_source_name`, and `_extracted_at_utc`.*",
+            "*`_record_hash` is computed strictly over the validated source record payload and excludes `_batch_id`, `_source_name`, and `_extracted_at_utc`. PortWatch versions also ignore `ObjectId`, which IMF renumbers between downloads.*",
             "",
             "| Source | Business Key Columns | Distinct Keys | Total Bronze Rows | Within-Batch Key Dups | Keys With Multiple Versions |",
             "| --- | --- | ---: | ---: | ---: | ---: |",

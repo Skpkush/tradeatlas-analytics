@@ -23,6 +23,33 @@ trade_annual_versions as (
             order by extracted_at_utc, batch_id
         ) as previous_value
     from {{ ref('stg_comtrade__annual') }}
+),
+
+portwatch_versions as (
+    select
+        'IMF PortWatch chokepoint capacity (tons)' as source_name,
+        chokepoint_activity_key as record_key,
+        activity_date,
+        version_number,
+        first_seen_at_utc,
+        capacity_total_tons as tons
+    from {{ ref('chokepoint_activity_version_history') }}
+    union all
+    select
+        'IMF PortWatch port trade (tons)',
+        port_activity_key,
+        activity_date,
+        version_number,
+        first_seen_at_utc,
+        import_total_tons + export_total_tons
+    from {{ ref('port_activity_version_history') }}
+),
+
+portwatch_changes as (
+    select
+        *,
+        lag(tons) over (partition by source_name, record_key order by version_number) as previous_tons
+    from portwatch_versions
 )
 
 select
@@ -67,3 +94,19 @@ select
     extracted_at_utc
 from trade_annual_versions
 where abs(trade_value_usd - previous_value) >= 1
+
+union all
+
+select
+    concat_ws('|', source_name, record_key, cast(version_number as string)),
+    source_name,
+    record_key,
+    cast(activity_date as string),
+    previous_tons,
+    tons,
+    100.0 * (tons - previous_tons) / nullif(previous_tons, 0),
+    'REVISION',
+    first_seen_at_utc
+from portwatch_changes
+-- PortWatch tonnage is an estimate that shifts by a ton or two from rounding alone
+where abs(tons - previous_tons) > 2

@@ -51,6 +51,21 @@ def simulate_sourcing_shock(
     )
 
 
+def rank_products_by_replacement_difficulty(risk: pd.DataFrame, alternatives: pd.DataFrame) -> pd.DataFrame:
+    """Compare each product's largest supplier with what direct alternative exporters sell to other countries.
+
+    `share_needed_pct` is the part of those exports India would need if the largest supplier stopped completely.
+    Re-export hubs and suppliers linked to the largest one are left out, because they often resell its goods.
+    """
+    direct = alternatives[~alternatives["is_reexport_hub"] & ~alternatives["linked_to_top_supplier"]]
+    others = direct.groupby("hs4_code", as_index=False).agg(other_exports_usd=("spare_exports_usd", "sum"))
+    latest = risk[risk["ref_year"] == risk["ref_year"].max()].merge(others, on="hs4_code", how="left")
+    # Zero or missing alternatives give no ratio instead of an infinite one
+    available = latest["other_exports_usd"].where(latest["other_exports_usd"] > 0)
+    latest["share_needed_pct"] = 100 * latest["top_supplier_imports_usd"] / available
+    return latest.sort_values("share_needed_pct", ascending=False, na_position="first").reset_index(drop=True)
+
+
 def load_gold_table(name: str, data_dir: Path = DATA_DIR) -> pd.DataFrame:
     """Load a curated Gold Parquet snapshot exported by app.export_gold_snapshots."""
     path = data_dir / f"{name}.parquet"

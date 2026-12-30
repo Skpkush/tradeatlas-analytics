@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import duckdb
 import httpx
 import openpyxl
 import pandas as pd
@@ -19,6 +20,7 @@ from ingestion.connectors.world_bank import WorldBankConnector, check_monthly_fr
 from ingestion.manifest import write_bronze_parquet
 from ingestion.retry import request_with_retry
 from monitoring.coverage_registry import CoverageRegistry, PartitionCoverage
+from monitoring.reconciliation import _audit_business_key_grains
 
 
 def _make_settings(tmp_path: Path) -> Settings:
@@ -332,3 +334,22 @@ def test_record_hash_excludes_batch_and_extraction_metadata(tmp_path: Path) -> N
     assert df1["_batch_id"].iloc[0] != df2["_batch_id"].iloc[0]
     assert df1["_extracted_at_utc"].iloc[0] != df2["_extracted_at_utc"].iloc[0]
     assert df1["_record_hash"].iloc[0] == df2["_record_hash"].iloc[0]
+
+
+def test_portwatch_versions_ignore_renumbered_object_ids(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    base = {"portid": "chokepoint1", "year": 2026, "month": 1, "n_total": 50}
+    first = [base | {"day": 1, "ObjectId": 1}, base | {"day": 2, "ObjectId": 2}]
+    second = [base | {"day": 1, "ObjectId": 7}, base | {"day": 2, "ObjectId": 8, "n_total": 55}]
+    for batch, records in (("b1", first), ("b2", second)):
+        write_bronze_parquet(
+            records,
+            Path("bronze/portwatch/chokepoint_activity") / f"{batch}.parquet",
+            batch_id=batch,
+            source_name="portwatch",
+            extracted_at_utc="2026-01-03T00:00:00+00:00",
+        )
+    with duckdb.connect() as con:
+        audit = _audit_business_key_grains(con, "bronze")
+    assert audit[0]["keys_with_multiple_versions"] == 1
+    assert audit[0]["sample_multi_version_keys"][0]["business_key"] == "chokepoint1|2026|1|2"

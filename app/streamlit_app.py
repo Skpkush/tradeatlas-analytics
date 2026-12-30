@@ -16,7 +16,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from app.analytics import load_gold_table, simulate_sourcing_shock  # noqa: E402
+from app.analytics import (  # noqa: E402
+    load_gold_table,
+    rank_products_by_replacement_difficulty,
+    simulate_sourcing_shock,
+)
 
 st.set_page_config(
     page_title="TradeAtlas — Global Trade & Supply Chain Intelligence",
@@ -38,6 +42,7 @@ def _load_all() -> dict[str, pd.DataFrame]:
         "top_import_partners_annual",
         "mart_trade_balance",
         "mart_global_trade",
+        "mart_product_sourcing_risk",
         "mart_alternative_suppliers",
         "mart_mirror_reconciliation",
         "mart_price_import_link",
@@ -80,13 +85,83 @@ def _trade_balance_section(balance: pd.DataFrame, sector: str) -> None:
     st.caption("Exports exclude freight and insurance (FOB) and imports include them (CIF), so deficits look slightly larger.")
 
 
+def _product_ranking_section(ranked: pd.DataFrame) -> None:
+    st.subheader("Which Products Are Hardest to Replace?")
+    hardest = ranked.dropna(subset=["share_needed_pct"]).iloc[0]
+    st.markdown(
+        f"**{hardest['product_name']}**: {hardest['top_supplier_name']} supplies "
+        f"{hardest['top_supplier_share_pct']:.0f}% of India's imports. Replacing all of it would take "
+        f"{hardest['share_needed_pct']:.0f}% of what the other direct exporters sell to the rest of the world."
+    )
+    fig = px.bar(
+        ranked,
+        x="share_needed_pct",
+        y="product_name",
+        orientation="h",
+        text=ranked["share_needed_pct"].map("{:.1f}%".format),
+        height=620,
+        labels={"share_needed_pct": "Share of other countries' exports needed (%)", "product_name": ""},
+        title=f"If India Lost Its Largest Supplier Completely, {hardest['ref_year']}",
+        hover_data={"top_supplier_name": True, "top_supplier_share_pct": ":.1f", "share_needed_pct": ":.1f"},
+    )
+    fig.update_yaxes(categoryorder="array", categoryarray=ranked["product_name"].tolist()[::-1])
+    st.plotly_chart(fig, width="stretch")
+    st.dataframe(
+        ranked[["product_name", "top_supplier_name", "top_supplier_share_pct", "total_imports_usd", "share_needed_pct"]]
+        .assign(total_imports_usd=lambda d: d["total_imports_usd"] / 1e9),
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "product_name": "Product",
+            "top_supplier_name": "Largest Supplier",
+            "top_supplier_share_pct": st.column_config.NumberColumn("Its Share of Imports (%)", format="%.1f"),
+            "total_imports_usd": st.column_config.NumberColumn("India's Imports ($B)", format="%.2f"),
+            "share_needed_pct": st.column_config.NumberColumn("Share of Others' Exports Needed (%)", format="%.1f"),
+        },
+    )
+    st.caption(
+        "A higher bar means fewer other sellers relative to what India buys. Re-export hubs and suppliers linked to the "
+        "largest one are left out. The figure is too high where a big exporter has not reported recently, and too low "
+        "where other countries depend on the same supplier for ingredients or parts."
+    )
+
+
+def _share_product() -> None:
+    """Put the chosen product in the address bar so the link opens on it."""
+    st.query_params["product"] = st.session_state["supplier_product_codes"][st.session_state["supplier_product"]]
+
+
 def _alternative_suppliers_tab(data: dict[str, pd.DataFrame]) -> None:
-    st.subheader("Who Else Could Supply India?")
     alternatives = data["mart_alternative_suppliers"]
+    first, second = st.container(), st.container()
+    # A visitor who followed a product link sees that product before the ranking
+    linked = st.session_state["linked_product"] in set(alternatives["hs4_code"])
+    detail, ranking = (first, second) if linked else (second, first)
+    with ranking:
+        _product_ranking_section(
+            rank_products_by_replacement_difficulty(data["mart_product_sourcing_risk"], alternatives)
+        )
+    with detail:
+        _product_detail_section(data)
+
+
+def _product_detail_section(data: dict[str, pd.DataFrame]) -> None:
+    alternatives = data["mart_alternative_suppliers"]
+    st.subheader("Who Else Could Supply India?")
     products = sorted(alternatives["product_name"].unique())
-    default = "Integrated circuits (chips)"
+    codes = alternatives.drop_duplicates("product_name").set_index("product_name")["hs4_code"].to_dict()
+    st.session_state["supplier_product_codes"] = codes
+    names = {code: name for name, code in codes.items()}
+    default = names.get(st.session_state["linked_product"], "Integrated circuits (chips)")
     c1, c2 = st.columns([2, 1])
-    product = c1.selectbox("Product", products, index=products.index(default) if default in products else 0)
+    product = c1.selectbox(
+        "Product",
+        products,
+        index=products.index(default) if default in products else 0,
+        key="supplier_product",
+        on_change=_share_product,
+        help="The page address changes with your choice, so you can share a link to one product.",
+    )
     cut = c2.slider("Supply Lost From the Top Supplier (%)", 0, 100, 30, step=5)
     rows = alternatives[alternatives["product_name"] == product].sort_values("alternative_rank")
     first = rows.iloc[0]
@@ -241,14 +316,17 @@ def _revisions_section(revisions: pd.DataFrame) -> None:
     if revisions.empty:
         st.info("No source has changed a published figure since tracking began.")
         return
+    counts = revisions["source_name"].value_counts()
+    source = st.selectbox("Source", counts.index.tolist(), format_func=lambda s: f"{s}: {counts[s]:,} changes")
+    rows = revisions[revisions["source_name"] == source]
+    # Largest changes first; a change from zero has no percentage, so it goes last
     st.dataframe(
-        revisions.sort_values("change_pct", key=abs, ascending=False)[
-            ["source_name", "record_key", "previous_value", "revised_value", "change_pct"]
+        rows.sort_values("change_pct", key=abs, ascending=False)[
+            ["record_key", "previous_value", "revised_value", "change_pct"]
         ],
         width="stretch",
         hide_index=True,
         column_config={
-            "source_name": "Source",
             "record_key": "Record",
             "previous_value": st.column_config.NumberColumn("Before", format="%.2f"),
             "revised_value": st.column_config.NumberColumn("After", format="%.2f"),
@@ -278,18 +356,21 @@ def main() -> None:
         f"chokepoints {latest['fct_chokepoint_activity']:%d %b %Y}"
     )
 
-    tabs = st.tabs(
-        [
-            "1. India Trade Overview",
-            "2. Sourcing Risk & Shock Simulator",
-            "3. Alternative Suppliers",
-            "4. Global Trade",
-            "5. Hormuz 2026 Energy Impact",
-            "6. Commodity Intelligence",
-            "7. Maritime Disruptions",
-            "8. Data Reliability & Exports",
-        ]
-    )
+    # Read the link once, so later choices do not move the visitor to another tab
+    linked = st.session_state.setdefault("linked_product", st.query_params.get("product"))
+    suppliers_tab = "3. Alternative Suppliers"
+    tab_names = [
+        "1. India Trade Overview",
+        "2. Sourcing Risk & Shock Simulator",
+        suppliers_tab,
+        "4. Global Trade",
+        "5. Hormuz 2026 Energy Impact",
+        "6. Commodity Intelligence",
+        "7. Maritime Disruptions",
+        "8. Data Reliability & Exports",
+    ]
+    opens_on_product = linked in set(data["mart_alternative_suppliers"]["hs4_code"])
+    tabs = st.tabs(tab_names, default=suppliers_tab if opens_on_product else None)
 
     # -------------------------------------------------------------------------
     # TAB 1: Executive & India Trade Overview

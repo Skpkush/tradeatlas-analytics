@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-30T07:06:47.331997+00:00",
+  "generated_at_utc": "2026-12-30T08:18:54.454513+00:00",
   "domain_gates": {
     "maritime": {
       "gate": "APPROVED",
@@ -95,30 +95,30 @@
     },
     {
       "dataset_name": "comtrade_annual",
-      "total_bronze_rows": 29588,
+      "total_bronze_rows": 40549,
       "unique_record_hashes": 29588,
-      "batch_count": 155,
+      "batch_count": 217,
       "source_field_count": 49
     },
     {
       "dataset_name": "world_bank",
-      "total_bronze_rows": 289396,
+      "total_bronze_rows": 346409,
       "unique_record_hashes": 95203,
-      "batch_count": 7,
+      "batch_count": 8,
       "source_field_count": 6
     },
     {
       "dataset_name": "portwatch_port_activity",
-      "total_bronze_rows": 81086,
-      "unique_record_hashes": 80586,
-      "batch_count": 8,
+      "total_bronze_rows": 94369,
+      "unique_record_hashes": 93869,
+      "batch_count": 9,
       "source_field_count": 30
     },
     {
       "dataset_name": "portwatch_chokepoint_activity",
-      "total_bronze_rows": 61540,
-      "unique_record_hashes": 61040,
-      "batch_count": 8,
+      "total_bronze_rows": 71648,
+      "unique_record_hashes": 71147,
+      "batch_count": 9,
       "source_field_count": 21
     },
     {
@@ -172,9 +172,9 @@
     },
     {
       "dataset_name": "reference_comtrade_availability",
-      "total_bronze_rows": 752,
+      "total_bronze_rows": 940,
       "unique_record_hashes": 188,
-      "batch_count": 4,
+      "batch_count": 5,
       "source_field_count": 22
     },
     {
@@ -201,9 +201,9 @@
   ],
   "grand_total": {
     "dataset_name": "GRAND_TOTAL",
-    "total_bronze_rows": 560511,
-    "unique_record_hashes": 364477,
-    "batch_count": 426,
+    "total_bronze_rows": 652064,
+    "unique_record_hashes": 387867,
+    "batch_count": 492,
     "source_field_count": null
   },
   "registry_summary": [
@@ -246,9 +246,9 @@
       "truncated": 0,
       "failed": 0,
       "pending": 0,
-      "sum_upstream_expected_rows": 61040.0,
-      "sum_extracted_rows": 61040,
-      "sum_unique_hashes": 61040,
+      "sum_upstream_expected_rows": 61236.0,
+      "sum_extracted_rows": 61236,
+      "sum_unique_hashes": 61236,
       "sum_quarantined_rows": 0,
       "max_source_fields": 21
     },
@@ -261,9 +261,9 @@
       "truncated": 0,
       "failed": 0,
       "pending": 0,
-      "sum_upstream_expected_rows": 80586.0,
-      "sum_extracted_rows": 80586,
-      "sum_unique_hashes": 80586,
+      "sum_upstream_expected_rows": 80845.0,
+      "sum_extracted_rows": 80845,
+      "sum_unique_hashes": 80845,
       "sum_quarantined_rows": 0,
       "max_source_fields": 30
     },
@@ -375,79 +375,181 @@
       "source_name": "world_bank",
       "business_key_columns": "price_month, commodity_name",
       "distinct_business_keys": 57013,
-      "total_bronze_rows": 289396,
+      "total_bronze_rows": 346409,
       "within_batch_key_duplicates": 0,
       "keys_with_multiple_versions": 38190,
       "sample_multi_version_keys": [
         {
           "business_key": "1960-01-01|Aluminum",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Banana, US",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Barley",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Beef **",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Chicken **",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Cocoa",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Coffee, Arabica",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Coffee, Robusta",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Copper",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         },
         {
           "business_key": "1960-01-01|Cotton, A Index",
           "version_count": 2,
-          "batch_count": 5
+          "batch_count": 6
         }
       ]
     },
     {
       "source_name": "portwatch_port_activity",
       "business_key_columns": "portid, year, month, day",
-      "distinct_business_keys": 80586,
-      "total_bronze_rows": 81086,
+      "distinct_business_keys": 80845,
+      "total_bronze_rows": 94369,
       "within_batch_key_duplicates": 0,
-      "keys_with_multiple_versions": 0,
-      "sample_multi_version_keys": []
+      "keys_with_multiple_versions": 2877,
+      "sample_multi_version_keys": [
+        {
+          "business_key": "port1199|2026|10|26",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|11|12",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|11|13",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|11|17",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|11|27",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|12|17",
+          "version_count": 2,
+          "batch_count": 4
+        },
+        {
+          "business_key": "port1199|2026|1|1",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|1|15",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|1|23",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "port1199|2026|1|25",
+          "version_count": 2,
+          "batch_count": 2
+        }
+      ]
     },
     {
       "source_name": "portwatch_chokepoint_activity",
       "business_key_columns": "portid, year, month, day",
-      "distinct_business_keys": 61040,
-      "total_bronze_rows": 61540,
+      "distinct_business_keys": 61236,
+      "total_bronze_rows": 71648,
       "within_batch_key_duplicates": 0,
-      "keys_with_multiple_versions": 0,
-      "sample_multi_version_keys": []
+      "keys_with_multiple_versions": 219,
+      "sample_multi_version_keys": [
+        {
+          "business_key": "chokepoint10|2026|10|14",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|10|1",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|10|10",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|10|14",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|10|16",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|10|27",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|11|14",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|11|2",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|11|24",
+          "version_count": 2,
+          "batch_count": 2
+        },
+        {
+          "business_key": "chokepoint11|2026|11|26",
+          "version_count": 2,
+          "batch_count": 2
+        }
+      ]
     }
   ],
   "status_counts": {

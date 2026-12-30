@@ -1,3 +1,26 @@
+-- IMF renumbers ObjectId between downloads, so record_hash covers the published values only
+{% set payload = [
+    'year',
+    'month',
+    'day',
+    'portid',
+    'portname',
+    'n_container',
+    'n_dry_bulk',
+    'n_general_cargo',
+    'n_roro',
+    'n_tanker',
+    'n_cargo',
+    'n_total',
+    'capacity_container',
+    'capacity_dry_bulk',
+    'capacity_general_cargo',
+    'capacity_roro',
+    'capacity_tanker',
+    'capacity_cargo',
+    'capacity',
+] %}
+
 with source as (
     select *
     from {{ source('bronze', 'portwatch_chokepoint_activity') }}
@@ -28,7 +51,7 @@ staged as (
         cast(ObjectId as bigint) as source_object_id,
         cast(_batch_id as string) as batch_id,
         cast(_source_name as string) as source_name,
-        cast(_record_hash as string) as record_hash,
+        {{ content_hash(payload) }} as record_hash,
         cast(_extracted_at_utc as string) as extracted_at_utc
     from source
 )

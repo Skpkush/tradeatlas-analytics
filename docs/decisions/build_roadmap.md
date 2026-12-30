@@ -41,10 +41,10 @@
 
 | Stage | Done | Still open |
 | --- | --- | --- |
-| **1. Stabilise** | Live refresh, measured gates and operations metrics, portable data path, license | A live PortWatch refresh is unconfirmed: the source's shared quota was used up |
+| **1. Stabilise** | Live refresh, measured gates and operations metrics, portable data path, license | None. A full live refresh, including PortWatch, last ran on 30 December 2026 |
 | **2. Publish** | Public repository, passing CI, [live Streamlit app](https://tradeatlas-analytics-mlu3xsbejcgfbu8cvdyxir.streamlit.app/) | None |
 | **3. Expand data** | Yearly exports of 20 products and total trade for every reporting country, 2021-2025, without a key | Monthly HS4/HS6 and monthly data for other countries need `COMTRADE_SUBSCRIPTION_KEY` |
 | **4. Models & dbt** | Global trade, product risk, alternative suppliers, trade balance, mirror and revision marts; sources, incremental facts, snapshot, contract, unit tests, exposures | |
-| **5. Analytics** | Supplier ranking, mirror comparison, price-lag correlation, country comparison in the app, supply-cut simulator in Power BI | |
+| **5. Analytics** | Supplier ranking, hardest-to-replace products, shareable product links, mirror comparison, price-lag correlation, country comparison in the app, supply-cut simulator in Power BI | |
 | **6. Databricks & operations** | Portable SQL, Databricks bundle, weekly health check that opens a GitHub issue, scheduled-task command | First run on a Databricks workspace |
 | **7. Launch** | Screenshots, model docs command, case study | Publishing the docs site, article, videos and posts |

@@ -4,6 +4,9 @@ An end-to-end, revision-aware analytical intelligence platform monitoring global
 
 **[Open the live app](https://tradeatlas-analytics-mlu3xsbejcgfbu8cvdyxir.streamlit.app/)** (no sign-in needed; it may take a minute to wake up)
 
+![India's imports ranked by how hard the largest supplier is to replace](docs/images/app_hardest_to_replace.jpg)
+*How much of other exporters' sales India would need if it lost its largest supplier. Source: UN Comtrade.*
+
 ![Alternative suppliers of chips to India, ranked by exports to other countries](docs/images/app_alternative_suppliers.jpg)
 *Which countries could replace part of India's largest supplier. Source: UN Comtrade.*
 

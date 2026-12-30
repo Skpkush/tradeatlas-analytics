@@ -19,6 +19,7 @@ COMTRADE_TABLES = (
     "top_import_partners_annual",
     "mart_trade_balance",
     "mart_global_trade",
+    "mart_product_sourcing_risk",
     "mart_alternative_suppliers",
     "mart_mirror_reconciliation",
 )
@@ -44,6 +45,17 @@ def test_every_selector_option_renders() -> None:
         for option_index in range(min(len(at.selectbox[i].options), 8)):
             at.selectbox[i].select_index(option_index).run()
             assert not at.exception, (at.selectbox[i].label, option_index)
+
+
+def test_product_link_opens_that_product_and_ignores_bad_codes() -> None:
+    for code, expected in (("2941", "Antibiotics (bulk)"), ("nonsense", "Integrated circuits (chips)")):
+        at = AppTest.from_file(str(APP_DIR / "streamlit_app.py"), default_timeout=60)
+        at.query_params["product"] = code
+        at.run()
+        assert not at.exception
+        assert at.selectbox(key="supplier_product").value == expected
+    at.selectbox(key="supplier_product").select("Batteries").run()
+    assert at.query_params["product"] in ("8507", ["8507"])
 
 
 def test_shipped_comtrade_records_stay_below_free_limit() -> None:
