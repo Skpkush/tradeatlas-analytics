@@ -1,0 +1,52 @@
+# Databricks bundle: creates the Bronze views, then builds and tests every dbt model on a SQL warehouse.
+# Written against the bundle schema but not deployed yet. See databricks/README.md.
+bundle:
+  name: tradeatlas
+
+variables:
+  warehouse_id:
+    description: ID of the SQL warehouse that runs the views and dbt
+  catalog:
+    description: Unity Catalog catalog created by databricks/sql/01_unity_catalog_setup.sql
+    default: tradeatlas
+
+# Only what the job needs; local data and the Python app stay out of the workspace
+sync:
+  paths: [dbt, databricks/sql]
+
+resources:
+  jobs:
+    tradeatlas_refresh:
+      name: tradeatlas_refresh
+      description: Rebuild Silver and Gold from the Bronze files uploaded to the raw_landing volume.
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      tags: {project: tradeatlas}
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: UTC
+        pause_status: PAUSED
+      environments:
+        - environment_key: dbt
+          spec:
+            environment_version: "4"
+            dependencies: ["dbt-databricks>=1.8.0,<2.0.0"]
+      tasks:
+        - task_key: create_bronze_views
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file: {path: databricks/sql/02_bronze_views.sql}
+        - task_key: dbt_build
+          depends_on: [{task_key: create_bronze_views}]
+          environment_key: dbt
+          dbt_task:
+            project_directory: dbt
+            commands: [dbt build]
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.catalog}
+            schema: prod
+
+targets:
+  dev:
+    mode: development
+    default: true

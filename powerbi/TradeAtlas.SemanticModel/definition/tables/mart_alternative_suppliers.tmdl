@@ -1,0 +1,85 @@
+table mart_alternative_suppliers
+
+	column alternative_supplier_key
+		dataType: string
+		sourceColumn: alternative_supplier_key
+
+	column ref_year
+		dataType: int64
+		sourceColumn: ref_year
+
+	column supplier_ref_year
+		dataType: int64
+		sourceColumn: supplier_ref_year
+
+	column hs4_code
+		dataType: string
+		sourceColumn: hs4_code
+
+	column product_name
+		dataType: string
+		sourceColumn: product_name
+
+	column product_sector
+		dataType: string
+		sourceColumn: product_sector
+
+	column supplier_key
+		dataType: int64
+		sourceColumn: supplier_key
+
+	column supplier_name
+		dataType: string
+		sourceColumn: supplier_name
+
+	column top_supplier_name
+		dataType: string
+		sourceColumn: top_supplier_name
+
+	column top_supplier_share_pct
+		dataType: double
+		sourceColumn: top_supplier_share_pct
+
+	column top_supplier_imports_usd
+		dataType: double
+		sourceColumn: top_supplier_imports_usd
+
+	column world_exports_usd
+		dataType: double
+		sourceColumn: world_exports_usd
+
+	column india_imports_usd
+		dataType: double
+		sourceColumn: india_imports_usd
+
+	column already_supplies_india
+		dataType: boolean
+		sourceColumn: already_supplies_india
+
+	column spare_exports_usd
+		dataType: double
+		sourceColumn: spare_exports_usd
+
+	column covers_top_supplier_pct
+		dataType: double
+		sourceColumn: covers_top_supplier_pct
+
+	column alternative_rank
+		dataType: int64
+		sourceColumn: alternative_rank
+
+	column is_reexport_hub
+		dataType: boolean
+		sourceColumn: is_reexport_hub
+
+	column linked_to_top_supplier
+		dataType: boolean
+		sourceColumn: linked_to_top_supplier
+
+	partition mart_alternative_suppliers = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(DataFolder & "\mart_alternative_suppliers.parquet"))
+			in
+				Source

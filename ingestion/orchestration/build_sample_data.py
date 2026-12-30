@@ -20,6 +20,14 @@ def build_sample_data() -> None:
             WHERE CAST(period AS VARCHAR) IN ('202503', '202603')
             """,
         ),
+        # Annual trade: the two years supplier ranking needs, for chips and coal plus every sector total
+        (
+            out_root / "comtrade_annual" / "sample_annual.parquet",
+            """
+            SELECT * FROM read_parquet('data/bronze/comtrade_annual/**/*.parquet', union_by_name=true)
+            WHERE refYear IN (2023, 2024) AND cmdCode IN ('TOTAL', '27', '30', '85', '2701', '8542')
+            """,
+        ),
         # World Bank (2025-03 & 2026-03, all 71 commodities, latest batch)
         (
             out_root / "commodity_prices" / "sample_worldbank.parquet",

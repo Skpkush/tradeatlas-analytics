@@ -25,7 +25,7 @@ select
     cast(extract(quarter from date_day) as integer) as calendar_quarter,
     cast(
         extract(year from date_day) * 100 + extract(month from date_day)
-        as varchar
+        as string
     ) as year_month_code,
     (extract(day from date_day) = 1) as is_month_start
 from all_dates

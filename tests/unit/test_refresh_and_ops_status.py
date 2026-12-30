@@ -15,7 +15,7 @@ from ingestion.connectors.comtrade import ComtradeConnector
 from ingestion.connectors.portwatch import PortWatchConnector
 from ingestion.orchestration.backfill_reference_wb_pw import first_open_year
 from ingestion.orchestration.refresh_comtrade import find_periods_to_refresh
-from ingestion.orchestration.run_pipeline import check_published_gates
+from ingestion.orchestration.run_pipeline import PUBLISHED_DOMAINS, check_published_gates
 from monitoring.coverage_registry import CoverageRegistry, PartitionCoverage
 from monitoring.ops_status import append_run, build_ops_status, read_dbt_test_results
 
@@ -132,7 +132,7 @@ def _gate(status: str, verified: int = 1, total: int = 1, not_published: int = 0
 
 
 def test_blocked_published_domain_stops_pipeline_but_unmodelled_domain_does_not() -> None:
-    gates = {d: _gate("APPROVED") for d in ("maritime", "commodity", "trade_hs2", "trade_hs4_energy")}
+    gates = {d: _gate("APPROVED") for d in PUBLISHED_DOMAINS}
     gates["trade_hs6"] = _gate("BLOCKED")
     check_published_gates(gates)
     gates["maritime"] = _gate("BLOCKED")

@@ -25,6 +25,12 @@ GOLD_EXPORTS: dict[str, str] = {
         WHERE facility_type = 'chokepoint'
     """,
     "mart_data_reliability": "SELECT * FROM main_gold.mart_data_reliability",
+    "mart_trade_balance": "SELECT * FROM main_gold.mart_trade_balance",
+    "mart_global_trade": "SELECT * FROM main_gold.mart_global_trade",
+    "mart_alternative_suppliers": "SELECT * FROM main_gold.mart_alternative_suppliers",
+    "mart_mirror_reconciliation": "SELECT * FROM main_gold.mart_mirror_reconciliation",
+    "mart_price_import_link": "SELECT * FROM main_gold.mart_price_import_link",
+    "mart_data_revisions": "SELECT * FROM main_gold.mart_data_revisions",
     "top_import_partners_annual": """
         WITH totals AS (
             SELECT ref_year, hs2_code, trade_flow_key, SUM(trade_value_usd) AS ranked_tot

@@ -51,6 +51,19 @@ with facts as (
         (select count(*) from {{ ref('chokepoint_activity_version_history') }} where version_number > 1) as revision_count,
         (select count(*) from {{ ref('quarantined_records') }} where source_name = 'portwatch_chokepoint_activity') as quarantined_row_count
     from {{ ref('fct_chokepoint_activity') }}
+
+    union all
+
+    select
+        'trade_annual' as domain_name,
+        'trade_annual' as gold_table_name,
+        count(*) as gold_row_count,
+        count(distinct batch_id) as distinct_batches,
+        make_date(min(ref_year), 1, 1) as min_date,
+        make_date(max(ref_year), 12, 31) as max_date,
+        (select count(*) from {{ ref('mart_data_revisions') }} where source_name = 'UN Comtrade annual') as revision_count,
+        (select count(*) from {{ ref('quarantined_records') }} where source_name = 'comtrade_annual') as quarantined_row_count
+    from {{ ref('trade_annual') }}
 )
 
 select

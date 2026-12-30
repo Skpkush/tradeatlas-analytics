@@ -2,12 +2,18 @@
 
 An end-to-end, revision-aware analytical intelligence platform monitoring global merchandise trade, sourcing-country concentration (HHI), commodity benchmark prices, and maritime supply chain disruptions.
 
+![Alternative suppliers of chips to India, ranked by exports to other countries](docs/images/app_alternative_suppliers.jpg)
+*Which countries could replace part of India's largest supplier. Source: UN Comtrade.*
+
+![Exports by country, 2021 to 2025](docs/images/app_global_trade.jpg)
+*Compare any reporting countries. Source: UN Comtrade.*
+
 ## Architecture Overview
 
-TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** with a planned port to **Databricks** ([draft, not run yet](databricks/README.md)).
+TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** with a prepared **Databricks** bundle ([not run yet](databricks/README.md)).
 
 - **Sources**:
-  1. **UN Comtrade API v1** — Bilateral imports/exports (`HS2` chapters `27, 30, 85` + `HS4` Energy fuels `2701, 2709, 2710, 2711` + Data Availability `getDa` + official reference tables).
+  1. **UN Comtrade API v1** — Bilateral imports/exports (`HS2` chapters `27, 30, 85` + `HS4` Energy fuels `2701, 2709, 2710, 2711` + Data Availability `getDa` + official reference tables), plus yearly exports of 20 products (HS4) from every reporting country.
   2. **World Bank Commodity Markets ("Pink Sheet")** — Dynamically discovered monthly benchmark prices (`1960–present`), with precision-inferred revision tracking and `price_analytical`.
   3. **IMF PortWatch** — Deterministically paginated daily port activity (India) and global maritime chokepoint transits (`2021–present`) with smooth day-of-year structural disruption detection.
   4. **UNSD HS Correspondence** — Official `HS2022 <-> HS2017` conversion (1:1 lookup) and correlation (many-to-many reference) sheets.
@@ -33,10 +39,13 @@ $env:TRADEATLAS_DUCKDB_PATH = "data/warehouse/tradeatlas_sample.duckdb"
 .\.venv\Scripts\python -m ingestion.orchestration.backfill_comtrade --levels 2 --register-pending 4,6 --start-year 2021 --end-year 2026
 .\.venv\Scripts\python -m ingestion.orchestration.backfill_energy_hs4
 
-# 3. Verify upstream coverage, partner sums, grain uniqueness, and per-domain Gold gates
+# 3. Backfill yearly trade for all countries (waits when the free quota runs out; rerun to fill gaps)
+.\.venv\Scripts\python -m ingestion.connectors.comtrade_annual
+
+# 4. Verify upstream coverage, partner sums, grain uniqueness, and per-domain Gold gates
 .\.venv\Scripts\python -m monitoring.reconciliation
 
-# 4. Build Staging, Silver, and approved Gold models + run all dbt tests
+# 5. Build Staging, Silver, and approved Gold models + run all dbt tests
 .\.venv\Scripts\dbt build --project-dir dbt --profiles-dir dbt
 ```
 
@@ -45,6 +54,18 @@ $env:TRADEATLAS_DUCKDB_PATH = "data/warehouse/tradeatlas_sample.duckdb"
 .\.venv\Scripts\python -m ingestion.orchestration.run_pipeline --live
 ```
 This fetches new or revised data, checks the domain gates, runs dbt, and exports data for the app and Power BI. It stops before exporting if a published domain's gate is `BLOCKED` or a dbt test fails. If a source is temporarily unavailable, the last verified data is kept and the run is logged as `partial`.
+
+To run it every Monday at 9:00 on Windows, register it once from the repository folder:
+```powershell
+Register-ScheduledTask -TaskName "TradeAtlas refresh" -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9am) -Action (New-ScheduledTaskAction -Execute "$PWD\.venv\Scripts\python.exe" -Argument "-m ingestion.orchestration.run_pipeline --live" -WorkingDirectory "$PWD")
+```
+GitHub also checks weekly that the sources still answer and that the published data is not too old. It opens an issue if either check fails.
+
+### Browse the Models
+```powershell
+.\.venv\Scripts\dbt docs generate --static --project-dir dbt --profiles-dir dbt
+```
+This writes `dbt/target/static_index.html`, a single page with every model, column, test and the lineage graph.
 
 ### Open the Power BI Report
 Run `python -m powerbi.configure_data_folder` once per clone, open `powerbi/TradeAtlas.pbip`, then select **Refresh**.

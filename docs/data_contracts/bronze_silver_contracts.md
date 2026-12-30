@@ -6,7 +6,7 @@ Every extraction batch emitted by `ingestion/` MUST write a manifest record adhe
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `batch_id` | string (UUID4) | Yes | Globally unique ingestion batch identifier |
-| `source_name` | enum | Yes | `comtrade`, `world_bank`, `portwatch_ports`, `portwatch_port_activity`, `portwatch_chokepoint_activity` |
+| `source_name` | enum | Yes | `comtrade`, `comtrade_annual`, `world_bank`, `portwatch_ports`, `portwatch_port_activity`, `portwatch_chokepoint_activity` |
 | `request_parameters` | object | Yes | Exact query parameters (redacted of secrets) |
 | `requested_period` | string | Yes | Period or date window requested |
 | `extracted_at_utc` | ISO-8601 string | Yes | UTC timestamp of extraction |

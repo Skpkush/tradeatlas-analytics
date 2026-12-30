@@ -22,6 +22,7 @@ ENERGY_HS4_CODES = ("2701", "2709", "2710", "2711")
 # Complete inventory of all Bronze datasets (4 fact sources + 11 reference datasets)
 BRONZE_DATASET_GLOBS: list[tuple[str, str]] = [
     ("comtrade", "comtrade/**/*.parquet"),
+    ("comtrade_annual", "comtrade_annual/**/*.parquet"),
     ("world_bank", "commodity_prices/**/*.parquet"),
     ("portwatch_port_activity", "portwatch/port_activity/**/*.parquet"),
     ("portwatch_chokepoint_activity", "portwatch/chokepoint_activity/**/*.parquet"),

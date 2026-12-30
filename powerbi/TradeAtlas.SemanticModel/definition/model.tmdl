@@ -6,7 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["dim_date","dim_country","dim_industry","dim_trade_flow","dim_hs_classification","dim_chokepoint","dim_price_benchmark","fct_bilateral_trade","fct_energy_hs4_imports","fct_commodity_price","fct_chokepoint_activity","mart_sourcing_risk","mart_hormuz_energy_impact","mart_maritime_structural_events","mart_data_reliability","ops_status","DataFolder"]
+annotation PBI_QueryOrder = ["dim_date","dim_country","dim_industry","dim_trade_flow","dim_hs_classification","dim_chokepoint","dim_price_benchmark","fct_bilateral_trade","fct_energy_hs4_imports","fct_commodity_price","fct_chokepoint_activity","mart_sourcing_risk","mart_hormuz_energy_impact","mart_maritime_structural_events","mart_data_reliability","ops_status","mart_alternative_suppliers","DataFolder"]
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
@@ -29,6 +29,8 @@ ref table mart_hormuz_energy_impact
 ref table mart_maritime_structural_events
 ref table mart_data_reliability
 ref table ops_status
+ref table mart_alternative_suppliers
+ref table 'Supply Cut'
 ref table DateTableTemplate_0c117df2-e749-41c6-8cb3-abbab8c38ce6
 ref table LocalDateTable_a9e2379d-f7a9-4445-ae90-d68b36b46139
 ref table LocalDateTable_e26d4f25-f851-4729-bfef-995f968bed29

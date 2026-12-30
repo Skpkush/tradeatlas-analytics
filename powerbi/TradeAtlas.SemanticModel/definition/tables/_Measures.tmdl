@@ -186,7 +186,7 @@ table _Measures
 		displayFolder: 04. Engineering Operations
 		lineageTag: 7eb19133-2291-4fba-b555-8835f0f4b587
 
-	/// 16. Trade Coverage % (Verified share of published HS2, Energy HS4, HS4 and HS6 partitions)
+	/// 16. Trade Coverage % (Verified share of published HS2, Energy HS4, annual, HS4 and HS6 partitions)
 	measure 'Trade Coverage %' = DIVIDE(SUM(ops_status[trade_partitions_verified]), SUM(ops_status[trade_partitions_published]))
 		formatString: 0.0%
 		displayFolder: 04. Engineering Operations
@@ -214,6 +214,35 @@ table _Measures
 	measure 'Dataset Freshness' = FORMAT(MAX(mart_data_reliability[max_date]), "d MMM yy")
 		displayFolder: 04. Engineering Operations
 		lineageTag: c440a1a6-5d2c-43ab-a8cc-2f3ec2e1d7e8
+
+	/// 21. Top Supplier Share (India's largest supplier of the selected product)
+	measure 'Top Supplier Share %' = DIVIDE(MAX(mart_alternative_suppliers[top_supplier_share_pct]), 100)
+		formatString: 0.0%
+		displayFolder: 05. Supplier Alternatives
+		lineageTag: ffcf1071-61df-4a01-8942-bf03d64093b4
+
+	/// 22. Imports to Replace (top supplier's sales to India x the chosen supply cut; gross exposure, not a forecast loss)
+	measure 'Imports to Replace' = MAX(mart_alternative_suppliers[top_supplier_imports_usd]) * SELECTEDVALUE('Supply Cut'[Supply Cut %], 30) / 100
+		formatString: \$#,0
+		displayFolder: 05. Supplier Alternatives
+		lineageTag: 85c8ea84-8e10-453c-889c-5bbce50b2471
+
+	/// 23. Exports Sold Elsewhere (scale of other suppliers, not free capacity)
+	measure 'Exports Sold Elsewhere' = SUM(mart_alternative_suppliers[spare_exports_usd])
+		formatString: \$#,0
+		displayFolder: 05. Supplier Alternatives
+		lineageTag: ef66ebd5-43b7-43af-95a1-41de239282df
+
+	/// 24. Share of Other Exports Needed to cover the cut
+	measure 'Share of Other Exports Needed' = DIVIDE([Imports to Replace], [Exports Sold Elsewhere])
+		formatString: 0.0%
+		displayFolder: 05. Supplier Alternatives
+		lineageTag: 6b6c5d44-133e-430a-8a6f-3caafb12f962
+
+	/// 25. Top Supplier Name
+	measure 'Top Supplier' = SELECTEDVALUE(mart_alternative_suppliers[top_supplier_name])
+		displayFolder: 05. Supplier Alternatives
+		lineageTag: 19ca1f91-3426-4392-b911-cb24685d721f
 
 	column Dummy
 		lineageTag: 65863958-b218-4808-91d4-1c8474ed6e23

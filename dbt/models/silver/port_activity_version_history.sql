@@ -2,14 +2,14 @@
 
 with distinct_versions as (
     select
-        concat_ws('|', port_id, cast(activity_date as varchar)) as port_activity_key,
+        concat_ws('|', port_id, cast(activity_date as string)) as port_activity_key,
         port_id,
         activity_date,
         record_hash,
         min(extracted_at_utc) as first_seen_at_utc,
         max(extracted_at_utc) as last_seen_at_utc,
-        arg_min(batch_id, extracted_at_utc) as first_batch_id,
-        arg_max(batch_id, extracted_at_utc) as batch_id,
+        min_by(batch_id, extracted_at_utc) as first_batch_id,
+        max_by(batch_id, extracted_at_utc) as batch_id,
         any_value(port_calls_total) as port_calls_total,
         any_value(import_total_tons) as import_total_tons,
         any_value(export_total_tons) as export_total_tons

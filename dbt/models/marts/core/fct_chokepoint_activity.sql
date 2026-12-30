@@ -1,4 +1,6 @@
+{{ config(materialized='incremental', unique_key='chokepoint_activity_key', on_schema_change='fail') }}
 -- Gold Fact: fct_chokepoint_activity (approved domain: maritime)
+-- Incremental: only days that are new, or whose source values changed, are rewritten.
 -- Declared grain: 1 row per chokepoint_activity_key (chokepoint_id x activity_date).
 
 select
@@ -26,3 +28,8 @@ select
 from {{ ref('chokepoint_activity') }} c
 join {{ ref('dim_date') }} d
     on c.activity_date = d.date_day
+{% if is_incremental() %}
+left join {{ this }} existing
+    on c.chokepoint_activity_key = existing.chokepoint_activity_key and c.record_hash = existing.record_hash
+where existing.chokepoint_activity_key is null
+{% endif %}

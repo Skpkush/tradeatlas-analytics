@@ -56,7 +56,7 @@ with_lags as (
 )
 
 select
-    concat_ws('|', cast(reporter_country_key as varchar), reporting_period, trade_flow_key, hs2_code) as india_trade_key,
+    concat_ws('|', cast(reporter_country_key as string), reporting_period, trade_flow_key, hs2_code) as india_trade_key,
     reporter_country_key,
     reporting_period,
     reporting_month,

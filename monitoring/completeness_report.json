@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-29T14:57:13.752085+00:00",
+  "generated_at_utc": "2026-12-30T07:06:47.331997+00:00",
   "domain_gates": {
     "maritime": {
       "gate": "APPROVED",
@@ -72,6 +72,17 @@
         "136 PENDING partition(s)",
         "0 VERIFIED partitions"
       ]
+    },
+    "trade_annual": {
+      "gate": "APPROVED",
+      "total_partitions": 155,
+      "verified": 155,
+      "extracted_unverified": 0,
+      "not_published": 0,
+      "truncated": 0,
+      "failed": 0,
+      "pending": 0,
+      "blockers": []
     }
   },
   "unified_bronze_totals": [
@@ -81,6 +92,13 @@
       "unique_record_hashes": 59976,
       "batch_count": 233,
       "source_field_count": 47
+    },
+    {
+      "dataset_name": "comtrade_annual",
+      "total_bronze_rows": 29588,
+      "unique_record_hashes": 29588,
+      "batch_count": 155,
+      "source_field_count": 49
     },
     {
       "dataset_name": "world_bank",
@@ -183,9 +201,9 @@
   ],
   "grand_total": {
     "dataset_name": "GRAND_TOTAL",
-    "total_bronze_rows": 530923,
-    "unique_record_hashes": 334889,
-    "batch_count": 271,
+    "total_bronze_rows": 560511,
+    "unique_record_hashes": 364477,
+    "batch_count": 426,
     "source_field_count": null
   },
   "registry_summary": [
@@ -201,6 +219,21 @@
       "sum_upstream_expected_rows": NaN,
       "sum_extracted_rows": 59976,
       "sum_unique_hashes": 59976,
+      "sum_quarantined_rows": 0,
+      "max_source_fields": 47
+    },
+    {
+      "source_name": "comtrade_annual",
+      "total_partitions": 155,
+      "verified": 155,
+      "extracted_unverified": 0,
+      "not_published": 0,
+      "truncated": 0,
+      "failed": 0,
+      "pending": 0,
+      "sum_upstream_expected_rows": 29588.0,
+      "sum_extracted_rows": 29588,
+      "sum_unique_hashes": 29588,
       "sum_quarantined_rows": 0,
       "max_source_fields": 47
     },

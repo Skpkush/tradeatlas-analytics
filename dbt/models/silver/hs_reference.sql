@@ -28,5 +28,5 @@ select
     h.extracted_at_utc
 from latest_hs h
 left join {{ ref('dim_industry_hs_map') }} m
-    on left(h.hs_code, 2) = cast(m.hs2_code as varchar)
+    on left(h.hs_code, 2) = cast(m.hs2_code as string)
 where h.rn = 1

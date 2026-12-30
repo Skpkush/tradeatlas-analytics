@@ -10,7 +10,7 @@ import pandas as pd
 
 RUN_HISTORY_PATH = Path("data/ops/pipeline_runs.jsonl")
 OPS_STATUS_PATH = Path("powerbi/data/ops_status.parquet")
-TRADE_DOMAINS = ("trade_hs2", "trade_hs4_energy", "trade_hs4", "trade_hs6")
+TRADE_DOMAINS = ("trade_hs2", "trade_hs4_energy", "trade_annual", "trade_hs4", "trade_hs6")
 
 
 def read_dbt_test_results(run_results_path: Path, *, not_before: float) -> tuple[int, int] | None:

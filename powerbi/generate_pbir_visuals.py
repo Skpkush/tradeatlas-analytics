@@ -1,4 +1,4 @@
-"""Generate PBIR visual.json containers across all 6 TradeAtlas Power BI report pages."""
+"""Generate PBIR visual.json containers across all 7 TradeAtlas Power BI report pages."""
 
 from __future__ import annotations
 
@@ -204,17 +204,27 @@ def _in_filter(entity: str, prop: str, values: list[str]) -> dict[str, Any]:
 
 def _filtered(visual: dict[str, Any], entity: str, prop: str, values: list[str]) -> dict[str, Any]:
     """Add a visual-level filter."""
-    visual["filterConfig"] = {
-        "filters": [
-            {
-                "name": f"{visual['name']}_{prop}",
-                "field": _col(entity, prop)["field"],
-                "type": "Categorical",
-                "filter": _in_filter(entity, prop, values),
-            }
-        ]
-    }
+    visual.setdefault("filterConfig", {"filters": []})["filters"].append(
+        {
+            "name": f"{visual['name']}_{prop}",
+            "field": _col(entity, prop)["field"],
+            "type": "Categorical",
+            "filter": _in_filter(entity, prop, values),
+        }
+    )
     return visual
+
+
+def _direct_suppliers_only(visual: dict[str, Any]) -> dict[str, Any]:
+    """Leave out re-export hubs and suppliers tied to the top supplier."""
+    for prop in ("is_reexport_hub", "linked_to_top_supplier"):
+        _filtered(visual, "mart_alternative_suppliers", prop, ["false"])
+    return visual
+
+
+def _one_decimal(card: dict[str, Any]) -> dict[str, Any]:
+    card["visual"]["objects"] = {"labels": [{"properties": {"labelPrecision": {"expr": {"Literal": {"Value": "1L"}}}}}]}
+    return card
 
 
 def _largest_first(visual: dict[str, Any], measure_name: str) -> dict[str, Any]:
@@ -419,6 +429,35 @@ def build_all_page_visuals() -> dict[str, list[dict[str, Any]]]:
                 ],
                 20, 160, 1240, 540, 5,
             ),
+        ],
+        # Page 7: Alternative Suppliers (HS4 products) with a supply-cut simulator
+        "page7_alternative_suppliers": [
+            _slicer("p7_slicer_product", "Product", "mart_alternative_suppliers", "product_name", 20, 20, 610, 1, default="'Integrated circuits (chips)'"),
+            _slicer("p7_slicer_cut", "Supply Lost From the Top Supplier (%)", "Supply Cut", "Supply Cut %", 650, 20, 610, 2, default="30L"),
+            _card("p7_kpi_top", "India's Largest Supplier", "Top Supplier", 20, 100, 295, 120, 3),
+            _card("p7_kpi_share", "Its Share of Imports", "Top Supplier Share %", 335, 100, 295, 120, 4),
+            _one_decimal(_card("p7_kpi_replace", "Imports to Replace (USD)", "Imports to Replace", 650, 100, 295, 120, 5)),
+            _direct_suppliers_only(_card("p7_kpi_needed", "Share of Their Exports", "Share of Other Exports Needed", 965, 100, 295, 120, 6)),
+            _direct_suppliers_only(_largest_first(_bar_or_col_chart(
+                "p7_alternatives",
+                "clusteredBarChart",
+                "Exports to Countries Other Than India (USD): Scale, Not Free Capacity",
+                _col("mart_alternative_suppliers", "supplier_name"),
+                [_measure("Exports Sold Elsewhere")],
+                20, 230, 610, 470, 7,
+            ), "Exports Sold Elsewhere")),
+            _direct_suppliers_only(_largest_first(_table(
+                "p7_table",
+                "Alternatives in Detail (Re-export Hubs and Linked Suppliers Hidden)",
+                [
+                    _col("mart_alternative_suppliers", "supplier_name"),
+                    _measure("Exports Sold Elsewhere"),
+                    _measure("Share of Other Exports Needed"),
+                    _col("mart_alternative_suppliers", "supplier_ref_year"),
+                    _col("mart_alternative_suppliers", "already_supplies_india"),
+                ],
+                650, 230, 610, 470, 8,
+            ), "Exports Sold Elsewhere")),
         ],
     }
 

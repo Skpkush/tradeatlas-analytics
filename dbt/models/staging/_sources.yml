@@ -1,0 +1,76 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: >-
+      Immutable Parquet files written by ingestion/. DuckDB reads them directly; on Databricks each name is a
+      view created by databricks/sql/02_bronze_views.sql.
+    schema: bronze
+    tables:
+      - name: commodity_prices
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/commodity_prices/**/*.parquet', union_by_name=true)"
+          loaded_at_field: "cast(_extracted_at_utc as timestamp)"
+          freshness:
+            warn_after: {count: 45, period: day}
+      - name: comtrade
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/comtrade/**/*.parquet', union_by_name=true)"
+          loaded_at_field: "cast(_extracted_at_utc as timestamp)"
+          freshness:
+            warn_after: {count: 45, period: day}
+      - name: comtrade_annual
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/comtrade_annual/**/*.parquet', union_by_name=true)"
+          loaded_at_field: "cast(_extracted_at_utc as timestamp)"
+          freshness:
+            warn_after: {count: 200, period: day}
+      - name: ops_domain_gates
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/ops/domain_gates/*.parquet', union_by_name=true)"
+      - name: ops_quarantined_records
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/ops/quarantined_records/*.parquet', union_by_name=true)"
+      - name: portwatch_chokepoint_activity
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/portwatch/chokepoint_activity/**/*.parquet', union_by_name=true)"
+          loaded_at_field: "cast(_extracted_at_utc as timestamp)"
+          freshness:
+            warn_after: {count: 14, period: day}
+      - name: portwatch_port_activity
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/portwatch/port_activity/**/*.parquet', union_by_name=true)"
+          loaded_at_field: "cast(_extracted_at_utc as timestamp)"
+          freshness:
+            warn_after: {count: 14, period: day}
+      - name: ref_comtrade_hs
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/reference/comtrade_hs/**/*.parquet', union_by_name=true)"
+      - name: ref_comtrade_partners
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/reference/comtrade_partners/**/*.parquet', union_by_name=true)"
+      - name: ref_comtrade_reporters
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/reference/comtrade_reporters/**/*.parquet', union_by_name=true)"
+      - name: ref_hs_correspondence
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/reference/hs_correspondence/**/*.parquet', union_by_name=true)"
+      - name: ref_portwatch_chokepoints_reference
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/reference/portwatch_chokepoints_reference/**/*.parquet', union_by_name=true)"
+      - name: ref_portwatch_ports_reference
+        config:
+          meta:
+            external_location: "read_parquet('{{ var('bronze_dir') }}/reference/portwatch_ports_reference/**/*.parquet', union_by_name=true)"

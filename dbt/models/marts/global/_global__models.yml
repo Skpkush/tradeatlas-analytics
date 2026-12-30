@@ -1,0 +1,133 @@
+version: 2
+
+models:
+  - name: mart_global_trade
+    description: "Annual exports, imports, balance and export rank for every reporting country."
+    config: {contract: {enforced: true}}
+    columns:
+      - {name: global_trade_key, data_type: string, tests: [not_null, unique]}
+      - {name: ref_year, data_type: integer}
+      - {name: hs_code, data_type: string}
+      - name: sector_name
+        data_type: string
+        tests: [not_null]
+      - {name: country_key, data_type: integer}
+      - {name: country_name, data_type: string}
+      - {name: iso3_code, data_type: string}
+      - {name: exports_fob_usd, data_type: double}
+      - {name: imports_cif_usd, data_type: double}
+      - {name: balance_fob_minus_cif_usd, data_type: double}
+      - {name: export_share_pct, data_type: double}
+      - {name: export_rank, data_type: bigint}
+      - {name: countries_reporting_exports, data_type: bigint}
+
+  - name: mart_product_sourcing_risk
+    description: "India's yearly import concentration for 20 products (HS4)."
+    columns:
+      - {name: product_risk_key, tests: [not_null, unique]}
+      - {name: hhi, tests: [not_null]}
+      - {name: top_supplier_name, tests: [not_null]}
+
+  - name: mart_alternative_suppliers
+    description: "Countries that could replace part of India's largest supplier of a product, ranked by exports sold to others."
+    columns:
+      - {name: alternative_supplier_key, tests: [not_null, unique]}
+      - name: hs4_code
+        tests:
+          - not_null
+      - {name: supplier_name, tests: [not_null]}
+      - {name: spare_exports_usd, tests: [not_null]}
+
+  - name: mart_mirror_reconciliation
+    description: "India's reported imports compared with its partners' reported exports to India."
+    columns:
+      - {name: mirror_key, tests: [not_null, unique]}
+      - name: reconciliation_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [CLOSE, INDIA_HIGHER, PARTNER_HIGHER, ONLY_INDIA_REPORTS, ONLY_PARTNER_REPORTS, PARTNER_NOT_REPORTED_YET]
+
+  - name: mart_trade_balance
+    description: "India's yearly trade balance by partner and sector."
+    columns:
+      - {name: trade_balance_key, tests: [not_null, unique]}
+
+  - name: mart_price_import_link
+    description: "Correlation between monthly changes in world fuel prices and India's import unit values, by lag."
+    columns:
+      - {name: price_link_key, tests: [not_null, unique]}
+
+  - name: mart_data_revisions
+    description: "Material changes sources made to figures they had already published."
+    columns:
+      - {name: revision_key, tests: [not_null, unique]}
+
+  - name: trade_annual
+    description: "Current version of each annual UN Comtrade record."
+    columns:
+      - {name: trade_annual_key, tests: [not_null, unique]}
+      - name: reporter_code
+        tests:
+          - relationships:
+              arguments: {to: ref('dim_country'), field: country_key}
+
+unit_tests:
+  - name: trade_balance_subtracts_imports_and_skips_unspecified_areas
+    model: mart_trade_balance
+    given:
+      - input: ref('fct_bilateral_trade')
+        rows:
+          - {ref_year: 2025, ref_month: 1, hs2_code: "85", industry_key: Electronics, partner_country_key: 156, partner_country_name: China, partner_type: COUNTRY, trade_flow_key: M, trade_value_usd: 100}
+          - {ref_year: 2025, ref_month: 1, hs2_code: "85", industry_key: Electronics, partner_country_key: 156, partner_country_name: China, partner_type: COUNTRY, trade_flow_key: X, trade_value_usd: 30}
+          - {ref_year: 2025, ref_month: 1, hs2_code: "85", industry_key: Electronics, partner_country_key: 899, partner_country_name: "Areas, nes", partner_type: SPECIAL_OR_NES, trade_flow_key: M, trade_value_usd: 5}
+    expect:
+      rows:
+        - {trade_balance_key: "2025|85|156", months_reported: 1, is_partial_year: true, exports_fob_usd: 30, imports_cif_usd: 100, balance_fob_minus_cif_usd: -70}
+
+  - name: alternative_suppliers_keep_late_reporters_and_subtract_larger_india_figure
+    description: "Country 2 last reported in 2023, so that year's sales to India are subtracted. Country 3 is too old, country 1 is the top supplier."
+    model: mart_alternative_suppliers
+    given:
+      - input: ref('trade_annual')
+        rows:
+          - {dataset: world_exporters, ref_year: 2024, hs_code: "8542", reporter_code: 1, partner_code: 0, trade_value_usd: 900}
+          - {dataset: world_exporters, ref_year: 2022, hs_code: "8542", reporter_code: 2, partner_code: 0, trade_value_usd: 700}
+          - {dataset: world_exporters, ref_year: 2023, hs_code: "8542", reporter_code: 2, partner_code: 0, trade_value_usd: 500}
+          - {dataset: world_exporters, ref_year: 2021, hs_code: "8542", reporter_code: 3, partner_code: 0, trade_value_usd: 800}
+          - {dataset: india_imports, ref_year: 2023, hs_code: "8542", reporter_code: 699, partner_code: 2, trade_value_usd: 40}
+          - {dataset: india_imports, ref_year: 2024, hs_code: "8542", reporter_code: 699, partner_code: 2, trade_value_usd: 70}
+          - {dataset: mirror_exports, ref_year: 2023, hs_code: "8542", reporter_code: 2, partner_code: 699, trade_value_usd: 60}
+      - input: ref('mart_product_sourcing_risk')
+        rows:
+          - {ref_year: 2023, hs4_code: "8542", product_name: Chips, product_sector: Electronics, top_supplier_key: 2, top_supplier_name: B, top_supplier_share_pct: 80, top_supplier_imports_usd: 100}
+          - {ref_year: 2024, hs4_code: "8542", product_name: Chips, product_sector: Electronics, top_supplier_key: 1, top_supplier_name: A, top_supplier_share_pct: 80, top_supplier_imports_usd: 200}
+      - input: ref('dim_country')
+        rows:
+          - {country_key: 1, country_name: A, partner_type: COUNTRY}
+          - {country_key: 2, country_name: B, partner_type: COUNTRY}
+          - {country_key: 3, country_name: C, partner_type: COUNTRY}
+    expect:
+      rows:
+        - {alternative_supplier_key: "8542|2", ref_year: 2024, supplier_ref_year: 2023, supplier_name: B, india_imports_usd: 70, spare_exports_usd: 440, covers_top_supplier_pct: 220, alternative_rank: 1}
+
+  - name: mirror_status_separates_missing_reports_from_real_gaps
+    model: mart_mirror_reconciliation
+    given:
+      - input: ref('trade_annual')
+        rows:
+          - {dataset: global_exports, ref_year: 2024, hs_code: TOTAL, reporter_code: 1, partner_code: 0, trade_value_usd: 1}
+          - {dataset: india_imports, ref_year: 2024, hs_code: "8542", reporter_code: 699, partner_code: 1, trade_value_usd: 200}
+          - {dataset: mirror_exports, ref_year: 2024, hs_code: "8542", reporter_code: 1, partner_code: 699, trade_value_usd: 100}
+          - {dataset: india_imports, ref_year: 2024, hs_code: "8542", reporter_code: 699, partner_code: 2, trade_value_usd: 50}
+      - input: ref('product_hs4_map')
+        rows: [{hs4_code: "8542", product_name: Chips, product_sector: Electronics}]
+      - input: ref('dim_country')
+        rows:
+          - {country_key: 1, country_name: A, partner_type: COUNTRY}
+          - {country_key: 2, country_name: B, partner_type: COUNTRY}
+    expect:
+      rows:
+        - {mirror_key: "2024|8542|1", cif_fob_ratio: 2, reconciliation_status: INDIA_HIGHER}
+        - {mirror_key: "2024|8542|2", cif_fob_ratio: null, reconciliation_status: PARTNER_NOT_REPORTED_YET}

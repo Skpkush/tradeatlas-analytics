@@ -1,26 +1,20 @@
-# TradeAtlas — Databricks Cloud Target Deployment Guide
+# Running TradeAtlas on Databricks
 
-> **Status: draft, never run on Databricks.** `dbt/profiles.yml` has a `databricks` target, but these gaps must be closed first:
-> - Staging models use DuckDB's `read_parquet`, which Databricks SQL does not have.
-> - Silver history models use DuckDB's `arg_min` / `arg_max` (Databricks: `min_by` / `max_by`).
-> - The job file calls `tradeatlas-ingest` and `tradeatlas-reconcile`, which the Python package does not define yet, and sets no compute or SQL warehouse.
-> - Its dbt task does not pass `bronze_dir`.
+> **Status: prepared, never run on Databricks.** The bundle matches the official schema and all compiled models parse as Databricks SQL. Neither proves it works: file reading, type conversion and permissions can only be tested in a workspace.
 
-## Planned Steps for Databricks Free Edition / SQL Warehouse
-1. Install optional Databricks extras:
+Python ingestion stays outside Databricks, because its registry is a local DuckDB file. Databricks receives the finished Bronze files and builds Silver and Gold from them.
+
+1. Choose a CLI profile and a SQL warehouse. Every command below needs both.
+2. Run `databricks/sql/01_unity_catalog_setup.sql` once in the SQL editor. It creates the catalog, schemas and volume.
+3. Upload the Bronze files:
    ```powershell
-   .\.venv\Scripts\python -m pip install -e ".[databricks]"
+   databricks fs cp data/bronze dbfs:/Volumes/tradeatlas/bronze/raw_landing --recursive --overwrite --profile <PROFILE>
    ```
-2. Populate Databricks credentials in `.env` (never commit `.env`):
-   - `DATABRICKS_HOST`
-   - `DATABRICKS_HTTP_PATH`
-   - `DATABRICKS_TOKEN`
-   - `DATABRICKS_CATALOG=tradeatlas`
-   - `DATABRICKS_SCHEMA=prod`
-3. Execute `databricks/sql/01_unity_catalog_setup.sql` on your SQL Warehouse.
-4. Upload Bronze Parquet partitions to `/Volumes/tradeatlas/bronze/raw_landing`.
-5. Run dbt against Databricks:
+4. Check, deploy and run:
    ```powershell
-   .\.venv\Scripts\dbt build --project-dir dbt --profiles-dir dbt --target databricks --vars '{"bronze_dir": "/Volumes/tradeatlas/bronze/raw_landing"}'
+   databricks bundle validate --strict --var "warehouse_id=<ID>" --profile <PROFILE>
+   databricks bundle deploy --var "warehouse_id=<ID>" --profile <PROFILE>
+   databricks bundle run tradeatlas_refresh --var "warehouse_id=<ID>" --profile <PROFILE>
    ```
-6. Import `databricks/jobs/tradeatlas_daily_refresh_job.json` into Databricks Workflows / Lakeflow Jobs for daily orchestration.
+
+`databricks/sql/02_bronze_views.sql` creates one view per dbt source, so the same models run on both engines. The weekly schedule is paused until you turn it on.

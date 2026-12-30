@@ -3,7 +3,7 @@
 
 with ranked as (
     select
-        concat_ws('|', chokepoint_id, cast(activity_date as varchar)) as chokepoint_activity_key,
+        concat_ws('|', chokepoint_id, cast(activity_date as string)) as chokepoint_activity_key,
         *,
         row_number() over (
             partition by chokepoint_id, activity_date

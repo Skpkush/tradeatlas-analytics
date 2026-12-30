@@ -3,7 +3,7 @@
 
 with ranked as (
     select
-        concat_ws('|', port_id, cast(activity_date as varchar)) as port_activity_key,
+        concat_ws('|', port_id, cast(activity_date as string)) as port_activity_key,
         *,
         row_number() over (
             partition by port_id, activity_date

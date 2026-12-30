@@ -1,38 +1,47 @@
-name: TradeAtlas Scheduled Refresh
+name: TradeAtlas Weekly Health Check
 
+# Checks that the live sources still answer in the expected format and that the published data is not stale.
+# It does not refresh data: the Bronze history lives outside this repository.
 on:
   schedule:
-    # Weekly Monday 04:00 UTC automated validation & sample-data rebuild
     - cron: "0 4 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
-  scheduled-validation:
+  health-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev,app]"
+        run: pip install -e .
 
-      - name: Lint & Run Unit + Disaster Recovery Integration Tests
-        run: |
-          ruff check ingestion monitoring app powerbi benchmarks tests
-          pytest -v
+      - name: Check live sources
+        run: python -m ingestion.orchestration.feasibility_check
 
-      - name: Validate dbt build on reproducible sample_data
+      - name: Check age of published data
+        if: always()
+        run: python -m monitoring.check_published_data
+
+      - name: Open an issue if a check failed
+        if: failure()
         env:
-          TRADEATLAS_DUCKDB_PATH: /tmp/tradeatlas_scheduled.duckdb
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Weekly health check failed
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          dbt build --project-dir dbt --profiles-dir dbt \
-            --vars '{"bronze_dir": "sample_data/bronze"}' \
-            --exclude test_name:assert_crude_oil_1960_is_precision_rounding \
-                      test_name:assert_hormuz_2026_structural_disruption_detected \
-                      test_name:assert_partner_490_is_ranked \
-                      test_name:assert_classification_break_flag_accuracy
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$TITLE" --body "See the log: $RUN_URL"
+          fi

@@ -1,7 +1,7 @@
 # TradeAtlas — Technical Case Study
 
 ## Executive Summary
-**TradeAtlas** is an end-to-end, revision-aware global trade and supply chain intelligence platform built on Python, DuckDB/Parquet (a Databricks port is planned), dbt Core, Power BI (PBIP/TMDL), and Streamlit. It integrates **UN Comtrade**, **World Bank Commodity Markets**, **IMF PortWatch**, and **UNSD HS Correspondence** into a verified Medallion warehouse guarded by **206 dbt data tests** and **39 automated Python tests**, including six disaster-recovery simulations.
+**TradeAtlas** is an end-to-end, revision-aware global trade and supply chain intelligence platform built on Python, DuckDB/Parquet (a Databricks bundle is prepared but not run yet), dbt Core, Power BI (PBIP/TMDL), and Streamlit. It integrates **UN Comtrade**, **World Bank Commodity Markets**, **IMF PortWatch**, and **UNSD HS Correspondence** into a verified Medallion warehouse guarded by **233 dbt data tests**, **3 dbt unit tests** and **48 automated Python tests**, including six disaster-recovery simulations.
 
 ## Key Analytical Discoveries (Grounded in Verified Gold Marts)
 1. **Strait of Hormuz 2026 Disruption & India Fuel-Level Price vs. Quantity Split**:
@@ -13,8 +13,10 @@
    - As-reported Chapter 85 HHI appears to jump from `2,511.4` (2021) → `3,421.6` (2025), but **combining China + Hong Kong reverses the trend** (`3,915.7 → 3,493.4`) as **Taiwan (`490`, reported as Other Asia, nes)** grew to India's `#2` supplier (`9.10%` in 2025, `12.57%` by `2026-07`). UN Comtrade `getDa` confirms `isExtendedPartner2Code` switched `False → True` in `2023-01` alongside abrupt drops in Hong Kong and Singapore; `hs_regime` and `partner_basis_regime` warnings guard every cross-regime comparison.
 4. **World Bank Precision-Rounding Forensics**:
    - Auditing 38,190 raw hash diffs between the 2025-12 and 2026-12 Pink Sheet workbooks proved the upstream 2026 XLSX rounded stored cell values (`1.63000011444 → 1.6`). A precision-inferred Silver rule separates **38,162 `PRECISION_ROUNDING`** diffs from **14 true `REVISION`** and **14 `NULL_TO_VALUE`** rows, restoring higher precision in `price_analytical` for volatility and return analytics while preserving the official latest price.
+5. **Product-Level Supplier Risk Without a Paid Key**:
+   - Free yearly UN Comtrade data for 20 products shows the China + Hong Kong share of India's battery imports rising from `81.7%` to `87.4%` (2023 to 2025) while its share of chip imports fell from `53.0%` to `41.6%`. Earlier years are excluded because India changed how it records goods shipped through Hong Kong. For every product, the project ranks other exporters by how much they sell outside India.
 
 ## Verified Resume Bullets
 - Engineered an automated, revision-aware multi-source data pipeline (Python, DuckDB/Parquet, dbt Core, GitHub Actions) processing **330,000+ immutable Bronze observations** across UN Comtrade, World Bank Commodity Markets, IMF PortWatch, and UNSD HS2017–HS2022 correspondence tables with 6-state coverage governance and per-domain Gold gates.
-- Designed a Medallion warehouse in dbt and DuckDB (**48 dbt models**, **206 automated dbt data tests**, **39 Python tests**) featuring LMDI fuel-level price/quantity decomposition, smooth day-of-year maritime structural disruption detection, and China+Hong Kong HHI sensitivity analysis.
-- Delivered a 6-tab Streamlit analytical explorer (with an interactive Import Sourcing Shock Simulator) and a version-controlled Power BI PBIP/TMDL semantic model (**23 DAX measures**), automated end-to-end via a single-command refresh pipeline.
+- Designed a Medallion warehouse in dbt and DuckDB (**57 dbt models**, **236 dbt tests**, **48 Python tests**, incremental facts, a snapshot and an enforced contract) featuring LMDI fuel-level price/quantity decomposition, smooth day-of-year maritime structural disruption detection, and China+Hong Kong HHI sensitivity analysis.
+- Delivered an 8-tab Streamlit analytical explorer (with an interactive Import Sourcing Shock Simulator) and a version-controlled Power BI PBIP/TMDL semantic model (**28 DAX measures**, including a supply-cut simulator), automated end-to-end via a single-command refresh pipeline.

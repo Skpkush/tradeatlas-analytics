@@ -20,7 +20,7 @@ with raw_with_precision as (
 
 distinct_versions as (
     select
-        concat_ws('|', cast(s.price_month as varchar), s.commodity_name) as commodity_price_key,
+        concat_ws('|', cast(s.price_month as string), s.commodity_name) as commodity_price_key,
         s.price_month,
         s.commodity_name,
         s.record_hash,

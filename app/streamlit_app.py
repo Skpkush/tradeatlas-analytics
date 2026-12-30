@@ -36,6 +36,12 @@ def _load_all() -> dict[str, pd.DataFrame]:
         "mart_maritime_chokepoints_daily",
         "mart_data_reliability",
         "top_import_partners_annual",
+        "mart_trade_balance",
+        "mart_global_trade",
+        "mart_alternative_suppliers",
+        "mart_mirror_reconciliation",
+        "mart_price_import_link",
+        "mart_data_revisions",
     ]
     return {n: load_gold_table(n) for n in names}
 
@@ -47,10 +53,215 @@ def _rename_lines(fig: go.Figure, names: dict[str, str]) -> None:
     )
 
 
+def _trade_balance_section(balance: pd.DataFrame, sector: str) -> None:
+    st.markdown("#### Trade Balance by Partner")
+    rows = balance[balance["hs2_code"] == sector]
+    years = sorted(rows["ref_year"].unique(), reverse=True)
+    full_years = [y for y in years if not rows.loc[rows["ref_year"] == y, "is_partial_year"].any()]
+    year = st.selectbox("Balance Year", years, index=years.index(full_years[0]))
+    rows = rows[rows["ref_year"] == year].sort_values("balance_fob_minus_cif_usd")
+    if rows["is_partial_year"].any():
+        st.warning(f"{year} has only {rows['months_reported'].iloc[0]} months of data.")
+
+    total = rows["balance_fob_minus_cif_usd"].sum() / 1e9
+    st.metric(f"Sector Balance, {year}", f"{'-' if total < 0 else '+'}${abs(total):,.1f}B")
+    # Keep both ends of the sorted list without repeating partners when there are few
+    extremes = pd.concat([rows.head(8), rows.iloc[8:].tail(5)])
+    fig = px.bar(
+        extremes,
+        x=extremes["balance_fob_minus_cif_usd"] / 1e9,
+        y="partner_country_name",
+        orientation="h",
+        labels={"x": "Exports minus imports ($B)", "partner_country_name": ""},
+        title="Largest Deficits and Surpluses",
+    )
+    fig.update_yaxes(autorange="reversed")
+    st.plotly_chart(fig, width="stretch")
+    st.caption("Exports exclude freight and insurance (FOB) and imports include them (CIF), so deficits look slightly larger.")
+
+
+def _alternative_suppliers_tab(data: dict[str, pd.DataFrame]) -> None:
+    st.subheader("Who Else Could Supply India?")
+    alternatives = data["mart_alternative_suppliers"]
+    products = sorted(alternatives["product_name"].unique())
+    default = "Integrated circuits (chips)"
+    c1, c2 = st.columns([2, 1])
+    product = c1.selectbox("Product", products, index=products.index(default) if default in products else 0)
+    cut = c2.slider("Supply Lost From the Top Supplier (%)", 0, 100, 30, step=5)
+    rows = alternatives[alternatives["product_name"] == product].sort_values("alternative_rank")
+    first = rows.iloc[0]
+    lost = first["top_supplier_imports_usd"] * cut / 100
+
+    k1, k2, k3 = st.columns(3)
+    k1.metric(f"Largest Supplier, {first['ref_year']}", first["top_supplier_name"])
+    k2.metric("Its Share of India's Imports", f"{first['top_supplier_share_pct']:.1f}%")
+    k3.metric("Imports to Replace", f"${lost / 1e6:,.0f}M")
+
+    direct_only = st.checkbox("Hide re-export hubs and suppliers linked to the top supplier", value=True)
+    if direct_only:
+        rows = rows[~rows["is_reexport_hub"] & ~rows["linked_to_top_supplier"]]
+    top = rows.head(10)
+    fig = px.bar(
+        top,
+        x=top["spare_exports_usd"] / 1e9,
+        y="supplier_name",
+        color=top["already_supplies_india"].map({True: "Already sells to India", False: "New supplier"}),
+        orientation="h",
+        labels={"x": "Exports to countries other than India ($B)", "supplier_name": "", "color": ""},
+        title=f"Largest Alternative Exporters: {product}",
+    )
+    fig.update_yaxes(categoryorder="array", categoryarray=top["supplier_name"].tolist()[::-1])
+    st.plotly_chart(fig, width="stretch")
+    # Share of each country's other exports India would need if it replaced the loss alone
+    table = top.assign(share_needed_pct=100 * lost / top["spare_exports_usd"].where(top["spare_exports_usd"] > 0))
+    st.dataframe(
+        table[["supplier_name", "india_imports_usd", "spare_exports_usd", "share_needed_pct", "supplier_ref_year"]].assign(
+            india_imports_usd=lambda d: d["india_imports_usd"] / 1e6,
+            spare_exports_usd=lambda d: d["spare_exports_usd"] / 1e6,
+        ),
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "supplier_name": "Country",
+            "india_imports_usd": st.column_config.NumberColumn("India Buys Now ($M)", format="%.0f"),
+            "spare_exports_usd": st.column_config.NumberColumn("Sells Elsewhere ($M)", format="%.0f"),
+            "share_needed_pct": st.column_config.NumberColumn("Share of That Needed (%)", format="%.1f"),
+            "supplier_ref_year": st.column_config.NumberColumn("Export Data Year", format="%d"),
+        },
+    )
+    st.caption(
+        "This shows scale, not available capacity: these exports already have buyers. Price, quality, contracts and "
+        "sanctions are not considered, and a product group can hide very different goods. Each country's "
+        "exports come from its latest report, up to two years old. Countries silent for longer, such as Russia, are missing."
+    )
+
+    st.divider()
+    st.markdown("#### Do India's Figures Match Its Partners'?")
+    mirror = data["mart_mirror_reconciliation"]
+    mirror = mirror[(mirror["product_name"] == product) & (mirror["ref_year"] == first["ref_year"])]
+    mirror = mirror.sort_values("india_reported_cif_usd", ascending=False).head(10)
+    st.dataframe(
+        mirror[["partner_name", "india_reported_cif_usd", "partner_reported_fob_usd", "cif_fob_ratio", "reconciliation_status"]]
+        .assign(
+            india_reported_cif_usd=lambda d: d["india_reported_cif_usd"] / 1e6,
+            partner_reported_fob_usd=lambda d: d["partner_reported_fob_usd"] / 1e6,
+            reconciliation_status=lambda d: d["reconciliation_status"].str.replace("_", " ").str.capitalize(),
+        ),
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "partner_name": "Partner",
+            "india_reported_cif_usd": st.column_config.NumberColumn("India Reports Importing ($M)", format="%.0f"),
+            "partner_reported_fob_usd": st.column_config.NumberColumn("Partner Reports Exporting ($M)", format="%.0f"),
+            "cif_fob_ratio": st.column_config.NumberColumn("Ratio", format="%.2f"),
+            "reconciliation_status": "Result",
+        },
+    )
+    st.caption(
+        "A ratio slightly above 1 is normal, because imports include freight. Large gaps are common when goods travel "
+        "through a third country: India records where they were made, the exporter records where they were sent."
+    )
+
+
+def _global_trade_tab(data: dict[str, pd.DataFrame]) -> None:
+    st.subheader("Global Trade: Compare Countries")
+    world = data["mart_global_trade"]
+    c1, c2 = st.columns([1, 2])
+    sector = c1.selectbox("Goods", ["All goods", "Electronics", "Energy", "Pharmaceuticals"])
+    measure = c1.radio("Measure", ["Exports", "Imports"], horizontal=True)
+    column = "exports_fob_usd" if measure == "Exports" else "imports_cif_usd"
+    rows = world[world["sector_name"] == sector]
+    countries = c2.multiselect(
+        "Countries (type to search)",
+        sorted(rows["country_name"].unique()),
+        default=[c for c in ("India", "China", "USA", "Germany", "Viet Nam") if c in set(rows["country_name"])],
+    )
+    picked = rows[rows["country_name"].isin(countries)].dropna(subset=[column]).sort_values("ref_year")
+    if picked.empty:
+        st.info("Choose at least one country.")
+        return
+    fig = px.line(
+        picked,
+        x="ref_year",
+        y=picked[column] / 1e9,
+        color="country_name",
+        markers=True,
+        labels={"ref_year": "Year", "y": f"{measure} ($B)", "country_name": ""},
+        title=f"{sector}: {measure} by Country",
+    )
+    fig.update_xaxes(dtick=1)
+    st.plotly_chart(fig, width="stretch")
+
+    year = st.selectbox("Ranking Year", sorted(rows["ref_year"].unique(), reverse=True), index=1)
+    ranking = rows[(rows["ref_year"] == year) & rows["export_rank"].notna()].sort_values("export_rank")
+    st.dataframe(
+        ranking[["export_rank", "country_name", "exports_fob_usd", "export_share_pct", "imports_cif_usd"]].assign(
+            exports_fob_usd=lambda d: d["exports_fob_usd"] / 1e9, imports_cif_usd=lambda d: d["imports_cif_usd"] / 1e9
+        ),
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "export_rank": st.column_config.NumberColumn("Export Rank", format="%d"),
+            "country_name": "Country",
+            "exports_fob_usd": st.column_config.NumberColumn("Exports ($B, FOB)", format="%.1f"),
+            "export_share_pct": st.column_config.NumberColumn("Share of Reported Exports (%)", format="%.1f"),
+            "imports_cif_usd": st.column_config.NumberColumn("Imports ($B, CIF)", format="%.1f"),
+        },
+    )
+    st.caption(
+        f"{int(ranking['countries_reporting_exports'].iloc[0])} countries have reported {year}. "
+        "Ranks and shares cover only those, and a missing point on the chart means that country has not reported."
+    )
+
+
+def _price_link_section(links: pd.DataFrame) -> None:
+    st.markdown("#### Do India's Fuel Import Costs Follow World Prices?")
+    fig = px.line(
+        links.sort_values("lag_months"),
+        x="lag_months",
+        y="correlation",
+        color="fuel_name",
+        markers=True,
+        labels={"lag_months": "Months after the price change", "correlation": "Correlation", "fuel_name": ""},
+        title="Monthly Price Changes vs Changes in India's Import Cost per Tonne",
+    )
+    band = float(links["noise_band"].max())
+    fig.add_hrect(y0=-band, y1=band, fillcolor="gray", opacity=0.15, line_width=0)
+    st.plotly_chart(fig, width="stretch")
+    best = links[links["is_strongest_lag"]].sort_values("correlation").iloc[-1]
+    st.caption(
+        f"Strongest link: {best['fuel_name']}, {best['lag_months']} month(s) after {best['price_benchmark_key']} moves "
+        f"(correlation {best['correlation']:.2f}). Points inside the gray band could be chance, and with 28 points tested "
+        "one or two outside it could be too. Correlation does not show cause."
+    )
+
+
+def _revisions_section(revisions: pd.DataFrame) -> None:
+    st.markdown("#### Figures the Sources Changed After Publishing")
+    if revisions.empty:
+        st.info("No source has changed a published figure since tracking began.")
+        return
+    st.dataframe(
+        revisions.sort_values("change_pct", key=abs, ascending=False)[
+            ["source_name", "record_key", "previous_value", "revised_value", "change_pct"]
+        ],
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "source_name": "Source",
+            "record_key": "Record",
+            "previous_value": st.column_config.NumberColumn("Before", format="%.2f"),
+            "revised_value": st.column_config.NumberColumn("After", format="%.2f"),
+            "change_pct": st.column_config.NumberColumn("Change (%)", format="%.1f"),
+        },
+    )
+    st.caption("Changes are found by comparing downloads, so tracking starts with this project's first download (Dec 2026).")
+
+
 def main() -> None:
     st.title("🌐 TradeAtlas — Global Trade & Supply Chain Intelligence")
     st.caption(
-        "Curated Gold-layer analytical explorer for India Merchandise Trade (HS2 & Energy HS4), "
+        "India's trade by sector and product, exports of every reporting country, "
         "World Bank Commodity Benchmarks, and IMF PortWatch Maritime Chokepoints."
     )
 
@@ -71,10 +282,12 @@ def main() -> None:
         [
             "1. India Trade Overview",
             "2. Sourcing Risk & Shock Simulator",
-            "3. Hormuz 2026 Energy Impact",
-            "4. Commodity Intelligence",
-            "5. Maritime Disruptions",
-            "6. Data Reliability & Exports",
+            "3. Alternative Suppliers",
+            "4. Global Trade",
+            "5. Hormuz 2026 Energy Impact",
+            "6. Commodity Intelligence",
+            "7. Maritime Disruptions",
+            "8. Data Reliability & Exports",
         ]
     )
 
@@ -140,6 +353,7 @@ def main() -> None:
             "Dashed orange line: India switched from HS2017 to HS2022 product codes (Apr 2022). "
             "Dotted red line: partner reporting changed (Jan 2023). Compare across these lines with care."
         )
+        _trade_balance_section(data["mart_trade_balance"], sector)
 
     # -------------------------------------------------------------------------
     # TAB 2: Sourcing Risk & Interactive Shock Simulator
@@ -236,10 +450,15 @@ def main() -> None:
         r2.metric("Gross Percentage Exposure", f"{res.exposed_share_of_total_pct:.2f}%")
         st.caption(res.caveat)
 
-    # -------------------------------------------------------------------------
-    # TAB 3: Hormuz 2026 Energy Impact (Fuel-Level HS4 LMDI)
-    # -------------------------------------------------------------------------
     with tabs[2]:
+        _alternative_suppliers_tab(data)
+    with tabs[3]:
+        _global_trade_tab(data)
+
+    # -------------------------------------------------------------------------
+    # TAB 5: Hormuz 2026 Energy Impact (Fuel-Level HS4 LMDI)
+    # -------------------------------------------------------------------------
+    with tabs[4]:
         st.subheader("Hormuz 2026 Energy Impact — Fuel-Level Price vs. Quantity Decomposition (HS4)")
         st.info(
             "**Methodological Note**: Covers HS `2701` (Coal), `2709` (Crude Oil), `2710` (Refined Oil), and `2711` (LNG/Gas) "
@@ -297,9 +516,9 @@ def main() -> None:
         )
 
     # -------------------------------------------------------------------------
-    # TAB 4: Commodity Intelligence
+    # TAB 6: Commodity Intelligence
     # -------------------------------------------------------------------------
-    with tabs[3]:
+    with tabs[5]:
         st.subheader("World Bank Commodity Price Intelligence (`price_analytical`)")
         df_comm = data["mart_commodity_intelligence"]
         benchmarks = sorted(df_comm["price_benchmark_key"].unique().tolist())
@@ -326,11 +545,12 @@ def main() -> None:
         )
         _rename_lines(fig_c, {"price_analytical": "Monthly price", "rolling_12m_avg_price": "12-month average"})
         st.plotly_chart(fig_c, width="stretch")
+        _price_link_section(data["mart_price_import_link"])
 
     # -------------------------------------------------------------------------
-    # TAB 5: Maritime Disruptions
+    # TAB 7: Maritime Disruptions
     # -------------------------------------------------------------------------
-    with tabs[4]:
+    with tabs[6]:
         st.subheader("IMF PortWatch — Structural Maritime Disruptions & Acute Shocks")
         st.caption(
             "Structural disruptions compare 30-day rolling transits against a smooth circular day-of-year "
@@ -383,9 +603,9 @@ def main() -> None:
         st.plotly_chart(fig_m, width="stretch")
 
     # -------------------------------------------------------------------------
-    # TAB 6: Data Reliability & Downloads
+    # TAB 8: Data Reliability & Downloads
     # -------------------------------------------------------------------------
-    with tabs[5]:
+    with tabs[7]:
         st.subheader("Data Reliability, Domain Gates & Analytical Downloads")
         st.dataframe(data["mart_data_reliability"], width="stretch", hide_index=True)
 
@@ -398,8 +618,16 @@ def main() -> None:
             st.markdown("#### Per-Domain Gold Modelling Gates")
             st.dataframe(gates_df, width="stretch", hide_index=True)
 
+        _revisions_section(data["mart_data_revisions"])
+
         st.markdown("#### Download Curated Analytical Summaries (CSV)")
-        d1, d2, d3 = st.columns(3)
+        d1, d2, d3, d4 = st.columns(4)
+        d4.download_button(
+            "Download Alternative Suppliers (CSV)",
+            data["mart_alternative_suppliers"].to_csv(index=False),
+            file_name="tradeatlas_alternative_suppliers.csv",
+            mime="text/csv",
+        )
         d1.download_button(
             "Download Sourcing Risk (CSV)",
             data["mart_sourcing_risk"].to_csv(index=False),

@@ -98,7 +98,7 @@ backdated as (
 )
 
 select
-    concat_ws('|', facility_id, cast(detected_date as varchar)) as structural_event_key,
+    concat_ws('|', facility_id, cast(detected_date as string)) as structural_event_key,
     facility_type,
     facility_id,
     facility_name,

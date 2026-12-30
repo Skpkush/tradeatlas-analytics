@@ -1,0 +1,31 @@
+version: 2
+
+exposures:
+  - name: streamlit_app
+    label: TradeAtlas Streamlit app
+    type: application
+    maturity: high
+    owner: {name: skpkush}
+    description: "Public explorer in app/, fed by app/export_gold_snapshots.py."
+    depends_on: &marts
+      - ref('mart_india_trade')
+      - ref('mart_sourcing_risk')
+      - ref('mart_hormuz_energy_impact')
+      - ref('mart_commodity_intelligence')
+      - ref('mart_maritime_disruption')
+      - ref('mart_maritime_structural_events')
+      - ref('mart_data_reliability')
+      - ref('mart_global_trade')
+      - ref('mart_product_sourcing_risk')
+      - ref('mart_alternative_suppliers')
+      - ref('mart_mirror_reconciliation')
+      - ref('mart_trade_balance')
+      - ref('mart_price_import_link')
+      - ref('mart_data_revisions')
+  - name: power_bi_report
+    label: TradeAtlas Power BI report
+    type: dashboard
+    maturity: high
+    owner: {name: skpkush}
+    description: "Report in powerbi/, fed by powerbi/export_for_powerbi.py."
+    depends_on: *marts

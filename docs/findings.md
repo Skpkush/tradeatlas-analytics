@@ -86,7 +86,42 @@ Every finding below is grounded directly in the TradeAtlas DuckDB Gold warehouse
 
 ---
 
-## Finding 5 — Product-Level (HS4/HS6) Sourcing Concentration for Electronics & Pharmaceuticals
-- **Status**: **`NOT_PUBLISHABLE`**
-- **Claim**: Product-level (`HS4`/`HS6`) sourcing concentration for Electronics (`HS 85`) and Pharmaceuticals (`HS 30`) is not yet available.
-- **Reason**: `trade_hs4` and `trade_hs6` remain **BLOCKED** (`136 PENDING`, `8 NOT_PUBLISHED` per level) awaiting `COMTRADE_SUBSCRIPTION_KEY` in `.env`. Chapter-level (`HS2`) HHI must never be presented as product-level concentration.
+## Finding 5 — Product-Level Dependence on China: Batteries Up, Chips Down (2023 vs. 2025)
+- **Status**: **`PUBLISHABLE`** for 2023 to 2025 only
+- **Claim**: Between 2023 and 2025, the China + Hong Kong share of India's battery imports (`HS 8507`) rose from `81.7%` to `87.4%`, while its share of integrated circuit imports (`HS 8542`) fell from `53.0%` to `41.6%`, even as chip imports grew from `$19.2B` to `$28.6B`.
+- **Reproducible Query**:
+  ```sql
+  SELECT ref_year, product_name, partner_basis_regime, ROUND(total_imports_usd/1e9, 1) AS imports_bn,
+         ROUND(china_hk_share_pct, 1) AS china_hk_pct, top_supplier_name, ROUND(top_supplier_share_pct, 1) AS top_pct
+  FROM main_gold.mart_product_sourcing_risk
+  WHERE hs4_code IN ('8507', '8542') ORDER BY hs4_code, ref_year;
+  ```
+- **Caveats**:
+  1. **Do not compare with 2021 or 2022.** China alone appears to jump from `58.3%` to `87.2%` of batteries since 2021, but much of that is goods once recorded under Hong Kong.
+  2. HS4 groups are broad: "batteries" covers car, phone and industrial batteries.
+  3. Annual data. Monthly HS4/HS6 detail beyond energy still needs `COMTRADE_SUBSCRIPTION_KEY`.
+
+---
+
+## Finding 6 — India's Crude Import Cost Follows World Prices With a One-Month Lag
+- **Status**: **`PUBLISHABLE`** as an association
+- **Claim**: From 2021 to August 2026, monthly changes in India's crude import cost per tonne correlate most strongly with the previous month's change in the World Bank average crude price (`r = 0.70`, 67 months). The same month gives `0.46`, and lags of three months or more are indistinguishable from chance.
+- **Reproducible Query**:
+  ```sql
+  SELECT hs4_code, lag_months, ROUND(correlation, 2) AS r, ROUND(noise_band, 2) AS noise_band, months_compared
+  FROM main_gold.mart_price_import_link ORDER BY hs4_code, lag_months;
+  ```
+- **Caveats**: Correlation, not cause. A lag is expected because cargoes are priced before they clear customs. Coal, gas and refined products show only weak links, and 28 fuel-and-lag pairs were tested, so one or two can pass the threshold by chance.
+
+---
+
+## Finding 7 — Who Could Replace Part of China's Chip Supply
+- **Status**: **`PUBLISHABLE`** as a statement of scale only
+- **Claim**: Replacing 30% of India's 2025 chip imports from China would take `$3.5B` of supply. That equals about `2.2%` of what Taiwan sells to other countries, `2.5%` for the Republic of Korea or `3.5%` for Malaysia.
+- **Reproducible Query**:
+  ```sql
+  SELECT alternative_rank, supplier_name, supplier_ref_year, ROUND(spare_exports_usd/1e9, 1) AS sells_elsewhere_bn,
+         is_reexport_hub, linked_to_top_supplier
+  FROM main_gold.mart_alternative_suppliers WHERE hs4_code = '8542' ORDER BY alternative_rank LIMIT 12;
+  ```
+- **Caveats**: These exports already have buyers, and chips are not interchangeable. Taiwan's figure is for 2024. Countries that have not reported since 2022, such as Russia, are missing.

@@ -4,14 +4,14 @@
 with bronze_keys as (
     select count(distinct concat_ws(
         '|',
-        cast(reporter_code as varchar),
-        cast(partner_code as varchar),
-        cast(partner2_code as varchar),
+        cast(reporter_code as string),
+        cast(partner_code as string),
+        cast(partner2_code as string),
         reporting_period,
         flow_code,
         hs_code,
         customs_procedure_code,
-        cast(transport_mode_code as varchar)
+        cast(transport_mode_code as string)
     )) as expected_rows
     from {{ ref('stg_comtrade__trade') }}
     where aggr_level = 2

@@ -36,17 +36,15 @@
 
 ---
 
-## Status Correction (2026-12-28 audit, updated 2026-12-29)
-Stage 1 is complete, except that a live PortWatch refresh is still unconfirmed because the source's shared quota was exhausted. Stage 2 is complete except for the Streamlit deployment.
+## Status (30 December 2026)
+"DONE" above means the first version of each phase, built for India and 3 HS2 sectors. Measured against the full plan:
 
-"DONE" above means the first version of each phase was built for India and 3 HS2 sectors. Against the full plan, these stages remain:
-
-| Stage | Remaining scope |
-| --- | --- |
-| **1. Stabilise** | Working live refresh, measured gates and Power BI operations metrics, portable data path, license |
-| **2. Publish** | GitHub repository, passing CI, public Streamlit deployment including its data files |
-| **3. Expand data** | HS4/HS6 (needs `COMTRADE_SUBSCRIPTION_KEY`), more sectors, 10–20 reporter countries |
-| **4. Models & dbt** | Global trade, alternative markets, trade balance and revision marts; coverage, pipeline and quality facts; dbt sources, incremental models, snapshots, macros, contracts, unit tests |
-| **5. Analytics** | Alternative sourcing ranking, mirror reconciliation, price correlation, app search and comparison, Power BI simulator |
-| **6. Databricks & operations** | Never deployed: port staging off `read_parquet`, add job entry points, scheduled ingestion, alerts, more benchmarks |
-| **7. Launch** | README screenshots, dbt docs site, demo videos, article, LinkedIn posts |
+| Stage | Done | Still open |
+| --- | --- | --- |
+| **1. Stabilise** | Live refresh, measured gates and operations metrics, portable data path, license | A live PortWatch refresh is unconfirmed: the source's shared quota was used up |
+| **2. Publish** | Public repository, passing CI | Streamlit deployment |
+| **3. Expand data** | Yearly exports of 20 products and total trade for every reporting country, 2021-2025, without a key | Monthly HS4/HS6 and monthly data for other countries need `COMTRADE_SUBSCRIPTION_KEY` |
+| **4. Models & dbt** | Global trade, product risk, alternative suppliers, trade balance, mirror and revision marts; sources, incremental facts, snapshot, contract, unit tests, exposures | |
+| **5. Analytics** | Supplier ranking, mirror comparison, price-lag correlation, country comparison in the app, supply-cut simulator in Power BI | |
+| **6. Databricks & operations** | Portable SQL, Databricks bundle, weekly health check that opens a GitHub issue, scheduled-task command | First run on a Databricks workspace |
+| **7. Launch** | Screenshots, model docs command, case study | Publishing the docs site, article, videos and posts |

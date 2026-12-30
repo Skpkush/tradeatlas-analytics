@@ -5,14 +5,14 @@ with keyed as (
     select
         concat_ws(
             '|',
-            cast(reporter_code as varchar),
-            cast(partner_code as varchar),
-            cast(partner2_code as varchar),
+            cast(reporter_code as string),
+            cast(partner_code as string),
+            cast(partner2_code as string),
             reporting_period,
             flow_code,
             hs_code,
             customs_procedure_code,
-            cast(transport_mode_code as varchar)
+            cast(transport_mode_code as string)
         ) as trade_business_key,
         reporting_period,
         reporter_code,
@@ -37,8 +37,8 @@ distinct_versions as (
         record_hash,
         min(extracted_at_utc) as first_seen_at_utc,
         max(extracted_at_utc) as last_seen_at_utc,
-        arg_min(batch_id, extracted_at_utc) as first_batch_id,
-        arg_max(batch_id, extracted_at_utc) as latest_batch_id,
+        min_by(batch_id, extracted_at_utc) as first_batch_id,
+        max_by(batch_id, extracted_at_utc) as latest_batch_id,
         any_value(reporting_period) as reporting_period,
         any_value(reporter_code) as reporter_code,
         any_value(partner_code) as partner_code,

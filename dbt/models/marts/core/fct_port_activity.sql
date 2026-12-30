@@ -1,4 +1,6 @@
+{{ config(materialized='incremental', unique_key='port_activity_key', on_schema_change='fail') }}
 -- Gold Fact: fct_port_activity (approved domain: maritime)
+-- Incremental: only days that are new, or whose source values changed, are rewritten.
 -- Declared grain: 1 row per port_activity_key (port_id x activity_date).
 
 select
@@ -34,3 +36,8 @@ select
 from {{ ref('port_activity') }} p
 join {{ ref('dim_date') }} d
     on p.activity_date = d.date_day
+{% if is_incremental() %}
+left join {{ this }} existing
+    on p.port_activity_key = existing.port_activity_key and p.record_hash = existing.record_hash
+where existing.port_activity_key is null
+{% endif %}

@@ -30,6 +30,7 @@ POWERBI_GOLD_TABLES: list[str] = [
     "mart_maritime_disruption",
     "mart_maritime_structural_events",
     "mart_data_reliability",
+    "mart_alternative_suppliers",
 ]
 
 

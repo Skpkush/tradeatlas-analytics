@@ -6,7 +6,8 @@
     "page3_sourcing_risk",
     "page4_commodity_hormuz",
     "page5_maritime_activity",
-    "page6_engineering_ops"
+    "page6_engineering_ops",
+    "page7_alternative_suppliers"
   ],
-  "activePageName": "page6_engineering_ops"
+  "activePageName": "page1_executive"
 }

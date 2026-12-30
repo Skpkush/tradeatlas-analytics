@@ -31,6 +31,7 @@ MODEL_TABLES: list[str] = [
     "mart_maritime_structural_events",
     "mart_data_reliability",
     "ops_status",
+    "mart_alternative_suppliers",
 ]
 
 

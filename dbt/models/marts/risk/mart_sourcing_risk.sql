@@ -172,7 +172,7 @@ with_yoy as (
 )
 
 select
-    concat_ws('|', cast(reporter_country_key as varchar), cast(ref_year as varchar), trade_flow_key, hs2_code) as sourcing_risk_key,
+    concat_ws('|', cast(reporter_country_key as string), cast(ref_year as string), trade_flow_key, hs2_code) as sourcing_risk_key,
     reporter_country_key,
     ref_year,
     months_reported,

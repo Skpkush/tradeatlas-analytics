@@ -8,8 +8,8 @@ TradeAtlas uses a **Medallion Architecture** built on open formats (**Parquet / 
   - DuckDB (`data/warehouse/tradeatlas.duckdb`) queries Bronze Parquet directly via `read_parquet()` and materializes Silver and Gold tables through `dbt-duckdb`.
   - Enables sub-second iteration, zero cloud cost, and deterministic CI testing.
 - **Cloud Production Target (`databricks` target)**:
-  - Bronze Parquet files sync to Databricks Volumes / cloud object storage.
-  - The same dbt SQL models compile and execute on Databricks SQL Warehouses using `dbt-databricks` and Unity Catalog Delta tables (`bronze`, `silver`, `gold` schemas).
+  - Prepared, not run yet: Bronze Parquet files are uploaded to a Databricks volume, and `databricks/sql/02_bronze_views.sql` exposes them as the same dbt sources.
+  - The same dbt SQL models are written to run on Databricks SQL Warehouses using `dbt-databricks` and Unity Catalog Delta tables (`bronze`, `silver`, `gold` schemas).
 
 ## 2. End-to-End Data Flow
 ```mermaid
@@ -27,7 +27,7 @@ flowchart LR
     end
 
     subgraph Bronze["Bronze Layer (Immutable Parquet)"]
-        B1["bronze/comtrade/reporter=.../year=.../month=..."]
+        B1["bronze/comtrade/ (monthly)\nbronze/comtrade_annual/ (yearly, all countries)"]
         B2["bronze/commodity_prices/"]
         B3["bronze/portwatch/{port,chokepoint}_activity/"]
         B4["bronze/manifests/ & bronze/quarantine/"]
@@ -40,7 +40,7 @@ flowchart LR
     end
 
     subgraph Serving["Analytical Serving"]
-        PBI["Power BI (PBIP)\n6-Page Executive & Risk Report"]
+        PBI["Power BI (PBIP)\n7-Page Executive & Risk Report"]
         APP["Streamlit App\nPublic Explorer & Shock Simulator"]
     end
 

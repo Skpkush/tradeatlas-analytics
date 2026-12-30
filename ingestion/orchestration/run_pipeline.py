@@ -33,7 +33,7 @@ console = Console()
 
 DBT_RUN_RESULTS = Path("dbt/target/run_results.json")
 # Domains whose data is published in Gold; the others are not modelled yet and may stay BLOCKED
-PUBLISHED_DOMAINS = ("maritime", "commodity", "trade_hs2", "trade_hs4_energy")
+PUBLISHED_DOMAINS = ("maritime", "commodity", "trade_hs2", "trade_hs4_energy", "trade_annual")
 
 
 def _run_dbt_build() -> None:
@@ -52,12 +52,15 @@ def _run_dbt_build() -> None:
 
 
 def _run_live_extract() -> dict[str, list[str]]:
+    from ingestion.connectors.comtrade_annual import last_complete_year, run_annual_fetch
     from ingestion.connectors.world_bank import WorldBankConnector
     from ingestion.orchestration.backfill_reference_wb_pw import run_backfill
     from ingestion.orchestration.refresh_comtrade import run_comtrade_refresh
 
     run_backfill(refresh_open_years=True)
     WorldBankConnector().fetch_monthly_prices(min_year=1960, force=True)
+    # Countries keep publishing and revising the two latest years
+    run_annual_fetch([last_complete_year() - 1, last_complete_year()], force=True)
     return run_comtrade_refresh()
 
 

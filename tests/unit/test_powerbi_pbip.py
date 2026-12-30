@@ -1,4 +1,4 @@
-"""Validation tests for the Phase 7 Power BI PBIP, TMDL SemanticModel, and 6-page PBIR Report."""
+"""Validation tests for the Phase 7 Power BI PBIP, TMDL SemanticModel, and 7-page PBIR Report."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def test_pbip_and_pbir_json_files_are_valid() -> None:
     assert "themeCollection" in report_json
 
     pages_meta = json.loads((report_def / "pages" / "pages.json").read_text(encoding="utf-8"))
-    assert len(pages_meta["pageOrder"]) == 6
+    assert len(pages_meta["pageOrder"]) == 7
     total_visuals = 0
     for pid in pages_meta["pageOrder"]:
         page_dir = report_def / "pages" / pid
@@ -52,10 +52,10 @@ def test_tmdl_model_tables_and_all_dax_measures_exist() -> None:
     assert (sm_def / "relationships.tmdl").exists()
 
     model_text = (sm_def / "model.tmdl").read_text(encoding="utf-8")
-    referenced_tables = re.findall(r"^ref table (\S+)", model_text, flags=re.MULTILINE)
+    referenced_tables = re.findall(r"^ref table '?(.+?)'?$", model_text, flags=re.MULTILINE)
     # Power BI Desktop adds hidden auto date tables; only the authored tables are counted
     authored = [t for t in referenced_tables if not t.startswith(("LocalDateTable_", "DateTableTemplate_"))]
-    assert len(authored) == 17
+    assert len(authored) == 19
     for tbl in referenced_tables:
         assert (sm_def / "tables" / f"{tbl}.tmdl").exists(), f"Missing TMDL file for {tbl}"
 
@@ -110,7 +110,7 @@ def test_hormuz_chart_does_not_add_overlapping_windows() -> None:
 
 def test_sector_and_benchmark_slicers_start_on_one_value() -> None:
     visuals = _visuals()
-    for name, default in (("p3_slicer_sector", "Electronics"), ("p4_slicer_benchmark", "Crude oil, Brent")):
+    for name, default in (("p3_slicer_sector", "Electronics"), ("p4_slicer_benchmark", "Crude oil, Brent"), ("p7_slicer_product", "Integrated circuits (chips)"), ("p7_slicer_cut", "30L")):
         assert visuals[name]["visual"]["visualType"] == "slicer"
         assert default in json.dumps(visuals[name]["visual"]["objects"]["general"])
 

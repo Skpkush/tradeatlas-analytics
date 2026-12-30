@@ -1,4 +1,4 @@
-# TradeAtlas — Power BI 6-Page Report Specification (PBIP / TMDL)
+# TradeAtlas — Power BI 7-Page Report Specification (PBIP / TMDL)
 
 ## How to Connect Power BI Desktop Locally
 1. Ensure curated Gold Parquet exports are fresh:
@@ -34,7 +34,6 @@
 - **Visuals**:
   - Concentration comparison table (`mart_sourcing_risk`) showing **2021 vs. 2025** with `regime_comparison_warning_vs_2021` and explicit `CHAPTER_LEVEL_HS2_NOT_PRODUCT_LEVEL` subtitle.
   - Separate callout for excluded `SPECIAL_OR_NES` (`899`) and `SELF` (`699`) shares over `TOTAL_BILATERAL_USD`.
-  - What-If Parameter slider for **Hypothetical Supply Reduction %** (0–100%) computing gross exposed trade value.
 
 ### Page 4 — Commodity & Hormuz Energy Intelligence
 - **KPI Cards**: `Commodity Price Change`, `Rolling Volatility` (both for one benchmark), `Trade Unit Value` (HS4 Energy).
@@ -52,5 +51,11 @@
 ### Page 6 — Engineering Operations & Data Reliability
 - **KPI Cards**: `Trade Coverage %`, `Revision Count`, `Test Pass Rate`, `Pipeline Success Rate` (both measured from recorded runs in `ops_status`), `Dataset Freshness`.
 - **Visuals**:
-  - `mart_data_reliability` table across approved domains (`trade_hs2`, `trade_hs4_energy`, `commodity`, `maritime`).
+  - `mart_data_reliability` table across approved domains (`trade_hs2`, `trade_hs4_energy`, `trade_annual`, `commodity`, `maritime`).
   - Per-domain Gold Gate status matrix (showing `trade_hs4` and `trade_hs6` explicitly `BLOCKED` pending `COMTRADE_SUBSCRIPTION_KEY`).
+
+### Page 7 — Alternative Suppliers (Product-Level HS4)
+- **Slicers**: product, starting on chips, and the share of supply lost from India's largest supplier (0-100%, starting on 30%).
+- **KPI Cards**: `Top Supplier`, `Top Supplier Share %`, `Imports to Replace`, `Share of Other Exports Needed`.
+- **Visuals**: other exporters ranked by what they sell outside India, and a table with the year of each country's data. Re-export hubs and suppliers linked to the largest one are filtered out of both.
+- **Limits**: shows scale, not free capacity. Price, quality, contracts and sanctions are not considered.

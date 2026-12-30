@@ -41,3 +41,6 @@ Thumbs.db
 
 # Per-machine pipeline output
 monitoring/last_pipeline_run.json
+
+# Personal launch drafts (article, posts, video script)
+/launch/

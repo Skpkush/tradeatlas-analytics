@@ -1,0 +1,13 @@
+table 'Supply Cut'
+
+	column 'Supply Cut %'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Supply Cut %]
+
+	partition 'Supply Cut' = calculated
+		mode: import
+		source = SELECTCOLUMNS(GENERATESERIES(0, 100, 5), "Supply Cut %", [Value])
+

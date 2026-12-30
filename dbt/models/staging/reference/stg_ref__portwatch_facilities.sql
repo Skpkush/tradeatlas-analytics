@@ -1,10 +1,10 @@
 select
-    cast(portid as varchar) as port_id,
-    cast(portname as varchar) as port_name,
-    cast(country as varchar) as country_name,
-    cast(ISO3 as varchar) as country_iso3,
-    cast(continent as varchar) as continent,
-    cast(fullname as varchar) as full_name,
+    cast(portid as string) as port_id,
+    cast(portname as string) as port_name,
+    cast(country as string) as country_name,
+    cast(ISO3 as string) as country_iso3,
+    cast(continent as string) as continent,
+    cast(fullname as string) as full_name,
     cast(lat as double) as latitude,
     cast(lon as double) as longitude,
     cast(vessel_count_total as double) as vessel_count_total,
@@ -13,27 +13,27 @@ select
     cast(vessel_count_general_cargo as double) as vessel_count_general_cargo,
     cast(vessel_count_RoRo as double) as vessel_count_roro,
     cast(vessel_count_tanker as double) as vessel_count_tanker,
-    cast(industry_top1 as varchar) as industry_top1,
-    cast(industry_top2 as varchar) as industry_top2,
-    cast(industry_top3 as varchar) as industry_top3,
+    cast(industry_top1 as string) as industry_top1,
+    cast(industry_top2 as string) as industry_top2,
+    cast(industry_top3 as string) as industry_top3,
     cast(share_country_maritime_import as double) as share_country_maritime_import,
     cast(share_country_maritime_export as double) as share_country_maritime_export,
-    cast(LOCODE as varchar) as un_locode,
+    cast(LOCODE as string) as un_locode,
     'port' as facility_type,
-    cast(_batch_id as varchar) as batch_id,
-    cast(_record_hash as varchar) as record_hash,
-    cast(_extracted_at_utc as varchar) as extracted_at_utc
-from read_parquet('{{ var("bronze_dir") }}/reference/portwatch_ports_reference/**/*.parquet', union_by_name=true)
+    cast(_batch_id as string) as batch_id,
+    cast(_record_hash as string) as record_hash,
+    cast(_extracted_at_utc as string) as extracted_at_utc
+from {{ source('bronze', 'ref_portwatch_ports_reference') }}
 
 union all
 
 select
-    cast(portid as varchar) as port_id,
-    cast(portname as varchar) as port_name,
-    cast(country as varchar) as country_name,
-    cast(ISO3 as varchar) as country_iso3,
-    cast(continent as varchar) as continent,
-    cast(fullname as varchar) as full_name,
+    cast(portid as string) as port_id,
+    cast(portname as string) as port_name,
+    cast(country as string) as country_name,
+    cast(ISO3 as string) as country_iso3,
+    cast(continent as string) as continent,
+    cast(fullname as string) as full_name,
     cast(lat as double) as latitude,
     cast(lon as double) as longitude,
     cast(vessel_count_total as double) as vessel_count_total,
@@ -42,14 +42,14 @@ select
     cast(vessel_count_general_cargo as double) as vessel_count_general_cargo,
     cast(vessel_count_RoRo as double) as vessel_count_roro,
     cast(vessel_count_tanker as double) as vessel_count_tanker,
-    cast(industry_top1 as varchar) as industry_top1,
-    cast(industry_top2 as varchar) as industry_top2,
-    cast(industry_top3 as varchar) as industry_top3,
+    cast(industry_top1 as string) as industry_top1,
+    cast(industry_top2 as string) as industry_top2,
+    cast(industry_top3 as string) as industry_top3,
     cast(share_country_maritime_import as double) as share_country_maritime_import,
     cast(share_country_maritime_export as double) as share_country_maritime_export,
-    cast(LOCODE as varchar) as un_locode,
+    cast(LOCODE as string) as un_locode,
     'chokepoint' as facility_type,
-    cast(_batch_id as varchar) as batch_id,
-    cast(_record_hash as varchar) as record_hash,
-    cast(_extracted_at_utc as varchar) as extracted_at_utc
-from read_parquet('{{ var("bronze_dir") }}/reference/portwatch_chokepoints_reference/**/*.parquet', union_by_name=true)
+    cast(_batch_id as string) as batch_id,
+    cast(_record_hash as string) as record_hash,
+    cast(_extracted_at_utc as string) as extracted_at_utc
+from {{ source('bronze', 'ref_portwatch_chokepoints_reference') }}

@@ -10,7 +10,7 @@ with current_hist as (
 
 latest_raw as (
     select
-        concat_ws('|', cast(price_month as varchar), commodity_name) as commodity_price_key,
+        concat_ws('|', cast(price_month as string), commodity_name) as commodity_price_key,
         raw_period,
         extracted_at_utc,
         row_number() over (

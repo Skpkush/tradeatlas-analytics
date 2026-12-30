@@ -25,6 +25,7 @@ DomainName = Literal[
     "trade_hs4_energy",
     "trade_hs4",
     "trade_hs6",
+    "trade_annual",
     "reference",
 ]
 
@@ -49,6 +50,8 @@ def infer_domain(source_name: str, aggr_level: int | None = None) -> DomainName:
         if aggr_level == 6:
             return "trade_hs6"
         return "trade_hs2"
+    if source_name == "comtrade_annual":
+        return "trade_annual"
     if source_name == "world_bank":
         return "commodity"
     if source_name.startswith("portwatch"):
@@ -344,6 +347,7 @@ class CoverageRegistry:
             "trade_hs4_energy",
             "trade_hs4",
             "trade_hs6",
+            "trade_annual",
         ]
         with self._connect() as con:
             rows = con.execute(
