@@ -18,5 +18,5 @@
 
 ## Verified Resume Bullets
 - Engineered an automated, revision-aware multi-source data pipeline (Python, DuckDB/Parquet, dbt Core, GitHub Actions) processing **330,000+ immutable Bronze observations** across UN Comtrade, World Bank Commodity Markets, IMF PortWatch, and UNSD HS2017–HS2022 correspondence tables with 6-state coverage governance and per-domain Gold gates.
-- Designed a Medallion warehouse in dbt and DuckDB (**57 dbt models**, **236 dbt tests**, **53 Python tests**, incremental facts, a snapshot and an enforced contract) featuring LMDI fuel-level price/quantity decomposition, smooth day-of-year maritime structural disruption detection, and China+Hong Kong HHI sensitivity analysis.
+- Designed a Medallion warehouse in dbt and DuckDB (**57 dbt models**, **236 dbt tests**, **55 Python tests**, incremental facts, a snapshot and an enforced contract) featuring LMDI fuel-level price/quantity decomposition, smooth day-of-year maritime structural disruption detection, and China+Hong Kong HHI sensitivity analysis.
 - Delivered an 8-tab Streamlit analytical explorer (with an interactive Import Sourcing Shock Simulator) and a version-controlled Power BI PBIP/TMDL semantic model (**28 DAX measures**, including a supply-cut simulator), automated end-to-end via a single-command refresh pipeline.

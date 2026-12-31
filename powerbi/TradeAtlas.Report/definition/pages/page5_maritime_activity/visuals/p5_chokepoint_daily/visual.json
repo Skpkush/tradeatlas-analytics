@@ -3,9 +3,9 @@
   "name": "p5_chokepoint_daily",
   "position": {
     "x": 20,
-    "y": 360,
+    "y": 214,
     "z": 2,
-    "height": 340,
+    "height": 300,
     "width": 1240,
     "tabOrder": 2
   },
@@ -23,10 +23,10 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "date_day"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "dim_date.date_day"
+              "queryRef": "dim_date.month_start"
             }
           ]
         },
@@ -45,10 +45,11 @@
                       "Property": "transit_count_total"
                     }
                   },
-                  "Function": 0
+                  "Function": 1
                 }
               },
-              "queryRef": "Sum(fct_chokepoint_activity.transit_count_total)"
+              "queryRef": "Sum(fct_chokepoint_activity.transit_count_total)",
+              "displayName": "Vessels per day"
             }
           ]
         },
@@ -85,7 +86,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Daily Chokepoint Vessel Transits (Hormuz, Bab el-Mandeb, Suez, Cape of Good Hope)'"
+                  "Value": "'Average Daily Vessel Transits by Month'"
                 }
               }
             }

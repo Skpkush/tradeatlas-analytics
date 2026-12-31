@@ -3,9 +3,9 @@
   "name": "p7_alternatives",
   "position": {
     "x": 20,
-    "y": 230,
+    "y": 294,
     "z": 7,
-    "height": 470,
+    "height": 490,
     "width": 610,
     "tabOrder": 7
   },
@@ -26,7 +26,8 @@
                   "Property": "supplier_name"
                 }
               },
-              "queryRef": "mart_alternative_suppliers.supplier_name"
+              "queryRef": "mart_alternative_suppliers.supplier_name",
+              "displayName": "Country"
             }
           ]
         },
@@ -80,7 +81,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Exports to Countries Other Than India (USD): Scale, Not Free Capacity'"
+                  "Value": "'Exports to Other Countries: Scale, Not Free Capacity'"
                 }
               }
             }

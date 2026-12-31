@@ -3,9 +3,9 @@
   "name": "p4_kpi_comm_yoy",
   "position": {
     "x": 20,
-    "y": 20,
+    "y": 104,
     "z": 1,
-    "height": 120,
+    "height": 100,
     "width": 395,
     "tabOrder": 1
   },

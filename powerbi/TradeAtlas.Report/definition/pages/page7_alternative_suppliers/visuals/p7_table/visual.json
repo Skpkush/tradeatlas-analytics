@@ -3,9 +3,9 @@
   "name": "p7_table",
   "position": {
     "x": 650,
-    "y": 230,
+    "y": 294,
     "z": 8,
-    "height": 470,
+    "height": 490,
     "width": 610,
     "tabOrder": 8
   },
@@ -26,7 +26,8 @@
                   "Property": "supplier_name"
                 }
               },
-              "queryRef": "mart_alternative_suppliers.supplier_name"
+              "queryRef": "mart_alternative_suppliers.supplier_name",
+              "displayName": "Country"
             },
             {
               "field": {
@@ -39,7 +40,9 @@
                   "Property": "Exports Sold Elsewhere"
                 }
               },
-              "queryRef": "_Measures.Exports Sold Elsewhere"
+              "queryRef": "_Measures.Exports Sold Elsewhere",
+              "displayName": "Sells elsewhere",
+              "format": "\\$#,0,,,.0\\B"
             },
             {
               "field": {
@@ -52,7 +55,8 @@
                   "Property": "Share of Other Exports Needed"
                 }
               },
-              "queryRef": "_Measures.Share of Other Exports Needed"
+              "queryRef": "_Measures.Share of Other Exports Needed",
+              "displayName": "Share needed"
             },
             {
               "field": {
@@ -65,7 +69,8 @@
                   "Property": "supplier_ref_year"
                 }
               },
-              "queryRef": "mart_alternative_suppliers.supplier_ref_year"
+              "queryRef": "mart_alternative_suppliers.supplier_ref_year",
+              "displayName": "Data year"
             },
             {
               "field": {
@@ -78,7 +83,8 @@
                   "Property": "already_supplies_india"
                 }
               },
-              "queryRef": "mart_alternative_suppliers.already_supplies_india"
+              "queryRef": "mart_alternative_suppliers.already_supplies_india",
+              "displayName": "Sells to India now"
             }
           ]
         }
@@ -130,7 +136,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Alternatives in Detail (Re-export Hubs and Linked Suppliers Hidden)'"
+                  "Value": "'Alternatives in Detail (Re-export Hubs Hidden)'"
                 }
               }
             }

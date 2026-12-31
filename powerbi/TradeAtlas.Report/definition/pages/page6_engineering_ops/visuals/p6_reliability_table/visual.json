@@ -3,9 +3,9 @@
   "name": "p6_reliability_table",
   "position": {
     "x": 20,
-    "y": 160,
+    "y": 214,
     "z": 5,
-    "height": 540,
+    "height": 230,
     "width": 1240,
     "tabOrder": 5
   },
@@ -26,7 +26,8 @@
                   "Property": "domain_name"
                 }
               },
-              "queryRef": "mart_data_reliability.domain_name"
+              "queryRef": "mart_data_reliability.domain_name",
+              "displayName": "Domain"
             },
             {
               "field": {
@@ -39,7 +40,8 @@
                   "Property": "gold_table_name"
                 }
               },
-              "queryRef": "mart_data_reliability.gold_table_name"
+              "queryRef": "mart_data_reliability.gold_table_name",
+              "displayName": "Table"
             },
             {
               "field": {
@@ -52,7 +54,8 @@
                   "Property": "gate_status"
                 }
               },
-              "queryRef": "mart_data_reliability.gate_status"
+              "queryRef": "mart_data_reliability.gate_status",
+              "displayName": "Gate"
             },
             {
               "field": {
@@ -70,7 +73,9 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_data_reliability.gold_row_count)"
+              "queryRef": "Sum(mart_data_reliability.gold_row_count)",
+              "displayName": "Rows",
+              "format": "#,0"
             },
             {
               "field": {
@@ -88,7 +93,9 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_data_reliability.distinct_batches)"
+              "queryRef": "Sum(mart_data_reliability.distinct_batches)",
+              "displayName": "Downloads",
+              "format": "#,0"
             },
             {
               "field": {
@@ -101,7 +108,9 @@
                   "Property": "min_date"
                 }
               },
-              "queryRef": "mart_data_reliability.min_date"
+              "queryRef": "mart_data_reliability.min_date",
+              "displayName": "From",
+              "format": "d MMM yyyy"
             },
             {
               "field": {
@@ -114,7 +123,9 @@
                   "Property": "max_date"
                 }
               },
-              "queryRef": "mart_data_reliability.max_date"
+              "queryRef": "mart_data_reliability.max_date",
+              "displayName": "To",
+              "format": "d MMM yyyy"
             },
             {
               "field": {
@@ -132,7 +143,9 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_data_reliability.revision_count)"
+              "queryRef": "Sum(mart_data_reliability.revision_count)",
+              "displayName": "Revisions",
+              "format": "#,0"
             },
             {
               "field": {
@@ -150,7 +163,9 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_data_reliability.quarantined_row_count)"
+              "queryRef": "Sum(mart_data_reliability.quarantined_row_count)",
+              "displayName": "Quarantined",
+              "format": "#,0"
             }
           ]
         }
@@ -185,7 +200,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Domain Reliability, Row Counts, Freshness & Quarantine Summary'"
+                  "Value": "'Checks by Dataset'"
                 }
               }
             }

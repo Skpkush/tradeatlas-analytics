@@ -3,9 +3,9 @@
   "name": "p4_kpi_vol",
   "position": {
     "x": 440,
-    "y": 20,
+    "y": 104,
     "z": 2,
-    "height": 120,
+    "height": 100,
     "width": 395,
     "tabOrder": 2
   },

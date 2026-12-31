@@ -35,7 +35,7 @@ with facts as (
         count(distinct batch_id) as distinct_batches,
         min(activity_date) as min_date,
         max(activity_date) as max_date,
-        (select count(*) from {{ ref('port_activity_version_history') }} where version_number > 1) as revision_count,
+        (select count(*) from {{ ref('mart_data_revisions') }} where source_name = 'IMF PortWatch port trade (tons)') as revision_count,
         (select count(*) from {{ ref('quarantined_records') }} where source_name = 'portwatch_port_activity') as quarantined_row_count
     from {{ ref('fct_port_activity') }}
 
@@ -48,7 +48,7 @@ with facts as (
         count(distinct batch_id) as distinct_batches,
         min(activity_date) as min_date,
         max(activity_date) as max_date,
-        (select count(*) from {{ ref('chokepoint_activity_version_history') }} where version_number > 1) as revision_count,
+        (select count(*) from {{ ref('mart_data_revisions') }} where source_name = 'IMF PortWatch chokepoint capacity (tons)') as revision_count,
         (select count(*) from {{ ref('quarantined_records') }} where source_name = 'portwatch_chokepoint_activity') as quarantined_row_count
     from {{ ref('fct_chokepoint_activity') }}
 

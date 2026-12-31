@@ -3,9 +3,9 @@
   "name": "p3_hhi_compare",
   "position": {
     "x": 20,
-    "y": 230,
+    "y": 294,
     "z": 5,
-    "height": 470,
+    "height": 490,
     "width": 520,
     "tabOrder": 5
   },
@@ -26,7 +26,8 @@
                   "Property": "ref_year"
                 }
               },
-              "queryRef": "mart_sourcing_risk.ref_year"
+              "queryRef": "mart_sourcing_risk.ref_year",
+              "displayName": "Year"
             }
           ]
         },
@@ -76,7 +77,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Import HHI by Year, Selected Sector (As Reported vs China+HK; 2026 is Jan-Aug)'"
+                  "Value": "'Import HHI by Year (2026 Is Jan-Aug)'"
                 }
               }
             }

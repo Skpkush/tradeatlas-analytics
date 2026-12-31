@@ -3,9 +3,9 @@
   "name": "p3_risk_table",
   "position": {
     "x": 560,
-    "y": 230,
+    "y": 294,
     "z": 6,
-    "height": 470,
+    "height": 490,
     "width": 700,
     "tabOrder": 6
   },
@@ -26,7 +26,8 @@
                   "Property": "ref_year"
                 }
               },
-              "queryRef": "mart_sourcing_risk.ref_year"
+              "queryRef": "mart_sourcing_risk.ref_year",
+              "displayName": "Year"
             },
             {
               "field": {
@@ -39,7 +40,8 @@
                   "Property": "hs2_code"
                 }
               },
-              "queryRef": "mart_sourcing_risk.hs2_code"
+              "queryRef": "mart_sourcing_risk.hs2_code",
+              "displayName": "HS2"
             },
             {
               "field": {
@@ -52,7 +54,8 @@
                   "Property": "flow_name"
                 }
               },
-              "queryRef": "mart_sourcing_risk.flow_name"
+              "queryRef": "mart_sourcing_risk.flow_name",
+              "displayName": "Flow"
             },
             {
               "field": {
@@ -65,7 +68,8 @@
                   "Property": "top_1_partner_name"
                 }
               },
-              "queryRef": "mart_sourcing_risk.top_1_partner_name"
+              "queryRef": "mart_sourcing_risk.top_1_partner_name",
+              "displayName": "Largest partner"
             },
             {
               "field": {
@@ -83,7 +87,9 @@
                   "Function": 1
                 }
               },
-              "queryRef": "Sum(mart_sourcing_risk.top_1_partner_share_pct)"
+              "queryRef": "Sum(mart_sourcing_risk.top_1_partner_share_pct)",
+              "displayName": "Its share, %",
+              "format": "0.0"
             },
             {
               "field": {
@@ -101,7 +107,9 @@
                   "Function": 1
                 }
               },
-              "queryRef": "Sum(mart_sourcing_risk.hhi_as_reported)"
+              "queryRef": "Sum(mart_sourcing_risk.hhi_as_reported)",
+              "displayName": "HHI",
+              "format": "#,0"
             },
             {
               "field": {
@@ -119,7 +127,9 @@
                   "Function": 1
                 }
               },
-              "queryRef": "Sum(mart_sourcing_risk.hhi_china_hk_combined)"
+              "queryRef": "Sum(mart_sourcing_risk.hhi_china_hk_combined)",
+              "displayName": "HHI, China + HK",
+              "format": "#,0"
             },
             {
               "field": {
@@ -137,20 +147,9 @@
                   "Function": 1
                 }
               },
-              "queryRef": "Sum(mart_sourcing_risk.special_or_nes_share_pct)"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_sourcing_risk"
-                    }
-                  },
-                  "Property": "regime_comparison_warning_vs_2021"
-                }
-              },
-              "queryRef": "mart_sourcing_risk.regime_comparison_warning_vs_2021"
+              "queryRef": "Sum(mart_sourcing_risk.special_or_nes_share_pct)",
+              "displayName": "Unspecified, %",
+              "format": "0.0"
             }
           ]
         }
@@ -185,7 +184,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Chapter-Level Sourcing Concentration & Regime Warnings'"
+                  "Value": "'Largest Partner by Year (2022 Onward Not Directly Comparable With 2021)'"
                 }
               }
             }

@@ -3,9 +3,9 @@
   "name": "p3_kpi_top3",
   "position": {
     "x": 650,
-    "y": 20,
+    "y": 104,
     "z": 3,
-    "height": 120,
+    "height": 100,
     "width": 295,
     "tabOrder": 3
   },

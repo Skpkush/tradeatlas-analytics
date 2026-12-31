@@ -40,7 +40,9 @@ def model_parts(data_url: str, root: Path = POWERBI_DIR / "TradeAtlas.SemanticMo
 
 
 def report_parts(model_id: str, root: Path = POWERBI_DIR / "TradeAtlas.Report") -> dict[str, bytes]:
-    parts = {f.relative_to(root).as_posix(): f.read_bytes() for f in sorted((root / "definition").rglob("*")) if f.is_file()}
+    folders = (root / "definition", root / "StaticResources")
+    files = sorted(f for folder in folders for f in folder.rglob("*") if f.is_file())
+    parts = {f.relative_to(root).as_posix(): f.read_bytes() for f in files}
     connection = {
         "connectionString": None,
         "pbiServiceModelId": None,

@@ -132,3 +132,26 @@ def test_fabric_model_reads_one_onelake_folder_and_no_local_path() -> None:
     assert text.count("AzureStorage.DataLake(DataFolder)") == 17
     assert "File.Contents" not in text
     assert 'expression DataFolder = "https://onelake.example/ws/lh/Files/powerbi"' in text
+
+
+def test_report_theme_is_registered_and_published() -> None:
+    from powerbi.deploy_to_fabric import report_parts
+
+    report = json.loads((PBI_ROOT / "TradeAtlas.Report/definition/report.json").read_text(encoding="utf-8"))
+    theme = report["themeCollection"]["customTheme"]["name"]
+    assert any(i["name"] == theme for p in report["resourcePackages"] for i in p["items"])
+    assert f"StaticResources/RegisteredResources/{theme}" in report_parts("model-id")
+
+
+def test_every_page_has_a_title_band_and_page_buttons_and_nothing_overlaps() -> None:
+    for page_dir in (PBI_ROOT / "TradeAtlas.Report/definition/pages").glob("page*_*"):
+        page = json.loads((page_dir / "page.json").read_text(encoding="utf-8"))
+        visuals = [json.loads(f.read_text(encoding="utf-8")) for f in page_dir.glob("visuals/*/visual.json")]
+        assert {"textbox", "pageNavigator"} <= {v["visual"]["visualType"] for v in visuals}
+        boxes = [v["position"] for v in visuals]
+        for i, a in enumerate(boxes):
+            assert a["x"] + a["width"] <= page["width"] and a["y"] + a["height"] <= page["height"]
+            for b in boxes[i + 1 :]:
+                apart_x = a["x"] + a["width"] <= b["x"] or b["x"] + b["width"] <= a["x"]
+                apart_y = a["y"] + a["height"] <= b["y"] or b["y"] + b["height"] <= a["y"]
+                assert apart_x or apart_y, (page_dir.name, a, b)

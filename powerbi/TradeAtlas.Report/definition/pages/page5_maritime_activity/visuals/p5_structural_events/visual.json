@@ -3,9 +3,9 @@
   "name": "p5_structural_events",
   "position": {
     "x": 20,
-    "y": 20,
+    "y": 524,
     "z": 1,
-    "height": 320,
+    "height": 260,
     "width": 1240,
     "tabOrder": 1
   },
@@ -26,20 +26,8 @@
                   "Property": "facility_name"
                 }
               },
-              "queryRef": "mart_maritime_structural_events.facility_name"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_maritime_structural_events"
-                    }
-                  },
-                  "Property": "structural_disruption_direction"
-                }
-              },
-              "queryRef": "mart_maritime_structural_events.structural_disruption_direction"
+              "queryRef": "mart_maritime_structural_events.facility_name",
+              "displayName": "Chokepoint"
             },
             {
               "field": {
@@ -52,7 +40,9 @@
                   "Property": "event_start_date"
                 }
               },
-              "queryRef": "mart_maritime_structural_events.event_start_date"
+              "queryRef": "mart_maritime_structural_events.event_start_date",
+              "displayName": "Started",
+              "format": "d MMM yyyy"
             },
             {
               "field": {
@@ -65,7 +55,9 @@
                   "Property": "detected_date"
                 }
               },
-              "queryRef": "mart_maritime_structural_events.detected_date"
+              "queryRef": "mart_maritime_structural_events.detected_date",
+              "displayName": "Detected",
+              "format": "d MMM yyyy"
             },
             {
               "field": {
@@ -83,7 +75,9 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_maritime_structural_events.duration_days)"
+              "queryRef": "Sum(mart_maritime_structural_events.duration_days)",
+              "displayName": "Days",
+              "format": "#,0"
             },
             {
               "field": {
@@ -101,7 +95,9 @@
                   "Function": 1
                 }
               },
-              "queryRef": "Sum(mart_maritime_structural_events.max_depth_pct)"
+              "queryRef": "Sum(mart_maritime_structural_events.max_depth_pct)",
+              "displayName": "Largest change, %",
+              "format": "0.0"
             },
             {
               "field": {
@@ -114,7 +110,8 @@
                   "Property": "event_status"
                 }
               },
-              "queryRef": "mart_maritime_structural_events.event_status"
+              "queryRef": "mart_maritime_structural_events.event_status",
+              "displayName": "Status"
             },
             {
               "field": {
@@ -127,10 +124,29 @@
                   "Property": "recovery_date"
                 }
               },
-              "queryRef": "mart_maritime_structural_events.recovery_date"
+              "queryRef": "mart_maritime_structural_events.recovery_date",
+              "displayName": "Recovered",
+              "format": "d MMM yyyy"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "mart_maritime_structural_events"
+                  }
+                },
+                "Property": "event_start_date"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {
@@ -162,7 +178,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Structural Chokepoint Disruptions (Smooth DOY Baseline, Ever Given Excluded, AIS Caveat)'"
+                  "Value": "'Sustained Disruptions Against the 2021-2022 Baseline (Ships With Trackers Off Are Not Counted)'"
                 }
               }
             }

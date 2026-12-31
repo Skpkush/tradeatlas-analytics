@@ -3,9 +3,9 @@
   "name": "p4_hormuz_lmdi",
   "position": {
     "x": 20,
-    "y": 160,
+    "y": 214,
     "z": 4,
-    "height": 540,
+    "height": 570,
     "width": 620,
     "tabOrder": 4
   },
@@ -48,7 +48,8 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_hormuz_energy_impact.price_effect_usd)"
+              "queryRef": "Sum(mart_hormuz_energy_impact.price_effect_usd)",
+              "displayName": "Price effect"
             },
             {
               "field": {
@@ -66,7 +67,8 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_hormuz_energy_impact.quantity_effect_usd)"
+              "queryRef": "Sum(mart_hormuz_energy_impact.quantity_effect_usd)",
+              "displayName": "Quantity effect"
             },
             {
               "field": {
@@ -84,7 +86,8 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_hormuz_energy_impact.total_value_change_usd)"
+              "queryRef": "Sum(mart_hormuz_energy_impact.total_value_change_usd)",
+              "displayName": "Total change"
             }
           ]
         }
@@ -104,7 +107,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'India Energy Imports, Mar-Aug 2026 vs 2025: Price vs Quantity Effect (USD)'"
+                  "Value": "'Why Energy Import Costs Changed, Mar-Aug 2025 to 2026'"
                 }
               }
             }

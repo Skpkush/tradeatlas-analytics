@@ -3,9 +3,9 @@
   "name": "p2_regime_table",
   "position": {
     "x": 640,
-    "y": 230,
+    "y": 294,
     "z": 6,
-    "height": 470,
+    "height": 490,
     "width": 620,
     "tabOrder": 6
   },
@@ -26,7 +26,8 @@
                   "Property": "ref_year"
                 }
               },
-              "queryRef": "mart_sourcing_risk.ref_year"
+              "queryRef": "mart_sourcing_risk.ref_year",
+              "displayName": "Year"
             },
             {
               "field": {
@@ -39,7 +40,8 @@
                   "Property": "hs2_code"
                 }
               },
-              "queryRef": "mart_sourcing_risk.hs2_code"
+              "queryRef": "mart_sourcing_risk.hs2_code",
+              "displayName": "HS2"
             },
             {
               "field": {
@@ -52,7 +54,8 @@
                   "Property": "industry_key"
                 }
               },
-              "queryRef": "mart_sourcing_risk.industry_key"
+              "queryRef": "mart_sourcing_risk.industry_key",
+              "displayName": "Sector"
             },
             {
               "field": {
@@ -62,10 +65,11 @@
                       "Entity": "mart_sourcing_risk"
                     }
                   },
-                  "Property": "trade_flow_key"
+                  "Property": "flow_name"
                 }
               },
-              "queryRef": "mart_sourcing_risk.trade_flow_key"
+              "queryRef": "mart_sourcing_risk.flow_name",
+              "displayName": "Flow"
             },
             {
               "field": {
@@ -78,7 +82,8 @@
                   "Property": "hs_regime"
                 }
               },
-              "queryRef": "mart_sourcing_risk.hs_regime"
+              "queryRef": "mart_sourcing_risk.hs_regime",
+              "displayName": "Product codes"
             },
             {
               "field": {
@@ -91,7 +96,8 @@
                   "Property": "partner_basis_regime"
                 }
               },
-              "queryRef": "mart_sourcing_risk.partner_basis_regime"
+              "queryRef": "mart_sourcing_risk.partner_basis_regime",
+              "displayName": "Partner basis"
             },
             {
               "field": {
@@ -109,7 +115,9 @@
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(mart_sourcing_risk.total_bilateral_usd)"
+              "queryRef": "Sum(mart_sourcing_risk.total_bilateral_usd)",
+              "displayName": "Total value",
+              "format": "\\$#,0,,,.0\\B"
             }
           ]
         }
@@ -144,7 +152,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Annual Sector Performance & Regime Flags'"
+                  "Value": "'Yearly Totals and Recording Rules'"
                 }
               }
             }

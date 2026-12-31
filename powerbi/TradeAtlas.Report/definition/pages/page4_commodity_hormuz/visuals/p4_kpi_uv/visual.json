@@ -3,9 +3,9 @@
   "name": "p4_kpi_uv",
   "position": {
     "x": 860,
-    "y": 20,
+    "y": 104,
     "z": 3,
-    "height": 120,
+    "height": 100,
     "width": 400,
     "tabOrder": 3
   },
@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Energy Import Unit Value, All Fuels and Months ($/t)'"
+                  "Value": "'Energy Import Cost per Tonne, All Months'"
                 }
               }
             }
