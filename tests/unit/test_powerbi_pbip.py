@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from powerbi.configure_data_folder import configure_data_folder
+from powerbi.deploy_to_fabric import model_parts
 
 PBI_ROOT = Path("powerbi")
 
@@ -122,3 +123,12 @@ def test_configure_data_folder_rewrites_only_the_path(tmp_path: Path) -> None:
     assert configure_data_folder(expressions, target) is True
     assert expressions.read_bytes().decode() == f'expression DataFolder = "{target}" meta [IsParameterQuery=true]\r\n'
     assert configure_data_folder(expressions, target) is False
+
+
+def test_fabric_model_reads_one_onelake_folder_and_no_local_path() -> None:
+    parts = model_parts("https://onelake.example/ws/lh/Files/powerbi")
+    text = b"".join(parts.values()).decode()
+    assert "definition.pbism" in parts
+    assert text.count("AzureStorage.DataLake(DataFolder)") == 17
+    assert "File.Contents" not in text
+    assert 'expression DataFolder = "https://onelake.example/ws/lh/Files/powerbi"' in text

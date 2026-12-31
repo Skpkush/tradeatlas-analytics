@@ -75,6 +75,13 @@ This writes `dbt/target/static_index.html`, a single page with every model, colu
 ### Open the Power BI Report
 Run `python -m powerbi.configure_data_folder` once per clone, open `powerbi/TradeAtlas.pbip`, then select **Refresh**.
 
+### Publish to Microsoft Fabric
+Run `az login`, then:
+```powershell
+.\.venv\Scripts\python -m powerbi.deploy_to_fabric --capacity-id <FABRIC_CAPACITY_ID>
+```
+This uploads `powerbi/data` to a lakehouse in a private `tradeatlas` workspace and publishes the model and report. The capacity ID is only needed the first time. Then open the model's **Settings**, sign in under **Data source credentials**, and refresh it.
+
 ### Run the App
 ```powershell
 .\.venv\Scripts\python -m pip install -r app/requirements.txt
