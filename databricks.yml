@@ -1,5 +1,5 @@
 # Databricks bundle: creates the Bronze views, then builds and tests every dbt model on a SQL warehouse.
-# Written against the bundle schema but not deployed yet. See databricks/README.md.
+# First deployed and run on 31 December 2026. See databricks/README.md.
 bundle:
   name: tradeatlas
 
@@ -39,6 +39,7 @@ resources:
         - task_key: dbt_build
           depends_on: [{task_key: create_bronze_views}]
           environment_key: dbt
+          disable_auto_optimization: true  # a failed model fails again, so do not retry
           dbt_task:
             project_directory: dbt
             commands: [dbt build]

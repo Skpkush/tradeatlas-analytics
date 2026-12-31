@@ -1,6 +1,6 @@
 # TradeAtlas — Architecture & Data Flow
 
-## 1. Architectural Strategy: Local-First, Databricks-Ready
+## 1. Architectural Strategy: Local-First, Also Built on Databricks
 TradeAtlas uses a **Medallion Architecture** built on open formats (**Parquet / Delta Lake**) and **dbt Core**:
 
 - **Local Development & CI (`dev_duckdb` target)**:
@@ -8,8 +8,8 @@ TradeAtlas uses a **Medallion Architecture** built on open formats (**Parquet / 
   - DuckDB (`data/warehouse/tradeatlas.duckdb`) queries Bronze Parquet directly via `read_parquet()` and materializes Silver and Gold tables through `dbt-duckdb`.
   - Enables sub-second iteration, zero cloud cost, and deterministic CI testing.
 - **Cloud Production Target (`databricks` target)**:
-  - Prepared, not run yet: Bronze Parquet files are uploaded to a Databricks volume, and `databricks/sql/02_bronze_views.sql` exposes them as the same dbt sources.
-  - The same dbt SQL models are written to run on Databricks SQL Warehouses using `dbt-databricks` and Unity Catalog Delta tables (`bronze`, `silver`, `gold` schemas).
+  - First run on 31 December 2026: Bronze Parquet files are uploaded to a Databricks volume, and `databricks/sql/02_bronze_views.sql` exposes them as the same dbt sources.
+  - The same dbt SQL models run on Databricks SQL Warehouses using `dbt-databricks` and Unity Catalog Delta tables (`bronze`, `prod_silver`, `prod_gold` schemas).
 
 ## 2. End-to-End Data Flow
 ```mermaid

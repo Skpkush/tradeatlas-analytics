@@ -1,7 +1,7 @@
 # TradeAtlas — Technical Case Study
 
 ## Executive Summary
-**TradeAtlas** is an end-to-end, revision-aware global trade and supply chain intelligence platform built on Python, DuckDB/Parquet (a Databricks bundle is prepared but not run yet), dbt Core, Power BI (PBIP/TMDL), and Streamlit. It integrates **UN Comtrade**, **World Bank Commodity Markets**, **IMF PortWatch**, and **UNSD HS Correspondence** into a verified Medallion warehouse guarded by **233 dbt data tests**, **3 dbt unit tests** and **48 automated Python tests**, including six disaster-recovery simulations.
+**TradeAtlas** is an end-to-end, revision-aware global trade and supply chain intelligence platform built on Python, DuckDB/Parquet (the same models also build on Databricks), dbt Core, Power BI (PBIP/TMDL), and Streamlit. It integrates **UN Comtrade**, **World Bank Commodity Markets**, **IMF PortWatch**, and **UNSD HS Correspondence** into a verified Medallion warehouse guarded by **233 dbt data tests**, **3 dbt unit tests** and **48 automated Python tests**, including six disaster-recovery simulations.
 
 ## Key Analytical Discoveries (Grounded in Verified Gold Marts)
 1. **Strait of Hormuz 2026 Disruption & India Fuel-Level Price vs. Quantity Split**:

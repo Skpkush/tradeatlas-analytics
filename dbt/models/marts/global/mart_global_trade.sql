@@ -35,8 +35,8 @@ select
     imports_cif_usd,
     exports_fob_usd - imports_cif_usd as balance_fob_minus_cif_usd,
     100.0 * exports_fob_usd / sum(exports_fob_usd) over (partition by ref_year, hs_code) as export_share_pct,
-    case when exports_fob_usd is not null then rank() over (
+    cast(case when exports_fob_usd is not null then rank() over (
         partition by ref_year, hs_code order by coalesce(exports_fob_usd, 0) desc
-    ) end as export_rank,
+    ) end as bigint) as export_rank,
     count(exports_fob_usd) over (partition by ref_year, hs_code) as countries_reporting_exports
 from totals

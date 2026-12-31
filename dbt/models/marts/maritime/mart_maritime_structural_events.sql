@@ -36,7 +36,7 @@ islands as (
         sum(
             case
                 when prev_disrupted_date is null
-                  or (activity_date - prev_disrupted_date) > 28
+                  or {{ dbt.datediff('prev_disrupted_date', 'activity_date', 'day') }} > 28
                     then 1
                 else 0
             end
@@ -106,7 +106,7 @@ select
     event_start_date,
     detected_date,
     last_disrupted_date,
-    cast(last_disrupted_date - event_start_date as integer) + 1 as duration_days,
+    cast({{ dbt.datediff('event_start_date', 'last_disrupted_date', 'day') }} as integer) + 1 as duration_days,
     max_depth_pct,
     avg_deviation_pct,
     avg_daily_vessels_during_event,

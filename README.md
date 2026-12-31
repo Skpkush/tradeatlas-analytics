@@ -15,7 +15,7 @@ An end-to-end, revision-aware analytical intelligence platform monitoring global
 
 ## Architecture Overview
 
-TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** with a prepared **Databricks** bundle ([not run yet](databricks/README.md)).
+TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** and also built and checked on **Databricks** ([how to run it](databricks/README.md)).
 
 - **Sources**:
   1. **UN Comtrade API v1** — Bilateral imports/exports (`HS2` chapters `27, 30, 85` + `HS4` Energy fuels `2701, 2709, 2710, 2711` + Data Availability `getDa` + official reference tables), plus yearly exports of 20 products (HS4) from every reporting country.
