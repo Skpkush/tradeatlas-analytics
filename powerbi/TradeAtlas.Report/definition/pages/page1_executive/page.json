@@ -3,6 +3,18 @@
   "name": "page1_executive",
   "displayName": "1. Executive Overview",
   "displayOption": "FitToPage",
-  "height": 800,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "p1_slicer_year",
+      "target": "p1_trend",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1_slicer_year",
+      "target": "p1_years",
+      "type": "NoFilter"
+    }
+  ]
 }

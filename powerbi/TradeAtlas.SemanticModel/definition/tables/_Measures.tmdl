@@ -244,6 +244,351 @@ table _Measures
 		displayFolder: 05. Supplier Alternatives
 		lineageTag: 19ca1f91-3426-4392-b911-cb24685d721f
 
+	/// Highlight: Imports in the latest selected year against the same months a year earlier
+	measure 'Imports vs Last Year %' =
+			VAR _Y = CALCULATE(MAX(fct_bilateral_trade[ref_year]), fct_bilateral_trade[trade_flow_key] = "M")
+			VAR _M = CALCULATE(MAX(fct_bilateral_trade[ref_month]), fct_bilateral_trade[trade_flow_key] = "M", fct_bilateral_trade[ref_year] = _Y)
+			VAR _Now = CALCULATE([Total Imports], fct_bilateral_trade[ref_year] = _Y)
+			VAR _Before = CALCULATE([Total Imports], fct_bilateral_trade[ref_year] = _Y - 1, fct_bilateral_trade[ref_month] <= _M)
+			RETURN IF(NOT ISBLANK(_Before), DIVIDE(_Now - _Before, _Before))
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: a01cce65-d3b8-51b7-b86b-e1e7ae23aa13
+
+	/// Highlight: Exports in the latest selected year against the same months a year earlier
+	measure 'Exports vs Last Year %' =
+			VAR _Y = CALCULATE(MAX(fct_bilateral_trade[ref_year]), fct_bilateral_trade[trade_flow_key] = "X")
+			VAR _M = CALCULATE(MAX(fct_bilateral_trade[ref_month]), fct_bilateral_trade[trade_flow_key] = "X", fct_bilateral_trade[ref_year] = _Y)
+			VAR _Now = CALCULATE([Total Exports], fct_bilateral_trade[ref_year] = _Y)
+			VAR _Before = CALCULATE([Total Exports], fct_bilateral_trade[ref_year] = _Y - 1, fct_bilateral_trade[ref_month] <= _M)
+			RETURN IF(NOT ISBLANK(_Before), DIVIDE(_Now - _Before, _Before))
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: 6fca24c8-ca11-5122-8bef-fa18ca1f1841
+
+	/// Highlight: Imports change in words
+	measure 'Imports Note' =
+			VAR _Y = MAX(fct_bilateral_trade[ref_year])
+			VAR _M = CALCULATE(MAX(fct_bilateral_trade[ref_month]), fct_bilateral_trade[ref_year] = _Y)
+			VAR _G = [Imports vs Last Year %]
+			RETURN IF(ISBLANK(_G), "No earlier year to compare", IF(_G >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_G), "0.0%") & " vs " & IF(_M < 12, "the same months of ", "") & (_Y - 1))
+		displayFolder: 06. Report Highlights
+		lineageTag: 815039f0-97e1-54eb-b8af-d1c05a50e932
+
+	/// Highlight: Exports change in words
+	measure 'Exports Note' =
+			VAR _Y = MAX(fct_bilateral_trade[ref_year])
+			VAR _M = CALCULATE(MAX(fct_bilateral_trade[ref_month]), fct_bilateral_trade[ref_year] = _Y)
+			VAR _G = [Exports vs Last Year %]
+			RETURN IF(ISBLANK(_G), "No earlier year to compare", IF(_G >= 0, UNICHAR(9650), UNICHAR(9660)) & " " & FORMAT(ABS(_G), "0.0%") & " vs " & IF(_M < 12, "the same months of ", "") & (_Y - 1))
+		displayFolder: 06. Report Highlights
+		lineageTag: bb2d4f8e-fa30-59da-b7df-0ac6a3b960f2
+
+	/// Highlight: Imports as a multiple of exports
+	measure 'Balance Note' = "Imports are " & FORMAT(DIVIDE([Total Imports], [Total Exports]), "0.0") & "x exports"
+		displayFolder: 06. Report Highlights
+		lineageTag: 74825b5e-e4cb-5c33-a15d-f1980d1593a2
+
+	/// Highlight: Country with the largest imports in the selection
+	measure 'Largest Supplier' = MAXX(TOPN(1, FILTER(VALUES(dim_country[Country]), CALCULATE(MAX(dim_country[partner_type])) IN {"COUNTRY", "TAIWAN_PROXY"}), [Total Imports]), dim_country[Country])
+		displayFolder: 06. Report Highlights
+		lineageTag: c8c26964-2b81-5568-959a-2a1ddedb3464
+
+	/// Highlight: Its share of all imports in the selection
+	measure 'Largest Supplier Share %' =
+			VAR _Top = MAXX(TOPN(1, FILTER(VALUES(dim_country[Country]), CALCULATE(MAX(dim_country[partner_type])) IN {"COUNTRY", "TAIWAN_PROXY"}), [Total Imports]), [Total Imports])
+			RETURN DIVIDE(_Top, [Total Imports])
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: ba54d512-c22b-59de-a065-d8bbc8325992
+
+	/// Highlight: Largest supplier share in words
+	measure 'Largest Supplier Note' = FORMAT([Largest Supplier Share %], "0.0%") & " of imports"
+		displayFolder: 06. Report Highlights
+		lineageTag: 8b83ece4-9a15-5d92-b2e9-c95b7526b1d8
+
+	/// Highlight: Country with the largest exports in the selection
+	measure 'Largest Market' = MAXX(TOPN(1, FILTER(VALUES(dim_country[Country]), CALCULATE(MAX(dim_country[partner_type])) IN {"COUNTRY", "TAIWAN_PROXY"}), [Total Exports]), dim_country[Country])
+		displayFolder: 06. Report Highlights
+		lineageTag: 4f7effaa-426d-5df0-889a-626971ddaa31
+
+	/// Highlight: Its share of all exports in the selection
+	measure 'Largest Market Share %' =
+			VAR _Top = MAXX(TOPN(1, FILTER(VALUES(dim_country[Country]), CALCULATE(MAX(dim_country[partner_type])) IN {"COUNTRY", "TAIWAN_PROXY"}), [Total Exports]), [Total Exports])
+			RETURN DIVIDE(_Top, [Total Exports])
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: ec1e3820-7943-5ab9-afa5-7e47f638f484
+
+	/// Highlight: Largest market share in words
+	measure 'Largest Market Note' = FORMAT([Largest Market Share %], "0.0%") & " of exports"
+		displayFolder: 06. Report Highlights
+		lineageTag: d8f135b5-c92b-583c-b934-b48999578d5a
+
+	/// Highlight: Sector with the largest imports in the selection
+	measure 'Largest Import Sector' = MAXX(TOPN(1, VALUES(dim_industry[industry_name]), [Total Imports]), dim_industry[industry_name])
+		displayFolder: 06. Report Highlights
+		lineageTag: c84cb135-5e36-565d-8263-7098cc5bca76
+
+	/// Highlight: One-sentence summary for page 1
+	measure 'Insight Overview' =
+			VAR _Sector = [Largest Import Sector]
+			VAR _Share = DIVIDE(CALCULATE([Total Imports], dim_industry[industry_name] = _Sector), [Total Imports])
+			RETURN _Sector & " makes up " & FORMAT(_Share, "0%") & " of these imports. The largest supplier is " & [Largest Supplier] & " (" & FORMAT([Largest Supplier Share %], "0%") & "), and the largest export market is " & [Largest Market] & " (" & FORMAT([Largest Market Share %], "0%") & " of exports)."
+		displayFolder: 06. Report Highlights
+		lineageTag: d3a0e277-fbed-5ba1-b568-12dc77c98972
+
+	/// Highlight: One-sentence summary for page 2
+	measure 'Insight Trade' =
+			VAR _M = CALCULATE(MAX(fct_bilateral_trade[reporting_month]), fct_bilateral_trade[trade_flow_key] = "M")
+			VAR _G = [Import YoY %]
+			RETURN "In " & FORMAT(_M, "mmmm yyyy") & ", imports were " & IF(ISBLANK(_G), "recorded with no earlier year to compare", FORMAT(ABS(_G), "0.0%") & IF(_G >= 0, " higher", " lower") & " than a year earlier") & ". In the years selected, " & [Largest Supplier] & " supplied " & FORMAT([Largest Supplier Share %], "0%") & " of imports."
+		displayFolder: 06. Report Highlights
+		lineageTag: 89a1649c-4a71-5ad7-bd03-c636f9ad6066
+
+	/// Highlight: Month shown on the growth cards
+	measure 'Latest Month Note' =
+			VAR _M = CALCULATE(MAX(fct_bilateral_trade[reporting_month]), fct_bilateral_trade[trade_flow_key] = "M")
+			RETURN FORMAT(_M, "mmm yyyy") & " vs " & FORMAT(EDATE(_M, -12), "mmm yyyy")
+		displayFolder: 06. Report Highlights
+		lineageTag: bcdf00d2-cd50-5ac6-aad6-b5caa35ac713
+
+	/// Highlight: Months compared on the month-on-month card
+	measure 'Month Before Note' =
+			VAR _M = CALCULATE(MAX(fct_bilateral_trade[reporting_month]), fct_bilateral_trade[trade_flow_key] = "M")
+			RETURN FORMAT(_M, "mmm yyyy") & " vs " & FORMAT(EDATE(_M, -1), "mmm yyyy")
+		displayFolder: 06. Report Highlights
+		lineageTag: 580b0d3b-9143-581f-b72a-cff25734bb9b
+
+	/// Highlight: Largest supplier's share, one sector, latest full year
+	measure 'Largest Partner Share %' =
+			VAR _Year = CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE())
+			RETURN IF(HASONEVALUE(mart_sourcing_risk[industry_key]), CALCULATE(AVERAGE(mart_sourcing_risk[top_1_partner_share_pct]), mart_sourcing_risk[ref_year] = _Year, mart_sourcing_risk[trade_flow_key] = "M") / 100)
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: d60f01bf-5830-538c-bcbe-cda0c5d028de
+
+	/// Highlight: Suppliers ranked 2 and 3, one sector, latest full year
+	measure 'Second and Third Share %' = [Top 3 Partner Share] - [Largest Partner Share %]
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: 0e5b8b49-016a-572e-861b-811e57f44f1d
+
+	/// Highlight: Everyone outside the top 3, one sector, latest full year
+	measure 'All Other Suppliers %' = 1 - [Top 3 Partner Share]
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: ba5f55e5-a4ae-5cc6-b7ab-42667bca34ca
+
+	/// Highlight: HHI as a number of equal-sized suppliers
+	measure 'HHI Note' = "Like " & FORMAT(DIVIDE(10000, [HHI]), "0.0") & " equal-sized suppliers"
+		displayFolder: 06. Report Highlights
+		lineageTag: 19ca7e84-d175-51c9-b084-96407994e0f0
+
+	/// Highlight: Combined HHI as a number of equal-sized suppliers
+	measure 'HHI Combined Note' = "Like " & FORMAT(DIVIDE(10000, [HHI (China + HK Combined)]), "0.0") & " equal-sized suppliers"
+		displayFolder: 06. Report Highlights
+		lineageTag: 2525c0f9-8241-5c0c-ad8e-dc5322dfe64b
+
+	/// Highlight: Imports in the latest year with 12 reported months
+	measure 'Imports, Latest Full Year' =
+			VAR _Year = CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(), mart_sourcing_risk[is_partial_year] = FALSE())
+			RETURN CALCULATE([Total Imports], fct_bilateral_trade[ref_year] = _Year)
+		formatString: \$#,0
+		displayFolder: 06. Report Highlights
+		lineageTag: e933f1bf-908b-56bc-b40a-2c05ea27264e
+
+	/// Highlight: One-sentence summary for page 3
+	measure 'Insight Concentration' =
+			VAR _Year = CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE())
+			VAR _Name = CALCULATE(MAX(mart_sourcing_risk[top_1_partner_name]), mart_sourcing_risk[ref_year] = _Year, mart_sourcing_risk[trade_flow_key] = "M")
+			RETURN IF(HASONEVALUE(mart_sourcing_risk[industry_key]), "In " & _Year & ", " & _Name & " supplied " & FORMAT([Largest Partner Share %], "0%") & " of India's " & LOWER(SELECTEDVALUE(mart_sourcing_risk[industry_key])) & " imports, and the top 3 suppliers together supplied " & FORMAT([Top 3 Partner Share], "0%") & ".", "Choose one sector to see its summary.")
+		displayFolder: 06. Report Highlights
+		lineageTag: 040c668d-55d5-5e00-aadf-7d84e69112dc
+
+	/// Highlight: Benchmark, unit and month behind the price card
+	measure 'Benchmark Note' =
+			VAR _B = SELECTEDVALUE(dim_price_benchmark[price_benchmark_key], "Crude oil, Brent")
+			VAR _Month = CALCULATE(MAX(fct_commodity_price[price_month]), dim_price_benchmark[price_benchmark_key] = _B, NOT ISBLANK(fct_commodity_price[price_analytical]))
+			RETURN _B & ", " & CALCULATE(MAX(dim_price_benchmark[price_unit]), dim_price_benchmark[price_benchmark_key] = _B) & ", " & FORMAT(_Month, "mmm yyyy")
+		displayFolder: 06. Report Highlights
+		lineageTag: a82427d5-cb8f-5c76-b2c7-38cddf34f10e
+
+	/// Highlight: Change in the energy import bill, Mar-Aug 2025 to 2026
+	measure 'Energy Bill Change' = CALCULATE(SUM(mart_hormuz_energy_impact[total_value_change_usd]), mart_hormuz_energy_impact[window_type] = "MAR_AUG_MAIN")
+		formatString: \$#,0
+		displayFolder: 06. Report Highlights
+		lineageTag: eb3bdc04-249c-5ff4-97f5-67a8e84d5a92
+
+	/// Highlight: Change in average cost per tonne of crude oil, Mar-Aug 2025 to 2026
+	measure 'Energy Unit Cost Change %' = CALCULATE(AVERAGE(mart_hormuz_energy_impact[unit_value_change_pct]), mart_hormuz_energy_impact[window_type] = "MAR_AUG_MAIN", mart_hormuz_energy_impact[hs_code] = "2709") / 100
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: 53dca76a-1811-5670-bc61-01a2c46ca280
+
+	/// Highlight: Supplier's share of energy imports
+	measure 'Energy Supplier Share %' = DIVIDE(SUM(fct_energy_hs4_imports[trade_value_usd]), CALCULATE(SUM(fct_energy_hs4_imports[trade_value_usd]), REMOVEFILTERS(dim_country)))
+		formatString: 0%
+		displayFolder: 06. Report Highlights
+		lineageTag: 52886dec-8f9a-59ce-8a7f-e2711f8e9ffc
+
+	/// Highlight: One-sentence summary for page 4
+	measure 'Insight Energy' =
+			VAR _Price = CALCULATE(SUM(mart_hormuz_energy_impact[price_effect_usd]), mart_hormuz_energy_impact[window_type] = "MAR_AUG_MAIN")
+			VAR _Qty = CALCULATE(SUM(mart_hormuz_energy_impact[quantity_effect_usd]), mart_hormuz_energy_impact[window_type] = "MAR_AUG_MAIN")
+			RETURN "India's energy bill rose " & FORMAT([Energy Bill Change] / 1000000000, "$0.0") & "B from Mar-Aug 2025 to Mar-Aug 2026. Higher prices added " & FORMAT(_Price / 1000000000, "$0.0") & "B, and buying less took off " & FORMAT(ABS(_Qty) / 1000000000, "$0.0") & "B."
+		displayFolder: 06. Report Highlights
+		lineageTag: cb616423-4935-5e14-872e-7b4ffb97b397
+
+	/// Highlight: Start of the running disruption
+	measure 'Disruption Note' = "Since " & FORMAT(CALCULATE(MIN(mart_maritime_structural_events[event_start_date]), mart_maritime_structural_events[event_status] = "ONGOING"), "d mmm yyyy")
+		displayFolder: 06. Report Highlights
+		lineageTag: 6c4652fd-8b50-5249-8184-6080739d9266
+
+	/// Highlight: Chokepoints with a disruption that has not ended
+	measure 'Disruptions Running' = CALCULATE(COUNTROWS(mart_maritime_structural_events), mart_maritime_structural_events[event_status] = "ONGOING")
+		formatString: 0
+		displayFolder: 06. Report Highlights
+		lineageTag: 2e3e564f-0fa2-572d-ad39-0dd39a8b5bae
+
+	/// Highlight: Disruptions found in total
+	measure 'Disruptions Note' = "of " & COUNTROWS(mart_maritime_structural_events) & " found since 2021"
+		displayFolder: 06. Report Highlights
+		lineageTag: 73ceb0bd-3e5b-52f1-ae53-3fd74ed5bd89
+
+	/// Highlight: One-sentence summary for page 5
+	measure 'Insight Shipping' =
+			VAR _Now = CALCULATE(AVERAGE(mart_maritime_structural_events[avg_daily_vessels_during_event]), mart_maritime_structural_events[event_status] = "ONGOING", mart_maritime_structural_events[facility_name] = "Strait of Hormuz")
+			VAR _Normal = CALCULATE(AVERAGE(mart_maritime_structural_events[avg_pre_disruption_baseline]), mart_maritime_structural_events[event_status] = "ONGOING", mart_maritime_structural_events[facility_name] = "Strait of Hormuz")
+			VAR _Cape = CALCULATE(AVERAGE(mart_maritime_structural_events[avg_daily_vessels_during_event]), mart_maritime_structural_events[event_status] = "ONGOING", mart_maritime_structural_events[facility_name] = "Cape of Good Hope")
+			VAR _CapeN = CALCULATE(AVERAGE(mart_maritime_structural_events[avg_pre_disruption_baseline]), mart_maritime_structural_events[event_status] = "ONGOING", mart_maritime_structural_events[facility_name] = "Cape of Good Hope")
+			RETURN "Hormuz has averaged " & FORMAT(_Now, "0") & " ships a day since its disruption began, against " & FORMAT(_Normal, "0") & " normally. The Cape of Good Hope has averaged " & FORMAT(_Cape, "0") & ", against " & FORMAT(_CapeN, "0") & " normally."
+		displayFolder: 06. Report Highlights
+		lineageTag: 09bbaa62-c1be-566c-905c-f5189593d88a
+
+	/// Highlight: Planned trade downloads that are complete and checked
+	measure 'Trade Files Checked' = SUM(ops_status[trade_partitions_verified])
+		formatString: #,0
+		displayFolder: 06. Report Highlights
+		lineageTag: aa854e82-71e0-5a39-b325-62d763468544
+
+	/// Highlight: Planned trade downloads not collected yet
+	measure 'Trade Files Still Missing' = SUM(ops_status[trade_partitions_published]) - SUM(ops_status[trade_partitions_verified])
+		formatString: #,0
+		displayFolder: 06. Report Highlights
+		lineageTag: 65b14bd3-6a10-53b3-916d-a92ce6cc30fc
+
+	/// Highlight: Coverage in words
+	measure 'Coverage Note' = FORMAT([Trade Files Checked], "#,0") & " of " & FORMAT(SUM(ops_status[trade_partitions_published]), "#,0") & " planned downloads"
+		displayFolder: 06. Report Highlights
+		lineageTag: ea5574a8-0160-5a27-b550-19da658bb63e
+
+	/// Highlight: Tests in words
+	measure 'Tests Note' = FORMAT(SUM(ops_status[dbt_tests_passed]), "#,0") & " of " & FORMAT(SUM(ops_status[dbt_tests_total]), "#,0") & " data tests passed"
+		displayFolder: 06. Report Highlights
+		lineageTag: c645dca9-240c-538c-af8a-919a1fc961cb
+
+	/// Highlight: Pipeline runs in words
+	measure 'Runs Note' = SUM(ops_status[pipeline_runs_succeeded]) & " of " & SUM(ops_status[pipeline_runs_total]) & " pipeline runs finished"
+		displayFolder: 06. Report Highlights
+		lineageTag: c0eae7a1-7394-521f-ba05-b8b7f0f9e9f9
+
+	/// Highlight: One-sentence summary for page 6
+	measure 'Insight Reliability' = FORMAT(SUM(mart_data_reliability[gold_row_count]), "#,0") & " rows are published across " & COUNTROWS(mart_data_reliability) & " datasets. All " & SUM(ops_status[dbt_tests_total]) & " data tests " & IF([Test Pass Rate] = 1, "passed", "did not pass") & " in the latest run, and " & SUM(mart_data_reliability[quarantined_row_count]) & " rows were set aside as bad."
+		displayFolder: 06. Report Highlights
+		lineageTag: 0a5a62a6-39af-55b4-b88f-4affff3d6787
+
+	/// Highlight: Share of other direct exporters' sales needed to replace the whole top supplier
+	measure 'Hardest to Replace %' = DIVIDE(MAX(mart_alternative_suppliers[top_supplier_imports_usd]), CALCULATE([Exports Sold Elsewhere], mart_alternative_suppliers[is_reexport_hub] = FALSE(), mart_alternative_suppliers[linked_to_top_supplier] = FALSE()))
+		formatString: 0.0%
+		displayFolder: 06. Report Highlights
+		lineageTag: c8b8f270-d47d-52ef-9df3-c960b1ea3f59
+
+	/// Highlight: India's imports from the largest supplier of the product
+	measure 'Top Supplier Imports' = MAX(mart_alternative_suppliers[top_supplier_imports_usd])
+		formatString: \$#,0
+		displayFolder: 06. Report Highlights
+		lineageTag: 93525263-21f4-5a9d-8d06-4e857bc699b1
+
+	/// Highlight: Other direct exporters of the product
+	measure 'Direct Alternatives' = CALCULATE(DISTINCTCOUNT(mart_alternative_suppliers[supplier_name]), mart_alternative_suppliers[is_reexport_hub] = FALSE(), mart_alternative_suppliers[linked_to_top_supplier] = FALSE())
+		formatString: #,0
+		displayFolder: 06. Report Highlights
+		lineageTag: a12f3e24-453c-5c1a-a4d1-37de66b52378
+
+	/// Highlight: One-sentence summary for page 7
+	measure 'Insight Suppliers' =
+			VAR _Cut = SELECTEDVALUE('Supply Cut'[Supply Cut %], 30)
+			VAR _Big = CALCULATE(MAXX(TOPN(1, VALUES(mart_alternative_suppliers[Supplier]), [Exports Sold Elsewhere]), mart_alternative_suppliers[Supplier]), mart_alternative_suppliers[is_reexport_hub] = FALSE(), mart_alternative_suppliers[linked_to_top_supplier] = FALSE())
+			RETURN IF(HASONEVALUE(mart_alternative_suppliers[product_name]), "If India lost " & _Cut & "% of its supply from " & [Top Supplier] & ", it would need to replace " & FORMAT([Imports to Replace] / 1000000000, "$0.0") & "B a year, or " & FORMAT(CALCULATE([Share of Other Exports Needed], mart_alternative_suppliers[is_reexport_hub] = FALSE(), mart_alternative_suppliers[linked_to_top_supplier] = FALSE()), "0.0%") & " of what other direct exporters sell. The largest of them is " & _Big & ".", "Choose one product to see its summary.")
+		displayFolder: 06. Report Highlights
+		lineageTag: ebac843e-471f-5386-8429-25f4499c790b
+
+	/// Highlight: Name of the largest supplier, one sector, latest full year
+	measure 'Ranked Partners Note' =
+			VAR _Year = CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE())
+			RETURN IF(HASONEVALUE(mart_sourcing_risk[industry_key]), CALCULATE(MAX(mart_sourcing_risk[top_1_partner_name]), mart_sourcing_risk[ref_year] = _Year, mart_sourcing_risk[trade_flow_key] = "M"))
+		displayFolder: 06. Report Highlights
+		lineageTag: 56626c8e-552f-5bd4-9667-dd8a537c6fa5
+
+	/// Highlight: Year behind the sector cards
+	measure 'Full Year Note' =
+			VAR _Year = CALCULATE(MAX(mart_sourcing_risk[ref_year]), REMOVEFILTERS(mart_sourcing_risk), mart_sourcing_risk[is_partial_year] = FALSE())
+			RETURN "Imports in " & _Year
+		displayFolder: 06. Report Highlights
+		lineageTag: 4e06104c-9677-515e-aba1-5da343582818
+
+	/// Highlight: Period behind the volatility card
+	measure 'Volatility Note' = IF(NOT ISBLANK([Rolling Volatility]), "Spread of the last 12 monthly changes")
+		displayFolder: 06. Report Highlights
+		lineageTag: 3fff87c4-ffd8-50d1-a38a-9ffac2a5bc31
+
+	/// Highlight: Period of the energy comparison
+	measure 'Window Note' = IF(NOT ISBLANK([Energy Bill Change]), "Mar-Aug 2026 vs Mar-Aug 2025")
+		displayFolder: 06. Report Highlights
+		lineageTag: 56a22383-d8b7-5f4f-8644-2f0a8fdbcc4d
+
+	/// Highlight: What a revision is
+	measure 'Revisions Note' = IF(NOT ISBLANK([Revision Count]), "Old values are kept")
+		displayFolder: 06. Report Highlights
+		lineageTag: 4ce0a58d-3aa6-5956-a7fd-096ce8f08901
+
+	/// Highlight: Which dataset is newest
+	measure 'Freshness Note' = "Trade data to " & FORMAT(CALCULATE(MAX(mart_data_reliability[max_date]), mart_data_reliability[gold_table_name] = "fct_bilateral_trade"), "mmm yyyy")
+		displayFolder: 06. Report Highlights
+		lineageTag: bbde0633-bdad-575c-be15-3f769b198e9d
+
+	/// Highlight: India's imports from this supplier
+	measure 'India Buys Now' = SUM(mart_alternative_suppliers[india_imports_usd])
+		formatString: \$#,0
+		displayFolder: 06. Report Highlights
+		lineageTag: 81f1d949-3fef-502f-af8f-590470b6c11d
+
+	/// Highlight: Product and year behind the supplier cards
+	measure 'Product Note' = SELECTEDVALUE(mart_alternative_suppliers[product_name], "Choose one product")
+		displayFolder: 06. Report Highlights
+		lineageTag: ca46b463-ad74-5944-9e5b-ec27a163eff1
+
+	/// Highlight: Value of the largest supplier's sales to India
+	measure 'Top Supplier Note' = FORMAT([Top Supplier Imports] / 1000000000, "$0.0") & "B in " & MAX(mart_alternative_suppliers[ref_year])
+		displayFolder: 06. Report Highlights
+		lineageTag: 0a94eb6b-1618-5202-860f-a5cfeb0baf1a
+
+	/// Highlight: Chosen supply cut in words
+	measure 'Cut Note' = "a year, if " & SELECTEDVALUE('Supply Cut'[Supply Cut %], 30) & "% is lost"
+		displayFolder: 06. Report Highlights
+		lineageTag: b71b4da3-c558-51e1-9f52-0432ce633ed3
+
+	/// Highlight: What the share needed is measured against
+	measure 'Needed Note' = "of other direct exporters' sales" & IF(ISBLANK([Top Supplier]), "")
+		displayFolder: 06. Report Highlights
+		lineageTag: 2dbd6558-a5ae-5c03-b2f6-05527060c381
+
+	/// Highlight: Who is counted
+	measure 'Alternatives Note' = IF([Direct Alternatives] > 0, "not counting re-export hubs")
+		displayFolder: 06. Report Highlights
+		lineageTag: 92d60e06-c9dc-52b4-a3fa-3b32d0004757
+
 	column Dummy
 		lineageTag: 65863958-b218-4808-91d4-1c8474ed6e23
 		isNameInferred

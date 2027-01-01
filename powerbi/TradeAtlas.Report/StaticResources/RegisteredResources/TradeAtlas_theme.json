@@ -3,12 +3,12 @@
   "dataColors": [
     "#1F5FBF",
     "#E07A1F",
-    "#12876F",
+    "#0F9B8E",
     "#8A4FBF",
+    "#D6336C",
     "#5B7FA6",
     "#B5533C",
-    "#4F8A3A",
-    "#9A6B1F"
+    "#4F8A3A"
   ],
   "background": "#FFFFFF",
   "foreground": "#1C2B3F",
@@ -55,7 +55,7 @@
                 "color": "#DDE4EE"
               }
             },
-            "radius": 8
+            "radius": 6
           }
         ],
         "title": [
@@ -196,9 +196,7 @@
               }
             },
             "fontSize": 9,
-            "labelPosition": "OutsideEnd",
-            "labelDisplayUnits": 1000000000,
-            "labelPrecision": 0
+            "labelPosition": "OutsideEnd"
           }
         ],
         "valueAxis": [

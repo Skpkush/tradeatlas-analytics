@@ -13,6 +13,22 @@ An end-to-end, revision-aware analytical intelligence platform monitoring global
 ![Exports by country, 2021 to 2025](docs/images/app_global_trade.jpg)
 *Compare any reporting countries. Source: UN Comtrade.*
 
+## Power BI Report
+
+Seven pages, published to Microsoft Fabric. Each page starts with its main point in one sentence and explains how to read it. The report needs a Power BI sign-in, so here is what it looks like.
+
+![Power BI overview page with India's imports, exports, sector shares and largest partners](docs/images/powerbi_overview.jpg)
+*India's trade in energy, electronics and medicines. Source: UN Comtrade.*
+
+![Power BI page showing why India's energy import bill rose in 2026](docs/images/powerbi_energy.jpg)
+*Price and quantity effects on India's energy bill. Sources: World Bank, UN Comtrade.*
+
+![Power BI page showing ships per day at Hormuz, Bab el-Mandeb, Suez and the Cape of Good Hope](docs/images/powerbi_shipping.jpg)
+*Ships per day at four chokepoints. Source: IMF PortWatch.*
+
+![Power BI page ranking other suppliers of chips and the hardest products to replace](docs/images/powerbi_suppliers.jpg)
+*Who else could supply India, product by product. Source: UN Comtrade.*
+
 ## Architecture Overview
 
 TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** and also built and checked on **Databricks** ([how to run it](databricks/README.md)).

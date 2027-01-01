@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "page6_header",
   "position": {
-    "x": 0,
-    "y": 0,
-    "z": 0,
+    "x": 212,
+    "y": 8,
+    "z": 3,
     "height": 56,
-    "width": 1280,
-    "tabOrder": 0
+    "width": 860,
+    "tabOrder": 3
   },
   "visual": {
     "visualType": "textbox",
@@ -21,16 +21,9 @@
                   {
                     "value": "Can You Trust the Data?",
                     "textStyle": {
-                      "fontSize": "18pt",
-                      "fontWeight": "bold",
-                      "color": "#FFFFFF"
-                    }
-                  },
-                  {
-                    "value": "    Coverage, tests, revisions and freshness",
-                    "textStyle": {
-                      "fontSize": "10pt",
-                      "color": "#C9D6EA"
+                      "fontSize": "20pt",
+                      "color": "#12263F",
+                      "fontWeight": "bold"
                     }
                   }
                 ]
@@ -47,25 +40,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#12263F'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
+                  "Value": "false"
                 }
               }
             }
@@ -85,20 +60,47 @@
           }
         }
       ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
       "padding": [
         {
           "properties": {
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "20D"
+                  "Value": "0D"
                 }
               }
             },
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }

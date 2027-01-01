@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p4_hormuz_lmdi",
   "position": {
-    "x": 20,
-    "y": 214,
-    "z": 4,
-    "height": 570,
-    "width": 620,
-    "tabOrder": 4
+    "x": 824,
+    "y": 222,
+    "z": 17,
+    "height": 327,
+    "width": 600,
+    "tabOrder": 17
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -23,10 +23,11 @@
                       "Entity": "mart_hormuz_energy_impact"
                     }
                   },
-                  "Property": "fuel_name"
+                  "Property": "Fuel"
                 }
               },
-              "queryRef": "mart_hormuz_energy_impact.fuel_name"
+              "queryRef": "mart_hormuz_energy_impact.Fuel",
+              "displayName": "Fuel"
             }
           ]
         },
@@ -49,7 +50,7 @@
                 }
               },
               "queryRef": "Sum(mart_hormuz_energy_impact.price_effect_usd)",
-              "displayName": "Price effect"
+              "displayName": "Higher prices"
             },
             {
               "field": {
@@ -68,7 +69,7 @@
                 }
               },
               "queryRef": "Sum(mart_hormuz_energy_impact.quantity_effect_usd)",
-              "displayName": "Quantity effect"
+              "displayName": "Smaller quantity"
             },
             {
               "field": {
@@ -93,6 +94,97 @@
         }
       }
     },
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000000D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D6336C'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(mart_hormuz_energy_impact.price_effect_usd)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F9B8E'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(mart_hormuz_energy_impact.quantity_effect_usd)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F5FBF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(mart_hormuz_energy_impact.total_value_change_usd)"
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -107,7 +199,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Why Energy Import Costs Changed, Mar-Aug 2025 to 2026'"
+                  "Value": "'Why India''s Energy Bill Changed'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'US$ billions, March to August 2026 against 2025'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

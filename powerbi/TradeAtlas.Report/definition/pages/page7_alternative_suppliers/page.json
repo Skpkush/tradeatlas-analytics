@@ -3,6 +3,18 @@
   "name": "page7_alternative_suppliers",
   "displayName": "7. Alternative Suppliers",
   "displayOption": "FitToPage",
-  "height": 800,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "p7_slicer_product",
+      "target": "p7_hardest",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p7_slicer_product",
+      "target": "p7_scatter",
+      "type": "NoFilter"
+    }
+  ]
 }

@@ -3,6 +3,13 @@
   "name": "page3_sourcing_risk",
   "displayName": "3. Supply Chain Risk (HS2)",
   "displayOption": "FitToPage",
-  "height": 800,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": [
+    {
+      "source": "p3_slicer_sector",
+      "target": "p3_sectors",
+      "type": "NoFilter"
+    }
+  ]
 }

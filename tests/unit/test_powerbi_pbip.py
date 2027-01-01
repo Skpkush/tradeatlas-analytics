@@ -155,3 +155,37 @@ def test_every_page_has_a_title_band_and_page_buttons_and_nothing_overlaps() -> 
                 apart_x = a["x"] + a["width"] <= b["x"] or b["x"] + b["width"] <= a["x"]
                 apart_y = a["y"] + a["height"] <= b["y"] or b["y"] + b["height"] <= a["y"]
                 assert apart_x or apart_y, (page_dir.name, a, b)
+
+
+def test_every_page_explains_itself_and_has_enough_charts() -> None:
+    plain = {"textbox", "pageNavigator", "card", "slicer"}
+    for page_dir in (PBI_ROOT / "TradeAtlas.Report/definition/pages").glob("page*_*"):
+        visuals = {f.parent.name: json.loads(f.read_text(encoding="utf-8")) for f in page_dir.glob("visuals/*/visual.json")}
+        page = page_dir.name.split("_")[0]
+        assert "How to read this page" in json.dumps(visuals[f"{page}_guide"])
+        assert visuals[f"{page}_insight"]["visual"]["visualType"] == "card"
+        assert sum(v["visual"]["visualType"] not in plain for v in visuals.values()) >= 4, page
+
+
+def test_every_measure_and_column_used_in_the_report_exists() -> None:
+    tables = PBI_ROOT / "TradeAtlas.SemanticModel/definition/tables"
+    known = {
+        f.stem: set(re.findall(r"^\t(?:measure|column) '?(.+?)'?(?: =.*)?$", f.read_text(encoding="utf-8"), re.MULTILINE))
+        for f in tables.glob("*.tmdl")
+    }
+
+    def check(node: object, name: str) -> None:
+        if isinstance(node, dict):
+            for kind in ("Measure", "Column"):
+                field = node.get(kind)
+                entity = field.get("Expression", {}).get("SourceRef", {}).get("Entity") if isinstance(field, dict) else None
+                if entity:
+                    assert field["Property"] in known[entity], (name, entity, field["Property"])
+            for child in node.values():
+                check(child, name)
+        elif isinstance(node, list):
+            for child in node:
+                check(child, name)
+
+    for name, visual in _visuals().items():
+        check(visual, name)

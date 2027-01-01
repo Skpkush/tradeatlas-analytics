@@ -3,6 +3,7 @@
   "name": "page4_commodity_hormuz",
   "displayName": "4. Commodity & Hormuz Impact",
   "displayOption": "FitToPage",
-  "height": 800,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": []
 }

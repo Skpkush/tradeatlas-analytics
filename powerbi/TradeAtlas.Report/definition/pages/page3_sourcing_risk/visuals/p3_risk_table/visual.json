@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p3_risk_table",
   "position": {
-    "x": 560,
-    "y": 294,
-    "z": 6,
-    "height": 490,
-    "width": 700,
-    "tabOrder": 6
+    "x": 722,
+    "y": 561,
+    "z": 20,
+    "height": 327,
+    "width": 702,
+    "tabOrder": 20
   },
   "visual": {
     "visualType": "tableEx",
@@ -28,20 +28,6 @@
               },
               "queryRef": "mart_sourcing_risk.ref_year",
               "displayName": "Year"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_sourcing_risk"
-                    }
-                  },
-                  "Property": "hs2_code"
-                }
-              },
-              "queryRef": "mart_sourcing_risk.hs2_code",
-              "displayName": "HS2"
             },
             {
               "field": {
@@ -101,6 +87,26 @@
                           "Entity": "mart_sourcing_risk"
                         }
                       },
+                      "Property": "top_3_partner_share_pct"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(mart_sourcing_risk.top_3_partner_share_pct)",
+              "displayName": "Top 3, %",
+              "format": "0.0"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_sourcing_risk"
+                        }
+                      },
                       "Property": "hhi_as_reported"
                     }
                   },
@@ -128,31 +134,28 @@
                 }
               },
               "queryRef": "Sum(mart_sourcing_risk.hhi_china_hk_combined)",
-              "displayName": "HHI, China + HK",
+              "displayName": "China + HK",
               "format": "#,0"
-            },
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "mart_sourcing_risk"
-                        }
-                      },
-                      "Property": "special_or_nes_share_pct"
-                    }
-                  },
-                  "Function": 1
-                }
-              },
-              "queryRef": "Sum(mart_sourcing_risk.special_or_nes_share_pct)",
-              "displayName": "Unspecified, %",
-              "format": "0.0"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "mart_sourcing_risk"
+                  }
+                },
+                "Property": "ref_year"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {
@@ -163,6 +166,32 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
                 }
               }
             }
@@ -184,7 +213,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Largest Partner by Year (2022 Onward Not Directly Comparable With 2021)'"
+                  "Value": "'Largest Partner by Year'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'2023 onward is recorded differently, so compare it with earlier years carefully'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

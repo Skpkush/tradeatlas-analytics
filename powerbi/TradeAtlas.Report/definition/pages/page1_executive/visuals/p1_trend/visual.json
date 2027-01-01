@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p1_trend",
   "position": {
-    "x": 20,
-    "y": 294,
-    "z": 5,
-    "height": 490,
-    "width": 740,
-    "tabOrder": 5
+    "x": 212,
+    "y": 222,
+    "z": 16,
+    "height": 327,
+    "width": 600,
+    "tabOrder": 16
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "areaChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,10 +23,10 @@
                       "Entity": "dim_date"
                     }
                   },
-                  "Property": "date_day"
+                  "Property": "month_start"
                 }
               },
-              "queryRef": "dim_date.date_day"
+              "queryRef": "dim_date.month_start"
             }
           ]
         },
@@ -43,7 +43,8 @@
                   "Property": "Total Imports"
                 }
               },
-              "queryRef": "_Measures.Total Imports"
+              "queryRef": "_Measures.Total Imports",
+              "displayName": "Imports"
             },
             {
               "field": {
@@ -56,11 +57,99 @@
                   "Property": "Total Exports"
                 }
               },
-              "queryRef": "_Measures.Total Exports"
+              "queryRef": "_Measures.Total Exports",
+              "displayName": "Exports"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000000D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "0L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1F5FBF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Total Imports"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F9B8E'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Total Exports"
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -76,7 +165,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Monthly India Imports (CIF) vs Exports (FOB)'"
+                  "Value": "'Imports and Exports by Month'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'US$ billions, all years'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

@@ -3,6 +3,7 @@
   "name": "page5_maritime_activity",
   "displayName": "5. Maritime Disruptions",
   "displayOption": "FitToPage",
-  "height": 800,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": []
 }

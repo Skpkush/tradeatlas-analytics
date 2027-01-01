@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p2_regime_table",
   "position": {
-    "x": 640,
-    "y": 294,
-    "z": 6,
-    "height": 490,
-    "width": 620,
-    "tabOrder": 6
+    "x": 824,
+    "y": 561,
+    "z": 21,
+    "height": 327,
+    "width": 600,
+    "tabOrder": 21
   },
   "visual": {
     "visualType": "tableEx",
@@ -28,20 +28,6 @@
               },
               "queryRef": "mart_sourcing_risk.ref_year",
               "displayName": "Year"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_sourcing_risk"
-                    }
-                  },
-                  "Property": "hs2_code"
-                }
-              },
-              "queryRef": "mart_sourcing_risk.hs2_code",
-              "displayName": "HS2"
             },
             {
               "field": {
@@ -73,34 +59,6 @@
             },
             {
               "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_sourcing_risk"
-                    }
-                  },
-                  "Property": "hs_regime"
-                }
-              },
-              "queryRef": "mart_sourcing_risk.hs_regime",
-              "displayName": "Product codes"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_sourcing_risk"
-                    }
-                  },
-                  "Property": "partner_basis_regime"
-                }
-              },
-              "queryRef": "mart_sourcing_risk.partner_basis_regime",
-              "displayName": "Partner basis"
-            },
-            {
-              "field": {
                 "Aggregation": {
                   "Expression": {
                     "Column": {
@@ -116,11 +74,82 @@
                 }
               },
               "queryRef": "Sum(mart_sourcing_risk.total_bilateral_usd)",
-              "displayName": "Total value",
+              "displayName": "Total",
               "format": "\\$#,0,,,.0\\B"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_sourcing_risk"
+                        }
+                      },
+                      "Property": "active_ranked_partners"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(mart_sourcing_risk.active_ranked_partners)",
+              "displayName": "Countries",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_sourcing_risk"
+                    }
+                  },
+                  "Property": "top_1_partner_name"
+                }
+              },
+              "queryRef": "mart_sourcing_risk.top_1_partner_name",
+              "displayName": "Largest partner"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "mart_sourcing_risk"
+                        }
+                      },
+                      "Property": "top_1_partner_share_pct"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Sum(mart_sourcing_risk.top_1_partner_share_pct)",
+              "displayName": "Its share, %",
+              "format": "0.0"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "mart_sourcing_risk"
+                  }
+                },
+                "Property": "ref_year"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
     },
     "objects": {
@@ -131,6 +160,32 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
                 }
               }
             }
@@ -152,7 +207,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Yearly Totals and Recording Rules'"
+                  "Value": "'Yearly Totals'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'US$ billions; 2026 covers January to August'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

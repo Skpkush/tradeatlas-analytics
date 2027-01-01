@@ -3,6 +3,7 @@
   "name": "page2_india_trade",
   "displayName": "2. India Trade Intelligence",
   "displayOption": "FitToPage",
-  "height": 800,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": []
 }

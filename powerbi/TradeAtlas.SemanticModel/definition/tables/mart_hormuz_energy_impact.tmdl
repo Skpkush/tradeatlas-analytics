@@ -1,6 +1,14 @@
 table mart_hormuz_energy_impact
 	lineageTag: f46582db-c8ad-4955-9ac1-57a42681fe18
 
+	/// Short fuel name
+	column Fuel = SWITCH(mart_hormuz_energy_impact[hs_code], "2701", "Coal", "2709", "Crude oil", "2710", "Refined fuels", "2711", "Gas and LNG", mart_hormuz_energy_impact[fuel_name])
+		lineageTag: af4f428a-811c-5122-8770-5024709c6a72
+		summarizeBy: none
+		isDataTypeInferred
+
+		annotation SummarizationSetBy = Automatic
+
 	column hormuz_impact_key
 		dataType: string
 		lineageTag: 24e1f5d7-39dc-4dae-b4aa-79fcf4f0cc09

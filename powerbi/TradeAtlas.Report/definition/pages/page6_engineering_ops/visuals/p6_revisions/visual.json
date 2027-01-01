@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p6_revisions",
   "position": {
-    "x": 650,
-    "y": 460,
-    "z": 7,
-    "height": 324,
-    "width": 610,
-    "tabOrder": 7
+    "x": 722,
+    "y": 561,
+    "z": 19,
+    "height": 327,
+    "width": 396,
+    "tabOrder": 19
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,10 +23,11 @@
                       "Entity": "mart_data_reliability"
                     }
                   },
-                  "Property": "gold_table_name"
+                  "Property": "Dataset"
                 }
               },
-              "queryRef": "mart_data_reliability.gold_table_name"
+              "queryRef": "mart_data_reliability.Dataset",
+              "displayName": "Dataset"
             }
           ]
         },
@@ -49,11 +50,103 @@
                 }
               },
               "queryRef": "Sum(mart_data_reliability.revision_count)",
-              "displayName": "Revisions"
+              "displayName": "Changed later",
+              "format": "#,0"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "mart_data_reliability"
+                      }
+                    },
+                    "Property": "revision_count"
+                  }
+                },
+                "Function": 0
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
+    },
+    "objects": {
+      "categoryAxis": [
+        {
+          "properties": {
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "45L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "defaultColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A84F12'"
+                    }
+                  }
+                }
+              }
+            },
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#A84F12'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -69,22 +162,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Published Values That Sources Later Changed'"
+                  "Value": "'Figures Sources Changed Later'"
                 }
               }
             }
           }
         }
-      ]
-    },
-    "objects": {
-      "labels": [
+      ],
+      "subTitle": [
         {
           "properties": {
-            "labelDisplayUnits": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Old values are kept'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

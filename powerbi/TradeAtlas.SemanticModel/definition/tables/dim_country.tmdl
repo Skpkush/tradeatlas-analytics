@@ -1,6 +1,14 @@
 table dim_country
 	lineageTag: 9a57d4bf-0484-4041-91ed-fee7f18b5e9c
 
+	/// Country name, short form
+	column Country = SUBSTITUTE(dim_country[country_name], " (reported as Other Asia, nes)", "")
+		lineageTag: cd717c71-d3cd-5535-823a-3d53c827d45d
+		summarizeBy: none
+		isDataTypeInferred
+
+		annotation SummarizationSetBy = Automatic
+
 	column country_key
 		dataType: int64
 		lineageTag: 90e95795-8322-4f8b-b6e1-6bd59801dcf9

@@ -1,6 +1,14 @@
 table mart_data_reliability
 	lineageTag: 375693af-5799-483a-a5b2-720a981c9d2e
 
+	/// Dataset name in plain words
+	column Dataset = SWITCH(mart_data_reliability[gold_table_name], "fct_bilateral_trade", "India's monthly trade", "fct_chokepoint_activity", "Ships at chokepoints", "fct_commodity_price", "World prices", "fct_port_activity", "Ships at Indian ports", "trade_annual", "World exports by product", mart_data_reliability[gold_table_name])
+		lineageTag: 443ec8ba-a1d2-5435-a58c-f9539886b62d
+		summarizeBy: none
+		isDataTypeInferred
+
+		annotation SummarizationSetBy = Automatic
+
 	column domain_name
 		dataType: string
 		lineageTag: 56ed9a9e-4062-45c0-95e9-b38f03ba6832

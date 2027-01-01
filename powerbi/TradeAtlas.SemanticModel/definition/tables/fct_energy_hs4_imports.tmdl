@@ -1,6 +1,14 @@
 table fct_energy_hs4_imports
 	lineageTag: 674eef3e-897c-4597-847b-b5c77a549c51
 
+	/// Short fuel name
+	column Fuel = SWITCH(fct_energy_hs4_imports[hs_code], "2701", "Coal", "2709", "Crude oil", "2710", "Refined fuels", "2711", "Gas and LNG", fct_energy_hs4_imports[fuel_name])
+		lineageTag: f170a5d6-7e4e-55a2-8929-d3b729c0ac3d
+		summarizeBy: none
+		isDataTypeInferred
+
+		annotation SummarizationSetBy = Automatic
+
 	column trade_business_key
 		dataType: string
 		lineageTag: fe93074a-5a6b-4afd-a144-df638aeb3cc7

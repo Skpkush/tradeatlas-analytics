@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p5_chokepoint_daily",
   "position": {
-    "x": 20,
-    "y": 214,
-    "z": 2,
-    "height": 300,
-    "width": 1240,
-    "tabOrder": 2
+    "x": 212,
+    "y": 222,
+    "z": 16,
+    "height": 327,
+    "width": 804,
+    "tabOrder": 16
   },
   "visual": {
     "visualType": "lineChart",
@@ -49,7 +49,7 @@
                 }
               },
               "queryRef": "Sum(fct_chokepoint_activity.transit_count_total)",
-              "displayName": "Vessels per day"
+              "displayName": "Ships per day"
             }
           ]
         },
@@ -72,6 +72,187 @@
         }
       }
     },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E07A1F'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dim_chokepoint"
+                          }
+                        },
+                        "Property": "chokepoint_name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Strait of Hormuz'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8A4FBF'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dim_chokepoint"
+                          }
+                        },
+                        "Property": "chokepoint_name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Bab el-Mandeb Strait'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D6336C'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dim_chokepoint"
+                          }
+                        },
+                        "Property": "chokepoint_name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Suez Canal'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F9B8E'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "dim_chokepoint"
+                          }
+                        },
+                        "Property": "chokepoint_name"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Cape of Good Hope'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -86,7 +267,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Average Daily Vessel Transits by Month'"
+                  "Value": "'Ships per Day at Four Chokepoints'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Monthly average'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

@@ -1,5 +1,13 @@
 table mart_alternative_suppliers
 
+	/// Supplier name, short form
+	column Supplier = SUBSTITUTE(mart_alternative_suppliers[supplier_name], " (reported as Other Asia, nes)", "")
+		lineageTag: 5c6dfe57-9f40-56f5-80fe-dad67758b654
+		summarizeBy: none
+		isDataTypeInferred
+
+		annotation SummarizationSetBy = Automatic
+
 	column alternative_supplier_key
 		dataType: string
 		sourceColumn: alternative_supplier_key

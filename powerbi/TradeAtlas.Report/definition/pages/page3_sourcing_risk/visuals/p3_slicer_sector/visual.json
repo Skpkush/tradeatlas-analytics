@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p3_slicer_sector",
   "position": {
-    "x": 20,
-    "y": 214,
-    "z": 7,
-    "height": 70,
-    "width": 610,
-    "tabOrder": 7
+    "x": 1092,
+    "y": 8,
+    "z": 5,
+    "height": 56,
+    "width": 332,
+    "tabOrder": 5
   },
   "visual": {
     "visualType": "slicer",
@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "mart_sourcing_risk"
+                      "Entity": "dim_industry"
                     }
                   },
-                  "Property": "industry_key"
+                  "Property": "industry_name"
                 }
               },
-              "queryRef": "mart_sourcing_risk.industry_key"
+              "queryRef": "dim_industry.industry_name"
             }
           ]
         }
@@ -68,7 +68,7 @@
                 "From": [
                   {
                     "Name": "t",
-                    "Entity": "mart_sourcing_risk",
+                    "Entity": "dim_industry",
                     "Type": 0
                   }
                 ],
@@ -84,7 +84,7 @@
                                   "Source": "t"
                                 }
                               },
-                              "Property": "industry_key"
+                              "Property": "industry_name"
                             }
                           }
                         ],
@@ -134,7 +134,48 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sector (cards: imports, latest full year)'"
+                  "Value": "'Sector'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
                 }
               }
             }

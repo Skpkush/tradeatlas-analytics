@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p5_structural_events",
   "position": {
-    "x": 20,
-    "y": 524,
-    "z": 1,
-    "height": 260,
-    "width": 1240,
-    "tabOrder": 1
+    "x": 926,
+    "y": 561,
+    "z": 20,
+    "height": 327,
+    "width": 498,
+    "tabOrder": 20
   },
   "visual": {
     "visualType": "tableEx",
@@ -46,41 +46,6 @@
             },
             {
               "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_maritime_structural_events"
-                    }
-                  },
-                  "Property": "detected_date"
-                }
-              },
-              "queryRef": "mart_maritime_structural_events.detected_date",
-              "displayName": "Detected",
-              "format": "d MMM yyyy"
-            },
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "mart_maritime_structural_events"
-                        }
-                      },
-                      "Property": "duration_days"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "Sum(mart_maritime_structural_events.duration_days)",
-              "displayName": "Days",
-              "format": "#,0"
-            },
-            {
-              "field": {
                 "Aggregation": {
                   "Expression": {
                     "Column": {
@@ -96,8 +61,8 @@
                 }
               },
               "queryRef": "Sum(mart_maritime_structural_events.max_depth_pct)",
-              "displayName": "Largest change, %",
-              "format": "0.0"
+              "displayName": "Peak, %",
+              "format": "+0;-0"
             },
             {
               "field": {
@@ -125,7 +90,7 @@
                 }
               },
               "queryRef": "mart_maritime_structural_events.recovery_date",
-              "displayName": "Recovered",
+              "displayName": "Ended",
               "format": "d MMM yyyy"
             }
           ]
@@ -162,6 +127,32 @@
             }
           }
         }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -178,7 +169,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sustained Disruptions Against the 2021-2022 Baseline (Ships With Trackers Off Are Not Counted)'"
+                  "Value": "'All Sustained Disruptions'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Compared with 2021-2022'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

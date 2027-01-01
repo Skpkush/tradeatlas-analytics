@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.7.0/schema.json",
   "name": "p7_table",
   "position": {
-    "x": 650,
-    "y": 294,
-    "z": 8,
-    "height": 490,
-    "width": 610,
-    "tabOrder": 8
+    "x": 212,
+    "y": 561,
+    "z": 20,
+    "height": 327,
+    "width": 702,
+    "tabOrder": 20
   },
   "visual": {
     "visualType": "tableEx",
@@ -23,10 +23,10 @@
                       "Entity": "mart_alternative_suppliers"
                     }
                   },
-                  "Property": "supplier_name"
+                  "Property": "Supplier"
                 }
               },
-              "queryRef": "mart_alternative_suppliers.supplier_name",
+              "queryRef": "mart_alternative_suppliers.Supplier",
               "displayName": "Country"
             },
             {
@@ -60,6 +60,21 @@
             },
             {
               "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "India Buys Now"
+                }
+              },
+              "queryRef": "_Measures.India Buys Now",
+              "displayName": "India buys now",
+              "format": "\\$#,0,,.0\\M"
+            },
+            {
+              "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
@@ -71,20 +86,6 @@
               },
               "queryRef": "mart_alternative_suppliers.supplier_ref_year",
               "displayName": "Data year"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "mart_alternative_suppliers"
-                    }
-                  },
-                  "Property": "already_supplies_india"
-                }
-              },
-              "queryRef": "mart_alternative_suppliers.already_supplies_india",
-              "displayName": "Sells to India now"
             }
           ]
         }
@@ -120,6 +121,32 @@
             }
           }
         }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -136,7 +163,45 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Alternatives in Detail (Re-export Hubs Hidden)'"
+                  "Value": "'Other Suppliers in Detail'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Countries that mainly re-export are hidden'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5A6A80'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

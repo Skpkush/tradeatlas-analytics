@@ -3,6 +3,7 @@
   "name": "page6_engineering_ops",
   "displayName": "6. Engineering Operations",
   "displayOption": "FitToPage",
-  "height": 800,
-  "width": 1280
+  "height": 900,
+  "width": 1440,
+  "visualInteractions": []
 }
