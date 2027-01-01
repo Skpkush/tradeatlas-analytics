@@ -15,6 +15,7 @@ from ingestion.config.settings import get_settings
 from ingestion.connectors.comtrade import ComtradeConnector
 from ingestion.orchestration.backfill_comtrade import run_comtrade_backfill
 from ingestion.orchestration.backfill_energy_hs4 import run_energy_hs4_backfill
+from ingestion.orchestration.backfill_products_hs4 import run_products_backfill
 from monitoring.coverage_registry import CoverageRegistry
 
 console = Console()
@@ -95,6 +96,10 @@ def run_comtrade_refresh() -> dict[str, list[str]]:
         run_comtrade_backfill(levels=[2], periods=hs2, register_unexecuted_levels=[4, 6], force=True)
     if energy:
         run_energy_hs4_backfill(periods=energy, force=True)
+    if hs2:
+        run_products_backfill(periods=hs2, force=True)
+    # Also retry months that are still missing or whose last refresh failed
+    run_products_backfill()
     return {"trade_hs2": hs2, "trade_hs4_energy": energy}
 
 

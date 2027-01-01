@@ -63,10 +63,13 @@ $env:TRADEATLAS_DUCKDB_PATH = "data/warehouse/tradeatlas_sample.duckdb"
 # 3. Backfill yearly trade for all countries (waits when the free quota runs out; rerun to fill gaps)
 .\.venv\Scripts\python -m ingestion.connectors.comtrade_annual
 
-# 4. Verify upstream coverage, partner sums, grain uniqueness, and per-domain Gold gates
+# 4. Backfill monthly trade for 71 products (HS4). Takes a few hours; stop and rerun at any time
+.\.venv\Scripts\python -m ingestion.orchestration.backfill_products_hs4
+
+# 5. Verify upstream coverage, partner sums, grain uniqueness, and per-domain Gold gates
 .\.venv\Scripts\python -m monitoring.reconciliation
 
-# 5. Build Staging, Silver, and approved Gold models + run all dbt tests
+# 6. Build Staging, Silver, and approved Gold models + run all dbt tests
 .\.venv\Scripts\dbt build --project-dir dbt --profiles-dir dbt
 ```
 
@@ -76,9 +79,15 @@ $env:TRADEATLAS_DUCKDB_PATH = "data/warehouse/tradeatlas_sample.duckdb"
 ```
 This fetches new or revised data, checks the domain gates, runs dbt, and exports data for the app and Power BI. It stops before exporting if a published domain's gate is `BLOCKED` or a dbt test fails. If a source is temporarily unavailable, the last verified data is kept and the run is logged as `partial`.
 
-To run it every Monday at 9:00 on Windows, register it once from the repository folder:
+### Update the Live App Every Month
 ```powershell
-Register-ScheduledTask -TaskName "TradeAtlas refresh" -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9am) -Action (New-ScheduledTaskAction -Execute "$PWD\.venv\Scripts\python.exe" -Argument "-m ingestion.orchestration.run_pipeline --live" -WorkingDirectory "$PWD")
+.\.venv\Scripts\python -m monitoring.propose_update
+```
+This runs the refresh above, tests the app with the new data, and opens a pull request. The live app changes only when you merge it. It needs a signed-in [GitHub CLI](https://cli.github.com/).
+
+To run it on the 5th of every month on Windows, register it once from the repository folder:
+```powershell
+schtasks /Create /TN "TradeAtlas monthly update" /SC MONTHLY /D 5 /ST 10:00 /TR "cmd /c cd /d \"$PWD\" && .venv\Scripts\python.exe -m monitoring.propose_update"
 ```
 GitHub also checks weekly that the sources still answer and that the published data is not too old. It opens an issue if either check fails.
 

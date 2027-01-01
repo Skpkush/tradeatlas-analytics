@@ -52,14 +52,292 @@ def _load_all() -> dict[str, pd.DataFrame]:
         "mart_mirror_reconciliation",
         "mart_price_import_link",
         "mart_data_revisions",
+        "mart_product_trade_monthly",
+        "mart_product_partners_12m",
     ]
-    return {n: load_gold_table(n) for n in names}
+    tables = {n: load_gold_table(n) for n in names}
+    for table in tables.values():
+        for column in table.columns[table.columns.str.endswith("_name")]:
+            table[column] = table[column].replace("Taiwan (reported as Other Asia, nes)", "Taiwan")
+        if "fuel_name" in table:
+            table["fuel_name"] = table["fuel_name"].str.replace(r" \(HS \d+\)", "", regex=True).replace(FUEL_NAMES)
+    return tables
 
 
 def _rename_lines(fig: go.Figure, names: dict[str, str]) -> None:
     """Show readable legend and hover names instead of column names."""
     fig.for_each_trace(
         lambda t: t.update(name=names[t.name], hovertemplate=t.hovertemplate.replace(t.name, names[t.name]))
+    )
+
+
+SECTOR_COLORS = {"Energy": "#E07A1F", "Electronics": "#8A4FBF", "Pharmaceuticals": "#D6336C"}
+FLOW_COLORS = {"Imports": "#1F5FBF", "Exports": "#0F9B8E"}
+GREY = "#9AA8BA"
+FUEL_NAMES = {
+    "Crude Petroleum Oils": "Crude oil",
+    "Refined Petroleum Oils": "Refined fuels",
+    "Petroleum Gases / LNG": "Gas and LNG",
+}
+DIRECTIONS = {"STRUCTURAL_DROP": "Fewer ships", "STRUCTURAL_REROUTING_SURGE": "More ships"}
+DATASET_NAMES = {
+    "fct_bilateral_trade": "India's monthly trade",
+    "fct_commodity_price": "World prices",
+    "fct_port_activity": "Ships at Indian ports",
+    "fct_chokepoint_activity": "Ships at chokepoints",
+    "trade_annual": "World exports by product",
+}
+DOMAIN_NAMES = {
+    "maritime": "Shipping",
+    "commodity": "World prices",
+    "trade_hs2": "India's trade by sector",
+    "trade_hs4_energy": "India's energy imports",
+    "trade_hs4": "India's trade by product (HS4)",
+    "trade_hs6": "India's trade by detailed product (HS6)",
+    "trade_annual": "World exports by product, yearly",
+}
+STYLE = """
+<style>
+.block-container {padding-top: 3.2rem; max-width: 1280px;}
+.hero {background: linear-gradient(120deg, #10263F 0%, #1F5FBF 100%); border-radius: 14px; padding: 1.5rem 1.8rem; color: #FFFFFF;}
+.hero .name {font-size: 2rem; font-weight: 700; line-height: 1.2;}
+.hero .line {font-size: 1.05rem; margin: .35rem 0 .9rem; color: #E6EEF9;}
+.hero .chip {display: inline-block; background: rgba(255,255,255,.16); border-radius: 999px; padding: .2rem .75rem; margin: 0 .4rem .3rem 0; font-size: .85rem;}
+[data-testid="stMetric"], [data-testid="stPlotlyChart"] {background: #FFFFFF; border: 1px solid #D5DEE9; border-radius: 10px;}
+[data-testid="stMetric"] {padding: .8rem 1rem;}
+[data-testid="stPlotlyChart"] {box-sizing: border-box; overflow: hidden;}
+[data-testid="stPlotlyChart"] .main-svg {background: transparent !important;}
+[data-testid="stMetricValue"] {font-size: 1.55rem;}
+</style>
+"""
+
+
+def _plot(fig: go.Figure, where: st.delta_generator.DeltaGenerator | None = None) -> None:
+    """Draw a chart with the legend under the title, so long names do not squeeze the chart."""
+    fig.update_layout(
+        legend={"orientation": "h", "x": 0, "y": 1.02, "yanchor": "bottom", "title_text": ""},
+        margin={"l": 16, "r": 24, "t": 84, "b": 16},
+        title={"x": 0.02, "y": 0.96, "yanchor": "top"},
+    )
+    fig.update_xaxes(automargin=True)
+    fig.update_yaxes(automargin=True)
+    (where or st).plotly_chart(fig, width="stretch")
+
+
+def _billions(value: float, signed: bool = False) -> str:
+    sign = "-" if value < 0 else ("+" if signed else "")
+    return f"{sign}${abs(value) / 1e9:,.1f}B"
+
+
+def _hero(latest: pd.Series) -> None:
+    chips = (
+        f"Trade to {latest['fct_bilateral_trade']:%b %Y}",
+        f"Prices to {latest['fct_commodity_price']:%b %Y}",
+        f"Shipping to {latest['fct_chokepoint_activity']:%d %b %Y}",
+    )
+    st.markdown(
+        STYLE
+        + '<div class="hero"><div class="name">TradeAtlas</div>'
+        + '<div class="line">Who India depends on for energy, electronics and medicines, and what happens when supply stops.</div>'
+        + "".join(f'<span class="chip">{c}</span>' for c in chips)
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def _overview_tab(data: dict[str, pd.DataFrame]) -> None:
+    trade = data["mart_india_trade"]
+    full = trade[~trade["is_partial_year"]]
+    year = int(full["ref_year"].max())
+    totals = full.pivot_table(
+        index="ref_year", columns="trade_flow_key", values="bilateral_trade_value_usd", aggfunc="sum"
+    )
+    growth = 100 * (totals.loc[year] / totals.loc[year - 1] - 1)
+    hormuz = data["mart_hormuz_energy_impact"]
+    hormuz = hormuz[hormuz["window_type"] == "MAR_AUG_MAIN"]
+    events = data["mart_maritime_structural_events"]
+    running = events[events["is_ongoing"]]
+    strait = running[running["facility_name"] == "Strait of Hormuz"]
+    ranked = rank_products_by_replacement_difficulty(
+        data["mart_product_sourcing_risk"], data["mart_alternative_suppliers"]
+    ).dropna(subset=["share_needed_pct"])
+
+    k = st.columns(4)
+    k[0].metric(f"Imports, {year}", _billions(totals.loc[year, "M"]), f"{growth['M']:+.1f}% in a year", delta_color="off")
+    k[1].metric(f"Exports, {year}", _billions(totals.loc[year, "X"]), f"{growth['X']:+.1f}% in a year", delta_color="off")
+    k[2].metric(
+        "Energy Bill, Mar to Aug 2026",
+        _billions(hormuz["total_value_change_usd"].sum(), signed=True),
+        "compared with 2025",
+        delta_color="off",
+        delta_arrow="off",
+    )
+    if strait.empty:
+        k[3].metric("Shipping Disruptions Running", len(running))
+    else:
+        k[3].metric(
+            "Ships a Day Through Hormuz",
+            f"{strait['avg_daily_vessels_during_event'].iloc[0]:.0f}",
+            f"normally {strait['avg_pre_disruption_baseline'].iloc[0]:.0f}",
+            delta_color="off",
+            delta_arrow="off",
+        )
+
+    hardest = ranked.iloc[0]
+    st.info(
+        f"**Hardest to replace: {hardest['product_name']}.** {hardest['top_supplier_name']} supplies "
+        f"{hardest['top_supplier_share_pct']:.0f}% of what India imports. Without it, India would need "
+        f"{hardest['share_needed_pct']:.0f}% of everything the other direct exporters sell elsewhere."
+    )
+
+    left, right = st.columns([3, 2])
+    imports = trade[trade["trade_flow_key"] == "M"].sort_values("reporting_month")
+    fig = px.area(
+        imports,
+        x="reporting_month",
+        y=imports["bilateral_trade_value_usd"] / 1e9,
+        color="industry_key",
+        color_discrete_map=SECTOR_COLORS,
+        labels={"reporting_month": "", "y": "Imports ($B)", "industry_key": ""},
+        title="India's Imports by Month",
+    )
+    _plot(fig, left)
+    partners = data["top_import_partners_annual"]
+    partners = partners[(partners["trade_flow_key"] == "M") & (partners["ref_year"] == year)]
+    top = partners.groupby("partner_country_name", as_index=False)["trade_value_usd"].sum().nlargest(8, "trade_value_usd")
+    fig = px.bar(
+        top,
+        x=top["trade_value_usd"] / 1e9,
+        y="partner_country_name",
+        orientation="h",
+        text=(top["trade_value_usd"] / 1e9).map("${:.1f}B".format),
+        labels={"x": "Imports ($B)", "partner_country_name": ""},
+        title=f"Largest Suppliers, {year}",
+    )
+    fig.update_yaxes(autorange="reversed")
+    _plot(fig, right)
+
+    left, right = st.columns(2)
+    five = ranked.head(6)
+    fig = px.bar(
+        five,
+        x="share_needed_pct",
+        y="product_name",
+        orientation="h",
+        text=five["share_needed_pct"].map("{:.0f}%".format),
+        color_discrete_sequence=["#8A4FBF"],
+        labels={"share_needed_pct": "Share of other countries' exports needed (%)", "product_name": ""},
+        title="Hardest Products to Replace",
+    )
+    fig.update_yaxes(autorange="reversed")
+    _plot(fig, left)
+    lanes = running.sort_values("avg_pre_disruption_baseline", ascending=False).head(6)
+    fig = go.Figure(
+        [
+            go.Bar(name="Normal", y=lanes["facility_name"], x=lanes["avg_pre_disruption_baseline"], orientation="h", marker_color=GREY),
+            go.Bar(name="Now", y=lanes["facility_name"], x=lanes["avg_daily_vessels_during_event"], orientation="h", marker_color="#E07A1F"),
+        ]
+    )
+    fig.update_layout(barmode="group", title="Ships a Day Where Traffic Is Disrupted", xaxis_title="Ships a day")
+    fig.update_yaxes(autorange="reversed")
+    _plot(fig, right)
+    st.caption(
+        "These figures cover three sectors: energy (HS 27), medicines (HS 30) and electronics (HS 85). "
+        "Use the tabs above to look closer."
+    )
+
+
+def _products_tab(data: dict[str, pd.DataFrame]) -> None:
+    monthly = data["mart_product_trade_monthly"]
+    monthly = monthly.assign(reporting_month=pd.to_datetime(monthly["reporting_month"]))
+    partners = data["mart_product_partners_12m"]
+    st.subheader("Look Up a Product")
+    flows = [name for name, code in (("Imports", "M"), ("Exports", "X")) if code in set(partners["flow_code"])]
+    if not flows:
+        st.info("Product data has not been published yet.")
+        return
+    c1, c2, c3 = st.columns([1, 1, 2])
+    flow = c1.radio("Direction", flows, horizontal=True, key="product_flow")
+    code = "M" if flow == "Imports" else "X"
+    rows = monthly[monthly["flow_code"] == code]
+    sector = c2.selectbox("Product Group", ["All", *sorted(rows["sector_name"].unique())], key="product_group")
+    if sector != "All":
+        rows = rows[rows["sector_name"] == sector]
+
+    end = rows["reporting_month"].max()
+    month_number = rows["reporting_month"].dt.year * 12 + rows["reporting_month"].dt.month
+    age = end.year * 12 + end.month - month_number
+    recent = rows.assign(window=(age // 12).map({0: "latest", 1: "previous"})).dropna(subset=["window"])
+    table = recent.pivot_table(
+        index="product_name", columns="window", values="trade_value_usd", aggfunc="sum", fill_value=0
+    ).reindex(columns=["latest", "previous"], fill_value=0)
+    table = table.sort_values("latest", ascending=False).reset_index()
+    table["change_pct"] = 100 * (table["latest"] / table["previous"].where(table["previous"] > 0) - 1)
+    names = table["product_name"].tolist()
+    default = "Integrated circuits (chips)"
+    product = c3.selectbox("Product", names, index=names.index(default) if default in names else 0, key="product_name")
+
+    chosen = table[table["product_name"] == product].iloc[0]
+    history = rows[rows["product_name"] == product].sort_values("reporting_month")
+    newest = history.iloc[-1]
+    top = partners[(partners["flow_code"] == code) & (partners["product_name"] == product)].sort_values("partner_rank")
+    k = st.columns(4)
+    k[0].metric(
+        "Last 12 Months",
+        _billions(chosen["latest"]) if chosen["latest"] >= 1e9 else f"${chosen['latest'] / 1e6:,.1f}M",
+        f"{chosen['change_pct']:+.1f}% in a year" if pd.notna(chosen["change_pct"]) else None,
+        delta_color="off",
+    )
+    k[1].metric("Newest Month", f"${newest['trade_value_usd'] / 1e6:,.0f}M", f"{newest['reporting_month']:%b %Y}", delta_color="off", delta_arrow="off")
+    partner_word = "Supplier" if code == "M" else "Buyer"
+    if top.empty:
+        k[2].metric(f"Largest {partner_word}, Newest Month", newest["top_partner_name"])
+    else:
+        first = top.iloc[0]
+        k[2].metric(f"Largest {partner_word}", first["partner_name"], f"{first['latest_share_pct']:.0f}% of the total", delta_color="off", delta_arrow="off")
+    k[3].metric(f"{partner_word}s, Newest Month", int(newest["partner_count"]))
+
+    left, right = st.columns([3, 2])
+    fig = px.area(
+        history,
+        x="reporting_month",
+        y=history["trade_value_usd"] / 1e6,
+        color_discrete_sequence=[FLOW_COLORS[flow]],
+        labels={"reporting_month": "", "y": f"{flow} ($M)"},
+        title=f"{product}: {flow} by Month",
+    )
+    _plot(fig, left)
+    if top.empty:
+        right.info("No country traded this product in the last 12 months.")
+    else:
+        fig = go.Figure(
+            [
+                go.Bar(name="12 months before", y=top["partner_name"], x=top["previous_share_pct"], orientation="h", marker_color=GREY),
+                go.Bar(name="Last 12 months", y=top["partner_name"], x=top["latest_share_pct"], orientation="h", marker_color=FLOW_COLORS[flow]),
+            ]
+        )
+        fig.update_layout(barmode="group", title=f"Largest {partner_word}s", xaxis_title=f"Share of {flow.lower()} (%)")
+        fig.update_yaxes(autorange="reversed")
+        _plot(fig, right)
+
+    st.markdown(f"#### All Products: {flow}, 12 Months to {end:%B %Y}")
+    st.dataframe(
+        table.assign(latest=table["latest"] / 1e6, previous=table["previous"] / 1e6)[
+            ["product_name", "latest", "previous", "change_pct"]
+        ],
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "product_name": "Product",
+            "latest": st.column_config.NumberColumn("Last 12 Months ($M)", format="%,.1f"),
+            "previous": st.column_config.NumberColumn("12 Months Before ($M)", format="%,.1f"),
+            "change_pct": st.column_config.NumberColumn("Change (%)", format="%+.1f"),
+        },
+    )
+    basis = "Imports include freight and insurance (CIF)." if code == "M" else "Exports exclude freight and insurance (FOB)."
+    st.caption(
+        f"Products are HS4 groups, so one group can hold different goods. {basis} Product codes changed in April 2022, "
+        "and India changed how it records partner countries in January 2023, so compare across those dates with care."
     )
 
 
@@ -86,7 +364,7 @@ def _trade_balance_section(balance: pd.DataFrame, sector: str) -> None:
         title="Largest Deficits and Surpluses",
     )
     fig.update_yaxes(autorange="reversed")
-    st.plotly_chart(fig, width="stretch")
+    _plot(fig)
     st.caption("Exports exclude freight and insurance (FOB) and imports include them (CIF), so deficits look slightly larger.")
 
 
@@ -110,7 +388,7 @@ def _product_ranking_section(ranked: pd.DataFrame) -> None:
         hover_data={"top_supplier_name": True, "top_supplier_share_pct": ":.1f", "share_needed_pct": ":.1f"},
     )
     fig.update_yaxes(categoryorder="array", categoryarray=ranked["product_name"].tolist()[::-1])
-    st.plotly_chart(fig, width="stretch")
+    _plot(fig)
     st.dataframe(
         ranked[["product_name", "top_supplier_name", "top_supplier_share_pct", "total_imports_usd", "share_needed_pct"]]
         .assign(total_imports_usd=lambda d: d["total_imports_usd"] / 1e9),
@@ -191,7 +469,7 @@ def _product_detail_section(data: dict[str, pd.DataFrame]) -> None:
         title=f"Largest Alternative Exporters: {product}",
     )
     fig.update_yaxes(categoryorder="array", categoryarray=top["supplier_name"].tolist()[::-1])
-    st.plotly_chart(fig, width="stretch")
+    _plot(fig)
     # Share of each country's other exports India would need if it replaced the loss alone
     table = top.assign(share_needed_pct=100 * lost / top["spare_exports_usd"].where(top["spare_exports_usd"] > 0))
     st.dataframe(
@@ -270,7 +548,7 @@ def _global_trade_tab(data: dict[str, pd.DataFrame]) -> None:
         title=f"{sector}: {measure} by Country",
     )
     fig.update_xaxes(dtick=1)
-    st.plotly_chart(fig, width="stretch")
+    _plot(fig)
 
     year = st.selectbox("Ranking Year", sorted(rows["ref_year"].unique(), reverse=True), index=1)
     ranking = rows[(rows["ref_year"] == year) & rows["export_rank"].notna()].sort_values("export_rank")
@@ -307,7 +585,7 @@ def _price_link_section(links: pd.DataFrame) -> None:
     )
     band = float(links["noise_band"].max())
     fig.add_hrect(y0=-band, y1=band, fillcolor="gray", opacity=0.15, line_width=0)
-    st.plotly_chart(fig, width="stretch")
+    _plot(fig)
     best = links[links["is_strongest_lag"]].sort_values("correlation").iloc[-1]
     st.caption(
         f"Strongest link: {best['fuel_name']}, {best['lag_months']} month(s) after {best['price_benchmark_key']} moves "
@@ -342,12 +620,6 @@ def _revisions_section(revisions: pd.DataFrame) -> None:
 
 
 def main() -> None:
-    st.title("🌐 TradeAtlas — Global Trade & Supply Chain Intelligence")
-    st.caption(
-        "India's trade by sector and product, exports of every reporting country, "
-        "World Bank Commodity Benchmarks, and IMF PortWatch Maritime Chokepoints."
-    )
-
     try:
         data = _load_all()
     except FileNotFoundError as exc:
@@ -355,24 +627,22 @@ def main() -> None:
         st.stop()
 
     latest = data["mart_data_reliability"].set_index("gold_table_name")["max_date"]
-    st.caption(
-        f"Data through: trade {latest['fct_bilateral_trade']:%b %Y} · "
-        f"commodity prices {latest['fct_commodity_price']:%b %Y} · "
-        f"chokepoints {latest['fct_chokepoint_activity']:%d %b %Y}"
-    )
+    _hero(latest)
 
     # Read the link once, so later choices do not move the visitor to another tab
     linked = st.session_state.setdefault("linked_product", st.query_params.get("product"))
-    suppliers_tab = "3. Alternative Suppliers"
+    suppliers_tab = "Alternative Suppliers"
     tab_names = [
-        "1. India Trade Overview",
-        "2. Sourcing Risk & Shock Simulator",
+        "Overview",
+        "India's Trade",
+        "Products",
+        "Supplier Risk",
         suppliers_tab,
-        "4. Global Trade",
-        "5. Hormuz 2026 Energy Impact",
-        "6. Commodity Intelligence",
-        "7. Maritime Disruptions",
-        "8. Data Reliability & Exports",
+        "World Trade",
+        "Energy and Hormuz",
+        "World Prices",
+        "Shipping",
+        "Data and Downloads",
     ]
     opens_on_product = linked in set(data["mart_alternative_suppliers"]["hs4_code"])
     tabs = st.tabs(tab_names, default=suppliers_tab if opens_on_product else None)
@@ -381,10 +651,13 @@ def main() -> None:
     # TAB 1: Executive & India Trade Overview
     # -------------------------------------------------------------------------
     with tabs[0]:
-        st.subheader("India Merchandise Trade by Sector (Chapter-Level HS2)")
-        st.info(
-            "**Valuation Basis Note**: Imports are valued on a **CIF** basis and Exports on an **FOB** basis. "
-            "Flows are displayed separately and never summed without explicit valuation labels."
+        _overview_tab(data)
+    with tabs[2]:
+        _products_tab(data)
+    with tabs[1]:
+        st.subheader("India's Trade by Sector")
+        st.caption(
+            "Imports include freight and insurance (CIF). Exports do not (FOB). They are shown separately for that reason."
         )
         df_trade = data["mart_india_trade"]
         col1, col2 = st.columns(2)
@@ -394,12 +667,12 @@ def main() -> None:
             format_func=lambda x: "Imports (CIF)" if x == "M" else "Exports (FOB)",
         )
         sector = col2.selectbox(
-            "Sector (HS2 Chapter)",
+            "Sector",
             options=["27", "85", "30"],
             format_func=lambda c: {
-                "27": "HS 27 — Energy",
-                "85": "HS 85 — Electronics",
-                "30": "HS 30 — Pharmaceuticals",
+                "27": "Energy",
+                "85": "Electronics",
+                "30": "Pharmaceuticals",
             }[c],
         )
 
@@ -412,16 +685,16 @@ def main() -> None:
         k2.metric(
             f"Latest Monthly Value ({'CIF' if flow == 'M' else 'FOB'})",
             f"${latest['bilateral_trade_value_usd'] / 1e9:,.2f}B",
-            f"{latest['yoy_growth_pct']:+.1f}% YoY" if pd.notna(latest["yoy_growth_pct"]) else None,
+            f"{latest['yoy_growth_pct']:+.1f}% in a year" if pd.notna(latest["yoy_growth_pct"]) else None,
+            delta_color="off",
         )
-        k3.metric("Active Ranked Partners", int(latest["active_ranked_partners"]))
+        k3.metric("Partner Countries", int(latest["active_ranked_partners"]))
         k4.metric("Product Code Version", latest["hs_regime"])
 
         if sector in ("30", "85"):
-            st.warning(
-                "Regime Notice: India transitioned from HS2017 (H5) to HS2022 (H6) in **2022-04** "
-                "and enabled `isExtendedPartner2Code` in **2023-01**. YoY comparisons crossing these "
-                "dates carry `classification_break` / `partner_basis_break` flags."
+            st.caption(
+                "Product codes changed in April 2022 and partner recording changed in January 2023. "
+                "Compare figures across those dates with care."
             )
 
         fig = px.line(
@@ -430,11 +703,11 @@ def main() -> None:
             y=sub["bilateral_trade_value_usd"] / 1e9,
             markers=True,
             labels={"reporting_month": "Month", "y": f"Trade Value ($B, {'CIF' if flow == 'M' else 'FOB'})"},
-            title=f"India Monthly {latest['industry_key']} ({'Imports CIF' if flow == 'M' else 'Exports FOB'})",
+            title=f"{latest['industry_key']}: {'Imports' if flow == 'M' else 'Exports'} by Month",
         )
         fig.add_vline(x="2022-04-01", line_dash="dash", line_color="orange")
         fig.add_vline(x="2023-01-01", line_dash="dot", line_color="red")
-        st.plotly_chart(fig, width="stretch")
+        _plot(fig)
         st.caption(
             "Dashed orange line: India switched from HS2017 to HS2022 product codes (Apr 2022). "
             "Dotted red line: partner reporting changed (Jan 2023). Compare across these lines with care."
@@ -444,22 +717,22 @@ def main() -> None:
     # -------------------------------------------------------------------------
     # TAB 2: Sourcing Risk & Interactive Shock Simulator
     # -------------------------------------------------------------------------
-    with tabs[1]:
-        st.subheader("Sourcing Concentration Risk (Chapter-Level HS2 — Not Product-Level)")
+    with tabs[3]:
+        st.subheader("How Much Does India Depend on a Few Suppliers?")
         df_risk = data["mart_sourcing_risk"]
         df_partners = data["top_import_partners_annual"]
 
         c1, c2, c3 = st.columns(3)
         r_sector = c1.selectbox(
-            "Risk Sector",
+            "Sector",
             options=["85", "27", "30"],
-            format_func=lambda c: {"27": "HS 27 — Energy", "85": "HS 85 — Electronics", "30": "HS 30 — Pharmaceuticals"}[c],
+            format_func=lambda c: {"27": "Energy", "85": "Electronics", "30": "Pharmaceuticals"}[c],
         )
         years = sorted(df_risk["ref_year"].unique().tolist())
         r_year = c2.selectbox("Year", options=years, index=years.index(2025) if 2025 in years else len(years) - 1)
         hhi_mode = c3.radio(
-            "HHI Sensitivity Mode",
-            options=["As Reported", "China + Hong Kong Combined"],
+            "China and Hong Kong",
+            options=["As Reported", "Counted as One"],
             horizontal=True,
         )
 
@@ -472,7 +745,10 @@ def main() -> None:
         if bool(row["is_partial_year"]):
             st.warning(f"Partial Year: {r_year} contains only {int(row['months_reported'])} months and is never compared directly against full 12-month totals.")
         if pd.notna(row["regime_comparison_warning_vs_2021"]):
-            st.info(str(row["regime_comparison_warning_vs_2021"]))
+            st.caption(
+                "Product codes changed in April 2022 and partner recording changed in January 2023, "
+                f"so {r_year} is not fully comparable with 2021."
+            )
 
         hhi_val = row["hhi_as_reported"] if hhi_mode == "As Reported" else row["hhi_china_hk_combined"]
         eff_val = row["effective_number_of_partners"] if hhi_mode == "As Reported" else row["effective_partners_china_hk_combined"]
@@ -480,14 +756,14 @@ def main() -> None:
 
         m1, m2, m3, m4, m5 = st.columns(5)
         m1.metric("Total Imports (CIF)", f"${row['total_bilateral_usd'] / 1e9:,.2f}B")
-        m2.metric("HHI (0–10,000)", f"{hhi_val:,.1f}")
-        m3.metric("Effective Partners", f"{eff_val:.2f}")
-        m4.metric("Top 1 Share", f"{top1_val:.1f}%", row["top_1_partner_name"])
-        m5.metric("Excluded (`899` / `SELF`)", f"{row['special_or_nes_share_pct']:.2f}% / {row['self_share_pct']:.2f}%")
+        m2.metric("Concentration Score (HHI)", f"{hhi_val:,.1f}")
+        m3.metric("Same as Equal Suppliers", f"{eff_val:.1f}")
+        m4.metric("Largest Supplier's Share", f"{top1_val:.1f}%", row["top_1_partner_name"], delta_color="off", delta_arrow="off")
+        m5.metric("Country Not Known", f"{row['special_or_nes_share_pct']:.2f}%")
 
         st.caption(
-            "Ranked denominator: `COUNTRY` + `TAIWAN_PROXY` (`490`, displayed as Taiwan). "
-            "Excluded `SPECIAL_OR_NES` (`899`) and `SELF` (`699`) shown separately over total bilateral imports."
+            "The concentration score runs from 0 to 10,000. One supplier for everything scores 10,000. "
+            "It covers a whole sector, not single products. Goods with no known country, and Indian goods coming back, are left out of the shares."
         )
 
         top_p = df_partners[
@@ -503,14 +779,14 @@ def main() -> None:
             y="partner_country_name",
             orientation="h",
             text=top_p["partner_share_pct"].map(lambda x: f"{x:.1f}%"),
-            labels={"partner_share_pct": "Share of Ranked Imports (%)", "partner_country_name": "Partner"},
-            title=f"Top 10 Import Partners — {row['industry_key']} ({r_year}, CIF)",
+            labels={"partner_share_pct": "Share of imports (%)", "partner_country_name": ""},
+            title=f"{row['industry_key']}: Ten Largest Suppliers, {r_year}",
         )
         fig_p.update_layout(yaxis={"categoryorder": "total ascending"})
-        st.plotly_chart(fig_p, width="stretch")
+        _plot(fig_p)
 
         st.divider()
-        st.markdown("#### Interactive Import Sourcing Shock Simulator")
+        st.markdown("#### What If a Supplier Sends Less?")
         s1, s2, s3 = st.columns(3)
         sim_val = s1.number_input(
             "Annual Import Value ($M)",
@@ -519,54 +795,53 @@ def main() -> None:
             step=500.0,
         )
         sim_share = s2.slider(
-            "Target Partner Share (%)",
+            "Supplier's Share (%)",
             min_value=0.0,
             max_value=100.0,
             value=round(float(top1_val), 1),
         )
         sim_cut = s3.slider(
-            "Hypothetical Supply Reduction (%)",
+            "Supply Lost (%)",
             min_value=0.0,
             max_value=100.0,
             value=30.0,
         )
         res = simulate_sourcing_shock(sim_val, sim_share, sim_cut)
         r1, r2 = st.columns(2)
-        r1.metric("Potential Gross Exposed Trade Value", f"${res.exposed_trade_usd_m:,.1f}M")
-        r2.metric("Gross Percentage Exposure", f"{res.exposed_share_of_total_pct:.2f}%")
+        r1.metric("Imports at Risk", f"${res.exposed_trade_usd_m:,.1f}M")
+        r2.metric("Share of All Imports", f"{res.exposed_share_of_total_pct:.2f}%")
         st.caption(res.caveat)
 
-    with tabs[2]:
+    with tabs[4]:
         _alternative_suppliers_tab(data)
-    with tabs[3]:
+    with tabs[5]:
         _global_trade_tab(data)
 
     # -------------------------------------------------------------------------
     # TAB 5: Hormuz 2026 Energy Impact (Fuel-Level HS4 LMDI)
     # -------------------------------------------------------------------------
-    with tabs[4]:
-        st.subheader("Hormuz 2026 Energy Impact — Fuel-Level Price vs. Quantity Decomposition (HS4)")
+    with tabs[6]:
+        st.subheader("Why Did India's Energy Bill Change in 2026?")
         st.info(
-            "**Methodological Note**: Covers HS `2701` (Coal), `2709` (Crude Oil), `2710` (Refined Oil), and `2711` (LNG/Gas) "
-            "— **97.17%** of India's Chapter 27 imports, with **100% customs net-weight coverage** in both windows. "
-            "Exact additive LMDI decomposition splits customs value change into Price Effect + Quantity Effect. "
-            "**Observed association only — not causation.**"
+            "The bill changes for two reasons: the price per tonne, and how many tonnes India buys. This covers coal, crude oil, "
+            "refined fuels and gas, about 97% of India's energy imports. The changes happened during the Hormuz disruption, "
+            "but that does not prove it caused them."
         )
         df_hz = data["mart_hormuz_energy_impact"]
         win = st.radio(
             "Comparison Window",
             options=["MAR_AUG_MAIN", "JAN_AUG_SECONDARY"],
-            format_func=lambda w: "Mar–Aug 2025 vs Mar–Aug 2026 (Main)" if w == "MAR_AUG_MAIN" else "Jan–Aug 2025 vs Jan–Aug 2026 (Secondary)",
+            format_func=lambda w: "Mar–Aug 2025 vs Mar–Aug 2026 " if w == "MAR_AUG_MAIN" else "Jan–Aug 2025 vs Jan–Aug 2026 ",
             horizontal=True,
         )
         sub_hz = df_hz[df_hz["window_type"] == win].sort_values("hs_code")
 
         fig_lmdi = go.Figure()
-        fig_lmdi.add_trace(go.Bar(name="Price Effect ($B)", x=sub_hz["fuel_name"], y=sub_hz["price_effect_usd"] / 1e9))
-        fig_lmdi.add_trace(go.Bar(name="Quantity Effect ($B)", x=sub_hz["fuel_name"], y=sub_hz["quantity_effect_usd"] / 1e9))
+        fig_lmdi.add_trace(go.Bar(name="Higher prices", marker_color="#D6336C", x=sub_hz["fuel_name"], y=sub_hz["price_effect_usd"] / 1e9))
+        fig_lmdi.add_trace(go.Bar(name="Change in quantity", marker_color="#0F9B8E", x=sub_hz["fuel_name"], y=sub_hz["quantity_effect_usd"] / 1e9))
         fig_lmdi.add_trace(
             go.Scatter(
-                name="Net Value Change ($B)",
+                name="Total change",
                 x=sub_hz["fuel_name"],
                 y=sub_hz["total_value_change_usd"] / 1e9,
                 mode="markers",
@@ -575,17 +850,17 @@ def main() -> None:
         )
         fig_lmdi.update_layout(
             barmode="relative",
-            title="Change in Import Value, 2025 to 2026: Price Effect + Quantity Effect = Net Change",
-            yaxis_title="USD Billions (CIF)",
+            title="What Changed the Bill, 2025 to 2026",
+            yaxis_title="US$ billions",
         )
-        st.plotly_chart(fig_lmdi, width="stretch")
+        _plot(fig_lmdi)
 
         usd_cols = {
             "value_2025_usd": "2025 Value ($B)",
             "value_2026_usd": "2026 Value ($B)",
-            "total_value_change_usd": "Net Change ($B)",
-            "price_effect_usd": "Price Effect ($B)",
-            "quantity_effect_usd": "Quantity Effect ($B)",
+            "total_value_change_usd": "Total Change ($B)",
+            "price_effect_usd": "From Prices ($B)",
+            "quantity_effect_usd": "From Quantity ($B)",
         }
         table_hz = sub_hz[["fuel_name", *usd_cols, "hhi_2025", "hhi_2026"]].copy()
         table_hz[list(usd_cols)] /= 1e9
@@ -604,21 +879,21 @@ def main() -> None:
     # -------------------------------------------------------------------------
     # TAB 6: Commodity Intelligence
     # -------------------------------------------------------------------------
-    with tabs[5]:
-        st.subheader("World Bank Commodity Price Intelligence (`price_analytical`)")
+    with tabs[7]:
+        st.subheader("World Prices of Oil, Gas, Metals, Food and More")
         df_comm = data["mart_commodity_intelligence"]
         benchmarks = sorted(df_comm["price_benchmark_key"].unique().tolist())
         default_idx = benchmarks.index("Crude oil, Brent") if "Crude oil, Brent" in benchmarks else 0
-        sel_comm = st.selectbox("Commodity Benchmark", options=benchmarks, index=default_idx)
+        sel_comm = st.selectbox("Commodity", options=benchmarks, index=default_idx)
         sub_c = df_comm[df_comm["price_benchmark_key"] == sel_comm].sort_values("price_month")
 
         latest_c = sub_c.dropna(subset=["price_analytical"]).iloc[-1]
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Latest Month", f"{latest_c['price_month']:%b %Y}")
         c2.metric(f"Price {latest_c['price_unit']}", f"{latest_c['price_analytical']:,.2f}")
-        c3.metric("YoY Change", f"{latest_c['yoy_change_pct']:+.1f}%" if pd.notna(latest_c["yoy_change_pct"]) else "N/A")
+        c3.metric("Change in a Year", f"{latest_c['yoy_change_pct']:+.1f}%" if pd.notna(latest_c["yoy_change_pct"]) else "N/A")
         c4.metric(
-            "12m Return Volatility",
+            "Typical Monthly Swing",
             f"{latest_c['rolling_12m_return_volatility_pct']:.2f}%" if pd.notna(latest_c["rolling_12m_return_volatility_pct"]) else "N/A",
         )
 
@@ -627,31 +902,33 @@ def main() -> None:
             x="price_month",
             y=["price_analytical", "rolling_12m_avg_price"],
             labels={"price_month": "Month", "value": f"Price {latest_c['price_unit']}", "variable": ""},
-            title=f"{sel_comm} — Monthly Analytical Price vs 12-Month Rolling Average",
+            title=f"{sel_comm}: Price by Month",
         )
         _rename_lines(fig_c, {"price_analytical": "Monthly price", "rolling_12m_avg_price": "12-month average"})
-        st.plotly_chart(fig_c, width="stretch")
+        _plot(fig_c)
         _price_link_section(data["mart_price_import_link"])
 
     # -------------------------------------------------------------------------
     # TAB 7: Maritime Disruptions
     # -------------------------------------------------------------------------
-    with tabs[6]:
-        st.subheader("IMF PortWatch — Structural Maritime Disruptions & Acute Shocks")
+    with tabs[8]:
+        st.subheader("Where Is Shipping Disrupted?")
         st.caption(
-            "Structural disruptions compare 30-day rolling transits against a smooth circular day-of-year "
-            "2021–2022 baseline (Ever Given 2021-03-23..2021-04-10 excluded; 28-day recovery rule). "
-            "AIS-based counts undercount ships operating with AIS transponders switched off."
+            "A disruption means the 30-day average of ships stayed far from normal for at least 14 days. Normal is the 2021 to 2022 "
+            "average for that time of year, without the weeks the Ever Given blocked Suez. Ships with trackers off are not counted."
         )
         df_ev = data["mart_maritime_structural_events"]
-        st.markdown("#### Sustained Structural Chokepoint Events (`>= 14` days)")
+        st.markdown("#### All Long Disruptions")
         st.dataframe(
             df_ev[
                 [
                     "facility_name", "structural_disruption_direction", "event_start_date",
                     "detected_date", "duration_days", "max_depth_pct", "event_status", "recovery_date",
                 ]
-            ].sort_values(["event_status", "duration_days"], ascending=[True, False]),
+            ]
+            .sort_values(["event_status", "duration_days"], ascending=[True, False])
+            .replace({"structural_disruption_direction": DIRECTIONS})
+            .assign(event_status=lambda d: d["event_status"].str.capitalize()),
             width="stretch",
             hide_index=True,
             column_config={
@@ -669,15 +946,15 @@ def main() -> None:
         df_daily = data["mart_maritime_chokepoints_daily"]
         chokes = sorted(df_daily["facility_name"].unique().tolist())
         default_ch = chokes.index("Strait of Hormuz") if "Strait of Hormuz" in chokes else 0
-        sel_ch = st.selectbox("Inspect Chokepoint Timeline", options=chokes, index=default_ch)
+        sel_ch = st.selectbox("Shipping Route", options=chokes, index=default_ch)
         sub_ch = df_daily[df_daily["facility_name"] == sel_ch].sort_values("activity_date")
 
         fig_m = px.line(
             sub_ch,
             x="activity_date",
             y=["rolling_30d_avg_vessels", "pre_disruption_baseline_avg_vessels"],
-            labels={"activity_date": "Date", "value": "Daily Vessel Transits", "variable": ""},
-            title=f"{sel_ch} — 30-Day Rolling Transits vs Smooth 2021–2022 DOY Baseline",
+            labels={"activity_date": "Date", "value": "Ships a day", "variable": ""},
+            title=f"{sel_ch}: Ships a Day",
         )
         _rename_lines(
             fig_m,
@@ -686,48 +963,73 @@ def main() -> None:
                 "pre_disruption_baseline_avg_vessels": "2021–2022 baseline",
             },
         )
-        st.plotly_chart(fig_m, width="stretch")
+        _plot(fig_m)
 
     # -------------------------------------------------------------------------
     # TAB 8: Data Reliability & Downloads
     # -------------------------------------------------------------------------
-    with tabs[7]:
-        st.subheader("Data Reliability, Domain Gates & Analytical Downloads")
-        st.dataframe(data["mart_data_reliability"], width="stretch", hide_index=True)
+    with tabs[9]:
+        st.subheader("Can You Trust the Data?")
+        st.caption("New data is published only after every check passes. APPROVED means the dataset passed.")
+        st.dataframe(
+            data["mart_data_reliability"].drop(columns=["domain_name"]).replace({"gold_table_name": DATASET_NAMES}),
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "gold_table_name": "Dataset",
+                "gate_status": "Check Result",
+                "gold_row_count": st.column_config.NumberColumn("Rows", format="%,d"),
+                "distinct_batches": "Downloads",
+                "min_date": st.column_config.DateColumn("From"),
+                "max_date": st.column_config.DateColumn("To"),
+                "revision_count": st.column_config.NumberColumn("Figures Changed Later", format="%,d"),
+                "quarantined_row_count": "Rows Set Aside",
+            },
+        )
 
         rep_path = REPO_ROOT / "monitoring" / "completeness_report.json"
         if rep_path.exists():
             rep = json.loads(rep_path.read_text(encoding="utf-8"))
-            gates_df = pd.DataFrame(
-                [{"domain": k, **v} for k, v in rep.get("domain_gates", {}).items()]
+            gates = pd.DataFrame([{"domain": DOMAIN_NAMES.get(k, k), **v} for k, v in rep.get("domain_gates", {}).items()])
+            st.markdown("#### How Much of the Planned Data Is Collected?")
+            gates["published"] = gates["total_partitions"] - gates["not_published"]
+            gates["collected_pct"] = 100 * gates["verified"] / gates["published"].where(gates["published"] > 0)
+            st.dataframe(
+                gates[["domain", "collected_pct", "verified", "published"]],
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "domain": "Data",
+                    "collected_pct": st.column_config.ProgressColumn("Collected", format="%.0f%%", min_value=0, max_value=100),
+                    "verified": "Downloads Checked",
+                    "published": "Downloads Available",
+                },
             )
-            st.markdown("#### Per-Domain Gold Modelling Gates")
-            st.dataframe(gates_df, width="stretch", hide_index=True)
 
         _revisions_section(data["mart_data_revisions"])
 
-        st.markdown("#### Download Curated Analytical Summaries (CSV)")
+        st.markdown("#### Download the Data (CSV)")
         d1, d2, d3, d4 = st.columns(4)
         d4.download_button(
-            "Download Alternative Suppliers (CSV)",
+            "Alternative Suppliers",
             data["mart_alternative_suppliers"].to_csv(index=False),
             file_name="tradeatlas_alternative_suppliers.csv",
             mime="text/csv",
         )
         d1.download_button(
-            "Download Sourcing Risk (CSV)",
+            "Supplier Risk",
             data["mart_sourcing_risk"].to_csv(index=False),
             file_name="tradeatlas_sourcing_risk.csv",
             mime="text/csv",
         )
         d2.download_button(
-            "Download Hormuz Energy Impact (CSV)",
+            "Energy Bill",
             data["mart_hormuz_energy_impact"].to_csv(index=False),
             file_name="tradeatlas_hormuz_energy_impact.csv",
             mime="text/csv",
         )
         d3.download_button(
-            "Download Maritime Structural Events (CSV)",
+            "Shipping Disruptions",
             data["mart_maritime_structural_events"].to_csv(index=False),
             file_name="tradeatlas_maritime_structural_events.csv",
             mime="text/csv",

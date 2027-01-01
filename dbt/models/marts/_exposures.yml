@@ -22,6 +22,8 @@ exposures:
       - ref('mart_trade_balance')
       - ref('mart_price_import_link')
       - ref('mart_data_revisions')
+      - ref('mart_product_trade_monthly')
+      - ref('mart_product_partners_12m')
   - name: power_bi_report
     label: TradeAtlas Power BI report
     type: dashboard

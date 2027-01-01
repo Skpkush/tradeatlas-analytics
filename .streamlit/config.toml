@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#1F5FBF"
+backgroundColor = "#F4F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#12263A"
+borderColor = "#D5DEE9"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+font = "sans-serif"
+# Same colours as the Power BI report; they stay apart for colour-blind readers
+chartCategoricalColors = ["#1F5FBF", "#0F9B8E", "#E07A1F", "#8A4FBF", "#D6336C", "#5A7FA6", "#9AA8BA"]

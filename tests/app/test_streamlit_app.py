@@ -23,6 +23,8 @@ COMTRADE_TABLES = (
     "mart_product_sourcing_risk",
     "mart_alternative_suppliers",
     "mart_mirror_reconciliation",
+    "mart_product_trade_monthly",
+    "mart_product_partners_12m",
 )
 
 
@@ -34,7 +36,7 @@ def test_app_renders_every_tab_with_attribution() -> None:
     at = _run()
     assert not at.exception
     assert not at.error
-    assert len(at.tabs) == 8
+    assert len(at.tabs) == 10
     footer = " ".join(c.value for c in at.caption)
     for source in ("UN Comtrade", "International Monetary Fund, PortWatch", "World Bank"):
         assert f"Source: {source}" in footer

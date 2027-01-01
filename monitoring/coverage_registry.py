@@ -253,6 +253,7 @@ class CoverageRegistry:
         upstream_expected_rows: int | None = None,
         error_message: str | None = None,
         domain: str | None = None,
+        skip_pending: bool = False,
     ) -> int:
         """Update verification status for matching partitions (optionally within one domain)."""
         now_iso = datetime.now(UTC).isoformat()
@@ -264,6 +265,7 @@ class CoverageRegistry:
                     SET status = ?, upstream_expected_rows = ?, error_message = ?, updated_at_utc = ?
                     WHERE source_name = ? AND period = ? AND flow_code = ? AND aggr_level = ?
                       AND (CAST(? AS VARCHAR) IS NULL OR domain = ?)
+                      AND NOT (? AND status = 'PENDING')
                     """,
                     [
                         new_status,
@@ -276,6 +278,7 @@ class CoverageRegistry:
                         aggr_level,
                         domain,
                         domain,
+                        skip_pending,
                     ],
                 )
             else:
@@ -285,6 +288,7 @@ class CoverageRegistry:
                     SET status = ?, error_message = ?, updated_at_utc = ?
                     WHERE source_name = ? AND period = ? AND flow_code = ? AND aggr_level = ?
                       AND (CAST(? AS VARCHAR) IS NULL OR domain = ?)
+                      AND NOT (? AND status = 'PENDING')
                     """,
                     [
                         new_status,
@@ -296,6 +300,7 @@ class CoverageRegistry:
                         aggr_level,
                         domain,
                         domain,
+                        skip_pending,
                     ],
                 )
             return res.rowcount

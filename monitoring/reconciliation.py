@@ -108,6 +108,7 @@ def _verify_comtrade(
     aggr_level: int = 2,
     domain: str = "trade_hs2",
     cmd_codes: tuple[str, ...] | None = None,
+    flows: tuple[str, ...] = ("M", "X"),
     reporter_code: str = "699",
     tolerance_pct: float = 0.01,
 ) -> dict[str, Any]:
@@ -165,6 +166,7 @@ def _verify_comtrade(
             WHERE LENGTH(CAST(cmdCode AS VARCHAR)) = {aggr_level}
               {code_filter}
               AND CAST(reporterCode AS VARCHAR) = '{reporter_code}'
+              AND CAST(flowCode AS VARCHAR) IN ({", ".join(f"'{f}'" for f in flows)})
         ),
         dedup AS (
             SELECT * FROM latest WHERE rn = 1
@@ -238,6 +240,7 @@ def _verify_comtrade(
                 domain=domain,
                 new_status="VERIFIED",
                 error_message=None,
+                skip_pending=True,
             )
         else:
             registry.update_status_where(
@@ -248,6 +251,7 @@ def _verify_comtrade(
                 domain=domain,
                 new_status="EXTRACTED_UNVERIFIED",
                 error_message="Partner-sum != World total or period absent from getDa.",
+                skip_pending=True,
             )
 
     # Also align HS4 and HS6 PENDING partitions against getDa: mark unpublished months (e.g. 202609-202612) NOT_PUBLISHED
@@ -478,7 +482,9 @@ def generate_completeness_report() -> dict[str, Any]:
         aggr_level=4,
         domain="trade_hs4_energy",
         cmd_codes=ENERGY_HS4_CODES,
+        flows=("M",),
     )
+    products_verification = _verify_comtrade(con, bronze, registry, aggr_level=4, domain="trade_hs4")
 
     # 2. Unified Bronze totals from ONE SQL query
     unified_totals = _unified_bronze_totals(con, bronze)
@@ -555,6 +561,7 @@ def generate_completeness_report() -> dict[str, Any]:
         "registry_summary": registry_summary,
         "comtrade_hs2_verification": comtrade_verification,
         "comtrade_energy_hs4_verification": energy_verification,
+        "comtrade_products_hs4_verification": products_verification,
         "world_bank_coverage": wb_coverage,
         "grain_audit": grain_audit,
         "status_counts": {
@@ -651,6 +658,8 @@ def generate_completeness_report() -> dict[str, Any]:
             f"- **Reconciliation Exceptions**: {len(comtrade_verification['exceptions'])}",
             f"- **Energy HS4 Partner Sum == World Total Check**: "
             f"**{energy_verification['cells_passed']} / {energy_verification['cells_checked']}** cells passed",
+            f"- **All Products HS4 Partner Sum == World Total Check**: "
+            f"**{products_verification['cells_passed']} / {products_verification['cells_checked']}** cells passed",
             "",
             "### Classification Code (`classificationCode`) by Period Range (India `699`)",
             "| Classification | Min Period | Max Period | Distinct Months | Unique Records |",

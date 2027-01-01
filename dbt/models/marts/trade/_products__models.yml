@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: mart_product_trade_monthly
+    description: "India's monthly imports and exports for every HS4 product in energy, pharmaceuticals and electronics."
+    columns:
+      - {name: product_month_key, tests: [not_null, unique]}
+      - name: flow_code
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["M", "X"]
+      - {name: product_name, tests: [not_null]}
+      - {name: trade_value_usd, tests: [not_null]}
+
+  - name: mart_product_partners_12m
+    description: "Ten largest partners per product over the newest 12 months, compared with the 12 months before."
+    columns:
+      - {name: product_partner_key, tests: [not_null, unique]}
+      - {name: partner_name, tests: [not_null]}

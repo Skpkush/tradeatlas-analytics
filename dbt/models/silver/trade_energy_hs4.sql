@@ -31,6 +31,7 @@ with ranked as (
     where aggr_level = 4
       and hs_code in ('2701', '2709', '2710', '2711')
       and partner_code != 0
+      and flow_code = 'M'
 )
 
 select

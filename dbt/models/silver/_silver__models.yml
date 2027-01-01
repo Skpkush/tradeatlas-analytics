@@ -286,3 +286,8 @@ models:
                 values: [0]
       - name: batch_id
         tests: [not_null]
+
+  - name: trade_products_hs4
+    description: "India's monthly trade by partner for every HS4 product in chapters 27, 30 and 85."
+    columns:
+      - {name: trade_business_key, tests: [not_null, unique]}
