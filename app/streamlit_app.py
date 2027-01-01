@@ -157,7 +157,10 @@ def _overview_tab(data: dict[str, pd.DataFrame]) -> None:
     hormuz = hormuz[hormuz["window_type"] == "MAR_AUG_MAIN"]
     events = data["mart_maritime_structural_events"]
     running = events[events["is_ongoing"]]
-    strait = running[running["facility_name"] == "Strait of Hormuz"]
+    daily = data["mart_maritime_chokepoints_daily"].sort_values("activity_date")
+    lanes = daily[daily["facility_name"].isin(running["facility_name"])].groupby("facility_name", as_index=False).last()
+    lanes = lanes.rename(columns={"rolling_30d_avg_vessels": "now", "pre_disruption_baseline_avg_vessels": "normal"})
+    strait = lanes[lanes["facility_name"] == "Strait of Hormuz"]
     ranked = rank_products_by_replacement_difficulty(
         data["mart_product_sourcing_risk"], data["mart_alternative_suppliers"]
     ).dropna(subset=["share_needed_pct"])
@@ -177,8 +180,8 @@ def _overview_tab(data: dict[str, pd.DataFrame]) -> None:
     else:
         k[3].metric(
             "Ships a Day Through Hormuz",
-            f"{strait['avg_daily_vessels_during_event'].iloc[0]:.0f}",
-            f"normally {strait['avg_pre_disruption_baseline'].iloc[0]:.0f}",
+            f"{strait['now'].iloc[0]:.0f}",
+            f"normally {strait['normal'].iloc[0]:.0f}",
             delta_color="off",
             delta_arrow="off",
         )
@@ -231,14 +234,14 @@ def _overview_tab(data: dict[str, pd.DataFrame]) -> None:
     )
     fig.update_yaxes(autorange="reversed")
     _plot(fig, left)
-    lanes = running.sort_values("avg_pre_disruption_baseline", ascending=False).head(6)
+    lanes = lanes.sort_values("normal", ascending=False).head(6)
     fig = go.Figure(
         [
-            go.Bar(name="Normal", y=lanes["facility_name"], x=lanes["avg_pre_disruption_baseline"], orientation="h", marker_color=GREY),
-            go.Bar(name="Now", y=lanes["facility_name"], x=lanes["avg_daily_vessels_during_event"], orientation="h", marker_color="#E07A1F"),
+            go.Bar(name="Normal", y=lanes["facility_name"], x=lanes["normal"], orientation="h", marker_color=GREY),
+            go.Bar(name="Now", y=lanes["facility_name"], x=lanes["now"], orientation="h", marker_color="#E07A1F"),
         ]
     )
-    fig.update_layout(barmode="group", title="Ships a Day Where Traffic Is Disrupted", xaxis_title="Ships a day")
+    fig.update_layout(barmode="group", title="Ships a Day Where Traffic Is Disrupted, Last 30 Days", xaxis_title="Ships a day")
     fig.update_yaxes(autorange="reversed")
     _plot(fig, right)
     st.caption(

@@ -4,14 +4,14 @@ An end-to-end, revision-aware analytical intelligence platform monitoring global
 
 **[Open the live app](https://tradeatlas-analytics-mlu3xsbejcgfbu8cvdyxir.streamlit.app/)** (no sign-in needed; it may take a minute to wake up)
 
-![India's imports ranked by how hard the largest supplier is to replace](docs/images/app_hardest_to_replace.jpg)
-*How much of other exporters' sales India would need if it lost its largest supplier. Source: UN Comtrade.*
+![Overview of India's trade, hardest products to replace and disrupted shipping routes](docs/images/app_overview.jpg)
+*The main results on one page. Sources: UN Comtrade, IMF PortWatch.*
+
+![Monthly imports and largest suppliers of one product](docs/images/app_products.jpg)
+*Look up any of 71 products. Source: UN Comtrade.*
 
 ![Alternative suppliers of chips to India, ranked by exports to other countries](docs/images/app_alternative_suppliers.jpg)
 *Which countries could replace part of India's largest supplier. Source: UN Comtrade.*
-
-![Exports by country, 2021 to 2025](docs/images/app_global_trade.jpg)
-*Compare any reporting countries. Source: UN Comtrade.*
 
 ## Power BI Report
 
@@ -34,7 +34,7 @@ Seven pages, published to Microsoft Fabric. Each page starts with its main point
 TradeAtlas follows a **Medallion Architecture** built **local-first (DuckDB + Parquet + dbt-duckdb)** and also built and checked on **Databricks** ([how to run it](databricks/README.md)).
 
 - **Sources**:
-  1. **UN Comtrade API v1** — Bilateral imports/exports (`HS2` chapters `27, 30, 85` + `HS4` Energy fuels `2701, 2709, 2710, 2711` + Data Availability `getDa` + official reference tables), plus yearly exports of 20 products (HS4) from every reporting country.
+  1. **UN Comtrade API v1** — Bilateral imports/exports (`HS2` chapters `27, 30, 85` + `HS4` Energy fuels `2701, 2709, 2710, 2711` + Data Availability `getDa` + official reference tables), plus India's monthly trade in 71 products (HS4) and yearly exports of 20 products from every reporting country.
   2. **World Bank Commodity Markets ("Pink Sheet")** — Dynamically discovered monthly benchmark prices (`1960–present`), with precision-inferred revision tracking and `price_analytical`.
   3. **IMF PortWatch** — Deterministically paginated daily port activity (India) and global maritime chokepoint transits (`2021–present`) with smooth day-of-year structural disruption detection.
   4. **UNSD HS Correspondence** — Official `HS2022 <-> HS2017` conversion (1:1 lookup) and correlation (many-to-many reference) sheets.

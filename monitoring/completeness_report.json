@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-30T08:18:54.454513+00:00",
+  "generated_at_utc": "2027-01-01T15:27:41.349043+00:00",
   "domain_gates": {
     "maritime": {
       "gate": "APPROVED",
@@ -48,15 +48,15 @@
     "trade_hs4": {
       "gate": "BLOCKED",
       "total_partitions": 144,
-      "verified": 0,
+      "verified": 77,
       "extracted_unverified": 0,
       "not_published": 8,
       "truncated": 0,
-      "failed": 0,
-      "pending": 136,
+      "failed": 1,
+      "pending": 58,
       "blockers": [
-        "136 PENDING partition(s)",
-        "0 VERIFIED partitions"
+        "1 FAILED partition(s)",
+        "58 PENDING partition(s)"
       ]
     },
     "trade_hs6": {
@@ -88,9 +88,9 @@
   "unified_bronze_totals": [
     {
       "dataset_name": "comtrade",
-      "total_bronze_rows": 60253,
-      "unique_record_hashes": 59976,
-      "batch_count": 233,
+      "total_bronze_rows": 256748,
+      "unique_record_hashes": 248698,
+      "batch_count": 310,
       "source_field_count": 47
     },
     {
@@ -201,24 +201,24 @@
   ],
   "grand_total": {
     "dataset_name": "GRAND_TOTAL",
-    "total_bronze_rows": 652064,
-    "unique_record_hashes": 387867,
-    "batch_count": 492,
+    "total_bronze_rows": 848559,
+    "unique_record_hashes": 576589,
+    "batch_count": 569,
     "source_field_count": null
   },
   "registry_summary": [
     {
       "source_name": "comtrade",
       "total_partitions": 528,
-      "verified": 232,
+      "verified": 309,
       "extracted_unverified": 0,
       "not_published": 24,
       "truncated": 0,
-      "failed": 0,
-      "pending": 272,
+      "failed": 1,
+      "pending": 194,
       "sum_upstream_expected_rows": NaN,
-      "sum_extracted_rows": 59976,
-      "sum_unique_hashes": 59976,
+      "sum_extracted_rows": 256471,
+      "sum_unique_hashes": 256471,
       "sum_quarantined_rows": 0,
       "max_source_fields": 47
     },
@@ -313,14 +313,14 @@
         "min_period": "202101",
         "max_period": "202203",
         "distinct_periods": 15,
-        "unique_records": 12967
+        "unique_records": 43403
       },
       {
         "classification_code": "H6",
         "min_period": "202204",
         "max_period": "202608",
         "distinct_periods": 53,
-        "unique_records": 47009
+        "unique_records": 205295
       }
     ]
   },
@@ -339,14 +339,40 @@
         "min_period": "202101",
         "max_period": "202203",
         "distinct_periods": 15,
-        "unique_records": 12967
+        "unique_records": 43403
       },
       {
         "classification_code": "H6",
         "min_period": "202204",
         "max_period": "202608",
         "distinct_periods": 53,
-        "unique_records": 47009
+        "unique_records": 205295
+      }
+    ]
+  },
+  "comtrade_products_hs4_verification": {
+    "da_published_periods_since_2021": 68,
+    "da_min_period": "202101",
+    "da_max_period": "202608",
+    "da_latest_release_date": "2026-10-30T20:51:29.82",
+    "missing_published_periods": [],
+    "cells_checked": 5174,
+    "cells_passed": 5174,
+    "exceptions": [],
+    "classification_by_period_range": [
+      {
+        "classification_code": "H5",
+        "min_period": "202101",
+        "max_period": "202203",
+        "distinct_periods": 15,
+        "unique_records": 43403
+      },
+      {
+        "classification_code": "H6",
+        "min_period": "202204",
+        "max_period": "202608",
+        "distinct_periods": 53,
+        "unique_records": 205295
       }
     ]
   },
@@ -358,15 +384,15 @@
     "latest_unique_observations": 57013,
     "non_null_observations": 50587,
     "null_observations_preserved": 6426,
-    "freshness_lag_months": 1,
+    "freshness_lag_months": 2,
     "freshness_pass": true
   },
   "grain_audit": [
     {
       "source_name": "comtrade",
       "business_key_columns": "reporterCode, partnerCode, COALESCE(partner2Code, 0), period, flowCode, cmdCode, COALESCE(customsCode, 'C00'), COALESCE(motCode, 0)",
-      "distinct_business_keys": 59976,
-      "total_bronze_rows": 60253,
+      "distinct_business_keys": 248698,
+      "total_bronze_rows": 256748,
       "within_batch_key_duplicates": 0,
       "keys_with_multiple_versions": 0,
       "sample_multi_version_keys": []
@@ -553,13 +579,36 @@
     }
   ],
   "status_counts": {
-    "FAILED": 0,
+    "FAILED": 1,
     "TRUNCATED": 0,
     "EXTRACTED_UNVERIFIED": 0,
-    "PENDING": 272,
+    "PENDING": 194,
     "NOT_PUBLISHED": 24
   },
-  "failed_partitions": [],
+  "failed_partitions": [
+    {
+      "source_name": "comtrade",
+      "partition_key": "reporter=699|period=202511|flow=X|aggr=4|cmd=ALL_71_CODES",
+      "reporter_code": "699",
+      "period": "202511",
+      "flow_code": "X",
+      "aggr_level": 4,
+      "cmd_scope": "71 HS4 codes",
+      "upstream_expected_rows": null,
+      "extracted_rows": 0,
+      "unique_record_hashes": 0,
+      "quarantined_rows": 0,
+      "api_limit_hit": false,
+      "status": "FAILED",
+      "batch_id": "8342ad1d-d0e1-4515-ac76-65161c2b467f",
+      "file_path": "",
+      "file_checksum": "",
+      "source_field_count": 0,
+      "error_message": "Client error '403 Quota Exceeded' for url 'https://comtradeapi.un.org/public/v1/preview/C/M/HS?reporterCode=699&period=202511&cmdCode=8537%2C8538%2C8539%2C8540&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&maxRecords=500'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403",
+      "updated_at_utc": "2027-01-01T15:20:44.920181+00:00",
+      "domain": "trade_hs4"
+    }
+  ],
   "truncated_partitions": [],
   "unverified_partitions": [],
   "not_published_partitions_sample": [

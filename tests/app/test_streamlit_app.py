@@ -42,9 +42,11 @@ def test_app_renders_every_tab_with_attribution() -> None:
         assert f"Source: {source}" in footer
 
 
-def test_every_selector_option_renders() -> None:
+@pytest.mark.parametrize("part", range(4))
+def test_every_selector_option_renders(part: int) -> None:
+    # Split in four so the parts can run at the same time
     at = _run()
-    for i in range(len(at.selectbox)):
+    for i in range(part, len(at.selectbox), 4):
         for option_index in range(min(len(at.selectbox[i].options), 8)):
             at.selectbox[i].select_index(option_index).run()
             assert not at.exception, (at.selectbox[i].label, option_index)
@@ -70,3 +72,10 @@ def test_app_survives_an_update_while_old_helpers_are_in_memory(monkeypatch: pyt
 def test_shipped_comtrade_records_stay_below_free_limit() -> None:
     rows = sum(len(pd.read_parquet(APP_DIR / "data" / f"{t}.parquet")) for t in COMTRADE_TABLES)
     assert 0 < rows < 100_000
+
+
+def test_overview_shows_current_ships_not_the_average_since_the_disruption_began() -> None:
+    daily = pd.read_parquet(APP_DIR / "data" / "mart_maritime_chokepoints_daily.parquet")
+    hormuz = daily[daily["facility_name"] == "Strait of Hormuz"].sort_values("activity_date").iloc[-1]
+    shown = [m for m in _run().metric if m.label == "Ships a Day Through Hormuz"]
+    assert shown[0].value == f"{hormuz['rolling_30d_avg_vessels']:.0f}"

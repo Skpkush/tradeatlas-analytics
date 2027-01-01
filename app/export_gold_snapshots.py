@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import duckdb
+import pandas as pd
+from pandas.testing import assert_frame_equal
 
 GOLD_EXPORTS: dict[str, str] = {
     "mart_india_trade": "SELECT * FROM main_gold.mart_india_trade",
@@ -57,7 +59,7 @@ GOLD_EXPORTS: dict[str, str] = {
             (a.trade_value_usd / NULLIF(t.ranked_tot, 0)) * 100.0 AS partner_share_pct,
             ROW_NUMBER() OVER (
                 PARTITION BY a.ref_year, a.hs2_code, a.trade_flow_key
-                ORDER BY a.trade_value_usd DESC
+                ORDER BY a.trade_value_usd DESC, a.partner_country_key, a.partner_type
             ) AS partner_rank
         FROM agg a
         JOIN totals t
@@ -66,6 +68,23 @@ GOLD_EXPORTS: dict[str, str] = {
          AND a.trade_flow_key = t.trade_flow_key
     """,
 }
+
+
+def same_data(old: pd.DataFrame, new: pd.DataFrame) -> bool:
+    """True if only the row order or tiny rounding differences changed."""
+    if list(old.columns) != list(new.columns) or len(old) != len(new):
+        return False
+    keys = sorted(new.columns, key=lambda c: new[c].dtype.kind == "f")
+    try:
+        assert_frame_equal(
+            old.sort_values(keys, ignore_index=True),
+            new.sort_values(keys, ignore_index=True),
+            rtol=1e-9,
+            atol=1e-6,
+        )
+    except AssertionError:
+        return False
+    return True
 
 
 def export_gold_snapshots(
@@ -77,7 +96,11 @@ def export_gold_snapshots(
     counts: dict[str, int] = {}
     for name, query in GOLD_EXPORTS.items():
         out_path = out_dir / f"{name}.parquet"
-        con.execute(f"COPY ({query}) TO '{out_path.as_posix()}' (FORMAT PARQUET)")
+        # Keep the saved file when nothing changed, so an update never looks new when it is not
+        new = con.execute(query).df()
+        old = con.execute(f"FROM read_parquet('{out_path.as_posix()}')").df() if out_path.exists() else None
+        if old is None or not same_data(old, new):
+            con.execute(f"COPY ({query}) TO '{out_path.as_posix()}' (FORMAT PARQUET)")
         cnt = con.execute(f"SELECT COUNT(*) FROM read_parquet('{out_path.as_posix()}')").fetchone()[0]
         counts[name] = int(cnt)
         print(f"Exported {out_path} ({cnt:,} rows, {out_path.stat().st_size:,} bytes)")

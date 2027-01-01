@@ -1,6 +1,6 @@
 # TradeAtlas — Source Data Coverage Audit & Completeness Report
 
-- **Generated (UTC)**: `2026-12-30T08:18:54.454513+00:00`
+- **Generated (UTC)**: `2027-01-01T15:27:41.349043+00:00`
 
 ## 1. Per-Domain Gold Modelling Gate
 *`NOT_PUBLISHED` partitions do not block any gate, but remain eligible for re-polling on subsequent runs.*
@@ -11,7 +11,7 @@
 | `commodity` | **APPROVED** | 1 | 1 | 0 | 0 | 0 | 0 | 0 | None |
 | `trade_hs2` | **APPROVED** | 172 | 164 | 0 | 8 | 0 | 0 | 0 | None |
 | `trade_hs4_energy` | **APPROVED** | 68 | 68 | 0 | 0 | 0 | 0 | 0 | None |
-| `trade_hs4` | **BLOCKED** | 144 | 0 | 0 | 8 | 0 | 0 | 136 | 136 PENDING partition(s); 0 VERIFIED partitions |
+| `trade_hs4` | **BLOCKED** | 144 | 77 | 0 | 8 | 0 | 1 | 58 | 1 FAILED partition(s); 58 PENDING partition(s) |
 | `trade_hs6` | **BLOCKED** | 144 | 0 | 0 | 8 | 0 | 0 | 136 | 136 PENDING partition(s); 0 VERIFIED partitions |
 | `trade_annual` | **APPROVED** | 155 | 155 | 0 | 0 | 0 | 0 | 0 | None |
 
@@ -20,7 +20,7 @@
 
 | Dataset | Total Bronze Rows | Unique `_record_hash` | Batches | Source Fields Preserved |
 | --- | ---: | ---: | ---: | ---: |
-| `comtrade` | 60,253 | 59,976 | 233 | 47 |
+| `comtrade` | 256,748 | 248,698 | 310 | 47 |
 | `comtrade_annual` | 40,549 | 29,588 | 217 | 49 |
 | `world_bank` | 346,409 | 95,203 | 8 | 6 |
 | `portwatch_port_activity` | 94,369 | 93,869 | 9 | 30 |
@@ -36,12 +36,12 @@
 | `reference_hs_correspondence` | 26,883 | 26,883 | 2 | 8 |
 | `reference_portwatch_ports` | 2,071 | 2,071 | 1 | 24 |
 | `reference_portwatch_chokepoints` | 28 | 28 | 1 | 24 |
-| **GRAND_TOTAL** | **652,064** | **387,867** | **492** | — |
+| **GRAND_TOTAL** | **848,559** | **576,589** | **569** | — |
 
 ## 3. Coverage Registry Summary (6-State Taxonomy)
 | Source | Total | VERIFIED | EXTRACTED_UNVERIFIED | NOT_PUBLISHED | TRUNCATED | FAILED | PENDING | Upstream Expected | Extracted Rows | Unique Hashes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `comtrade` | 528 | 232 | 0 | 24 | 0 | 0 | 272 | DA-Verified | 59,976 | 59,976 |
+| `comtrade` | 528 | 309 | 0 | 24 | 0 | 1 | 194 | DA-Verified | 256,471 | 256,471 |
 | `comtrade_annual` | 155 | 155 | 0 | 0 | 0 | 0 | 0 | 29,588 | 29,588 | 29,588 |
 | `portwatch_chokepoint_activity` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 61,236 | 61,236 | 61,236 |
 | `portwatch_port_activity` | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 80,845 | 80,845 | 80,845 |
@@ -54,24 +54,25 @@
 - **Partner Sum == World Total (`partnerCode=0`) Check**: **408 / 408** `period × flow × chapter` cells passed (tolerance: 0.01% or $1)
 - **Reconciliation Exceptions**: 0
 - **Energy HS4 Partner Sum == World Total Check**: **272 / 272** cells passed
+- **All Products HS4 Partner Sum == World Total Check**: **5174 / 5174** cells passed
 
 ### Classification Code (`classificationCode`) by Period Range (India `699`)
 | Classification | Min Period | Max Period | Distinct Months | Unique Records |
 | --- | --- | --- | ---: | ---: |
-| `H5` | 202101 | 202203 | 15 | 12,967 |
-| `H6` | 202204 | 202608 | 53 | 47,009 |
+| `H5` | 202101 | 202203 | 15 | 43,403 |
+| `H6` | 202204 | 202608 | 53 | 205,295 |
 
 ## 5. World Bank Commodity Markets Freshness & Coverage
 - **Date Range**: `1960-01-01` to `2026-11-01` (803 months × 71 commodities)
 - **Latest Unique Observations**: 57,013 (50,587 non-null, 6,426 missing preserved as `NULL`)
-- **Freshness Check (<= 2 months lag)**: **PASS** (lag = 1 months)
+- **Freshness Check (<= 2 months lag)**: **PASS** (lag = 2 months)
 
 ## 6. Business-Key Grain Uniqueness & Multi-Version History
 *`_record_hash` is computed strictly over the validated source record payload and excludes `_batch_id`, `_source_name`, and `_extracted_at_utc`. PortWatch versions also ignore `ObjectId`, which IMF renumbers between downloads.*
 
 | Source | Business Key Columns | Distinct Keys | Total Bronze Rows | Within-Batch Key Dups | Keys With Multiple Versions |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `comtrade` | `reporterCode, partnerCode, COALESCE(partner2Code, 0), period, flowCode, cmdCode, COALESCE(customsCode, 'C00'), COALESCE(motCode, 0)` | 59,976 | 60,253 | 0 | 0 |
+| `comtrade` | `reporterCode, partnerCode, COALESCE(partner2Code, 0), period, flowCode, cmdCode, COALESCE(customsCode, 'C00'), COALESCE(motCode, 0)` | 248,698 | 256,748 | 0 | 0 |
 | `world_bank` | `price_month, commodity_name` | 57,013 | 346,409 | 0 | 38,190 |
 | `portwatch_port_activity` | `portid, year, month, day` | 80,845 | 94,369 | 0 | 2,877 |
 | `portwatch_chokepoint_activity` | `portid, year, month, day` | 61,236 | 71,648 | 0 | 219 |
