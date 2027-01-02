@@ -8,7 +8,7 @@ An end-to-end, revision-aware analytical intelligence platform monitoring global
 *The main results on one page. Sources: UN Comtrade, IMF PortWatch.*
 
 ![Monthly imports and largest suppliers of one product](docs/images/app_products.jpg)
-*Look up any of 71 products. Source: UN Comtrade.*
+*Look up India's monthly imports or exports of any of 71 products. Source: UN Comtrade.*
 
 ![Alternative suppliers of chips to India, ranked by exports to other countries](docs/images/app_alternative_suppliers.jpg)
 *Which countries could replace part of India's largest supplier. Source: UN Comtrade.*

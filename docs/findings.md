@@ -99,7 +99,7 @@ Every finding below is grounded directly in the TradeAtlas DuckDB Gold warehouse
 - **Caveats**:
   1. **Do not compare with 2021 or 2022.** China alone appears to jump from `58.3%` to `87.2%` of batteries since 2021, but much of that is goods once recorded under Hong Kong.
   2. HS4 groups are broad: "batteries" covers car, phone and industrial batteries.
-  3. Annual data. Monthly HS4/HS6 detail beyond energy still needs `COMTRADE_SUBSCRIPTION_KEY`.
+  3. Annual data. India's monthly trade in both products is in `mart_product_trade_monthly`; HS6 detail still needs `COMTRADE_SUBSCRIPTION_KEY`.
 
 ---
 
