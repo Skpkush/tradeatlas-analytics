@@ -59,6 +59,11 @@ def propose_update() -> str:
             _run("git", "add", *PUBLISHED, cwd=checkout)
             _run("git", "commit", "-m", f"data: update to {date.today():%d %B %Y}", cwd=checkout)
             _run("git", "push", "--force-with-lease", "-u", "origin", branch, cwd=checkout)
+            open_pull_request = _run(
+                "gh", "pr", "list", "--head", branch, "--json", "url", "--jq", ".[].url", cwd=checkout
+            )  # fmt: skip
+            if open_pull_request:
+                return open_pull_request
             body = "New data from the monthly refresh. All data checks and app tests passed. Merge to update the live app."
             return _run("gh", "pr", "create", "--base", "main", "--head", branch,
                         "--title", f"Data update, {date.today():%B %Y}", "--body", body, cwd=checkout)  # fmt: skip
